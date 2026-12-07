@@ -5,10 +5,10 @@ import SpriteKit
 /// figures cost a few objects instead of hundreds of nodes. Row 0 is the front rank.
 @MainActor
 final class HordeBlock {
-    static let cols = 16
-    static let rows = 6
-    static let count = cols * rows
-    static let rowSpacing: CGFloat = 12
+    nonisolated static let cols = 22
+    nonisolated static let rows = 6
+    nonisolated static let count = cols * rows
+    nonisolated static let rowSpacing: CGFloat = 5
 
     let visual: HordeVisual
     var y: CGFloat = 0
@@ -47,8 +47,13 @@ final class HordeBlock {
 
 extension GameScene {
     /// The carpet advances slower than the side lanes so the squad has time to grow.
-    var hordeSpeed: CGFloat { CGFloat(config.level.enemySpeed) * 0.42 }
-    static var hordeSpan: CGFloat { Perspective.laneEdge - 0.01 }
+    /// `-stress` marches it three times as fast so the whole horde is on screen at once.
+    var hordeSpeed: CGFloat { CGFloat(config.level.enemySpeed) * 0.42 * (config.stress ? 3 : 1) }
+    /// The carpet fills the middle lane with a strip of bare stone either side, like the reference.
+    nonisolated static var hordeSpan: CGFloat { Perspective.laneEdge - 0.08 }
+    /// The carpet is dense: each figure is a small share of the threat and of the loot.
+    static let figureContactDamage = 1.0 / 6
+    static let figureCoins = 0.25 / 12
 
     func hordeWX(_ c: Int) -> CGFloat {
         -Self.hordeSpan + CGFloat(c) * 2 * Self.hordeSpan / CGFloat(HordeBlock.cols - 1)
@@ -68,6 +73,21 @@ extension GameScene {
 
     var hordeFrontY: CGFloat { horde.map(\.frontY).min() ?? .infinity }
 
+    /// Brutes that march with the horde: one per `tankEvery * 24` figures of each block.
+    static func tanks(inBlockOf n: Int, level: LevelDef) -> Int {
+        level.tankEvery > 0 ? n / (level.tankEvery * 24) : 0
+    }
+
+    static func plannedTanks(_ level: LevelDef) -> Int {
+        var left = level.enemyCount, total = 0
+        while left > 0 {
+            let n = min(HordeBlock.count, left)
+            total += tanks(inBlockOf: n, level: level)
+            left -= n
+        }
+        return total
+    }
+
     // MARK: Spawning
 
     func updateHordeSpawning() {
@@ -75,10 +95,9 @@ extension GameScene {
         guard hordeSpawned < total else { return }
         if hordeSpawned == 0 {
             // The carpet is already on the bridge when the level opens, its front well up the road.
-            var y = squadY + (p.horizonY - squadY) * 0.85
+            var y = squadY + (p.horizonY - squadY) * 0.4
             while y < p.horizonY, hordeSpawned < total {
-                spawnHordeBlock(at: y)
-                y += CGFloat(HordeBlock.rows) * HordeBlock.rowSpacing
+                y = spawnHordeBlock(at: y)
             }
             return
         }
@@ -89,7 +108,10 @@ extension GameScene {
         }
     }
 
-    private func spawnHordeBlock(at y: CGFloat) {
+    /// Returns the new block's back edge (where the next block goes).
+    @discardableResult
+    private func spawnHordeBlock(at start: CGFloat) -> CGFloat {
+        let y = start
         let block: HordeBlock
         if let b = hordeFree.popLast() {
             block = b
@@ -105,19 +127,25 @@ extension GameScene {
         block.visual.setHidden(false)
         horde.append(block)
         // Armored brutes lead some blocks.
-        if config.level.tankEvery > 0 {
-            let tanks = n / (config.level.tankEvery * 4)
-            for k in 0..<tanks {
-                let c = (k * 7 + hordeSpawned) % HordeBlock.cols
-                if let e = spawnEnemy(kind: .tank, wx: hordeWX(c), y: y - 16) { e.speed = hordeSpeed }
+        let tanks = Self.tanks(inBlockOf: n, level: config.level)
+        for k in 0..<tanks {
+            let c = (k * 7 + hordeSpawned) % HordeBlock.cols
+            if let e = spawnEnemy(kind: .tank, wx: hordeWX(c), y: y - 4) {
+                e.speed = hordeSpeed
+            } else {
+                cleared += 1      // never fielded, so it can't hold the progress bar back
             }
         }
+        return block.backY
     }
 
     // MARK: Update
 
     func updateHorde(_ dt: CGFloat) {
-        let step = hordeSpeed * dt
+        // When the squad has cut the carpet back to the far end of the bridge, the ranks behind
+        // hurry forward so the road never sits empty (and the boss isn't kept waiting).
+        let far = hordeFrontY - squadY > (p.horizonY - squadY) * 0.4
+        let step = hordeSpeed * dt * (far ? 3 : 1)
         let contact = squadY + 8
         for block in horde {
             block.y -= step
@@ -126,7 +154,7 @@ extension GameScene {
                     while block.front[c] < HordeBlock.rows,
                           block.y + CGFloat(block.front[c]) * HordeBlock.rowSpacing <= contact {
                         let i = block.front[c] * HordeBlock.cols + c
-                        damageSquad(1, fromBoss: false)
+                        damageSquad(Self.figureContactDamage, fromBoss: false)
                         if Int.random(in: 0..<3) == 0 {
                             emitSparks(at: hordePoint(block, index: i), count: 3, tone: .danger, speed: 120)
                         }
@@ -153,13 +181,14 @@ extension GameScene {
         block.living[i] = false
         block.hp[i] = 0
         block.alive -= 1
+        cleared += 1
         block.visual.kill(index: i)
         block.recomputeFront(i % HordeBlock.cols)
         guard reward else { return }
         kills += 1
-        coinsRaw += 0.25
-        if kills % 2 == 0 {
-            emitSparks(at: hordePoint(block, index: i), count: 3, tone: .enemy, speed: 120)
+        coinsRaw += Self.figureCoins
+        if kills % 3 == 0 {
+            emitSparks(at: hordePoint(block, index: i), count: 10, tone: .reward, speed: 160)
         }
     }
 
@@ -167,9 +196,10 @@ extension GameScene {
 
     /// Resolves a bullet against the carpet. Damage that overkills a figure carries on to the
     /// figures behind it in the same column, so a big squad's volleys mow down several ranks.
-    func hitHorde(_ b: Bullet) -> Bool {
+    /// Swept: a fast bullet that crossed a whole block this frame still hits it.
+    func hitHorde(_ b: Bullet, prevY: CGFloat) -> Bool {
         for block in horde where block.alive > 0 {
-            guard b.y >= block.y - 10, b.y <= block.backY else { continue }
+            guard b.y >= block.y - 10, prevY <= block.backY else { continue }
             guard let c = hordeColumn(wx: p.wx(screenX: b.x, y: b.y)) else { return false }
             var r = block.front[c]
             guard r < HordeBlock.rows, b.y >= block.y + CGFloat(r) * HordeBlock.rowSpacing - 10 else { continue }
@@ -199,25 +229,47 @@ extension GameScene {
         return false
     }
 
-    func explodeHorde(at pt: CGPoint, radius: CGFloat, damage: Double) {
+    /// Splash against the carpet. The ranks are packed so tightly that a full-radius blast at full
+    /// damage would clear a hundred figures, so a blast here shares `splashBudget` times the
+    /// rocket's damage among the figures it catches and stops after `maxSplashKills`.
+    static let maxSplashKills = 12
+    static let splashBudget = 1.2
+
+    func explodeHorde(at pt: CGPoint, radius full: CGFloat, damage: Double) {
+        let radius = full * 0.7
         let r2 = radius * radius
+        var caught = 0
+        for block in horde where block.alive > 0 {
+            guard pt.y + radius >= block.y, pt.y - radius <= block.backY else { continue }
+            for i in 0..<HordeBlock.count where block.living[i] {
+                let q = hordePoint(block, index: i)
+                let dx = q.x - pt.x, dy = q.y - pt.y
+                if dx * dx + dy * dy < r2 { caught += 1 }
+            }
+        }
+        guard caught > 0 else { return }
+        let share = max(damage * Self.splashBudget / Double(caught), damage * 0.25)
+        var kills = 0
         for block in horde where block.alive > 0 {
             guard pt.y + radius >= block.y, pt.y - radius <= block.backY else { continue }
             for i in 0..<HordeBlock.count where block.living[i] {
                 let q = hordePoint(block, index: i)
                 let dx = q.x - pt.x, dy = q.y - pt.y
                 if dx * dx + dy * dy < r2 {
-                    block.hp[i] -= damage
-                    if block.hp[i] <= 0 { killFigure(block, index: i, reward: true) }
+                    block.hp[i] -= share
+                    if block.hp[i] <= 0 {
+                        killFigure(block, index: i, reward: true)
+                        kills += 1
+                        if kills >= Self.maxSplashKills { return }
+                    }
                 }
             }
         }
     }
 
     /// Screen positions of the closest living figure in each column (for aimed volleys).
-    func hordeFront() -> [CGPoint] {
-        var out: [CGPoint] = []
-        out.reserveCapacity(HordeBlock.cols)
+    /// Fills `out` in place so firing doesn't allocate every frame.
+    func hordeFront(into out: inout [CGPoint]) {
         for c in 0..<HordeBlock.cols {
             for block in horde where block.front[c] < HordeBlock.rows {
                 let y = block.y + CGFloat(block.front[c]) * HordeBlock.rowSpacing
@@ -225,6 +277,5 @@ extension GameScene {
                 break
             }
         }
-        return out
     }
 }

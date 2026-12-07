@@ -38,7 +38,9 @@ final class LevelDataTests: XCTestCase {
             XCTAssertFalse(level.swapTimes.isEmpty, "level \(level.number) has no lane swap")
             XCTAssertEqual(level.swapTimes, level.swapTimes.sorted())
             XCTAssertLessThan(level.swapTimes.last!, level.spawnDuration)
-            XCTAssertLessThanOrEqual(level.enemyCount / HordeBlock.count, 24, "horde stays a manageable number of blocks")
+            // Blocks are pooled and only the stretch of road on screen holds live ones, so this only
+            // keeps a level from marching on for minutes.
+            XCTAssertLessThanOrEqual(level.enemyCount / HordeBlock.count, 160, "horde stays a manageable number of blocks")
         }
     }
 
@@ -57,11 +59,12 @@ final class LevelDataTests: XCTestCase {
         XCTAssertEqual(SideItem(token: "rocket"), .weapon(.rocket))
         XCTAssertEqual(SideItem(token: "shield"), .power(.shield))
         XCTAssertNil(SideItem(token: "bogus"))
-        XCTAssertEqual(SideItem(token: "#30"), .barricade(30))
+        XCTAssertNil(SideItem(token: "#30"), "gates are not side items")
+        XCTAssertGreaterThan(LevelData.level(1).gateHP, 0, "level 1 sets a gate HP")
     }
 
     func testTileRunsExpand() {
-        XCTAssertEqual(LevelData.parse("+1*3 x2 #5"), [.add(1), .add(1), .add(1), .multiply(2), .barricade(5)])
+        XCTAssertEqual(LevelData.parse("+1*3 x2 $5"), [.add(1), .add(1), .add(1), .multiply(2), .coins(5)])
     }
 
     func testNeonFlagParsing() {

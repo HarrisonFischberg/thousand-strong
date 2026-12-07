@@ -54,6 +54,10 @@ final class GameScene: SKScene {
     // Squad
     var squadCount: Int
     var peakSquad: Int
+    /// Squad changes within a short window share one floating "+N" instead of a stack of them.
+    var squadTextDelta = 0
+    var squadTextAt = -1.0
+    var squadTextPos = CGPoint.zero
     var squadX: CGFloat = 0
     var squadY: CGFloat = 130
     var squadDamage = 0.0
@@ -92,12 +96,22 @@ final class GameScene: SKScene {
     let binHeight: CGFloat = 28
     var lastTouchX: CGFloat?
     var autoTarget: CGFloat = 0
-    var nextUnitItemTime = 0.4
-    var nextPowerItemTime = 0.4
     var shownWeapon: Weapon?
     var horde: [HordeBlock] = []
     var hordeFree: [HordeBlock] = []
     var hordeSpawned = 0
+    /// The wall panels across the two side lanes (empty on levels without walls).
+    var gates: [Gate] = []
+    /// Horde figures and brutes gone for any reason (shot, or spent on the squad): drives the progress bar.
+    var cleared = 0
+    let plannedTanks: Int
+    /// Side-lane bookkeeping: items placed, and items lost because the pool was full (should stay 0).
+    var sideSpawned = 0
+    var sideDropped = 0
+    var unitLaneNextY: CGFloat?
+    var powerLaneNextY: CGFloat?
+    /// Reused by firing so aiming at the front ranks doesn't allocate every frame.
+    var aimBuffer: [CGPoint] = []
     private var didSetup = false
 
     /// Pass a different `GameArt` to reskin the game; nil uses the placeholder neon set.
@@ -120,7 +134,9 @@ final class GameScene: SKScene {
         particles = Pool(capacity: 700) { Particle(node: art.makeParticle()) }
         texts = Pool(capacity: 32) { FloatText(visual: art.makeFloatText()) }
         shots = Pool(capacity: 140) { BossShot(node: art.makeBossShot()) }
-        sideItems = Pool(capacity: 16) { SideEntity(visual: art.makeSideItem()) }
+        // Both lanes are packed bottom to horizon with tiles, so the pool has to hold two full columns.
+        sideItems = Pool(capacity: 128) { SideEntity(visual: art.makeSideItem()) }
+        plannedTanks = Self.plannedTanks(config.level)
         super.init(size: CGSize(width: 402, height: 874))
         scaleMode = .resizeFill
         anchorPoint = .zero
@@ -181,7 +197,7 @@ final class GameScene: SKScene {
             adopt(n, z: 30)
             unitNodes.append(n)
         }
-        unitSlots = Self.formationSlots(count: Self.renderCap, spacing: 15)
+        unitSlots = Self.formationSlots(count: Self.renderCap, spacing: 19)
 
         shield.node.zPosition = 29
         world.addChild(shield.node)
@@ -240,6 +256,8 @@ final class GameScene: SKScene {
         updateBullets(fdt)
         updateEnemies(fdt)
         updateHorde(fdt)
+        updateWalls(dt)
+        flushSquadText(force: false)
         updateSideItems(fdt)
         updateBoss(dt)
         updateBossShots(fdt)
@@ -279,9 +297,12 @@ final class GameScene: SKScene {
     }
 
     private func hudSnapshot() -> HUDSnapshot {
-        let total = Double(config.level.enemyCount) + (config.level.isBossLevel ? Double(config.level.enemyCount) * 0.25 : 0)
-        var done = Double(kills)
-        if let boss { done += (1 - boss.hp / boss.maxHP) * Double(config.level.enemyCount) * 0.25 }
+        // Every horde figure and brute counts once, however it went; the boss is worth a quarter of the horde.
+        let horde = Double(config.level.enemyCount + plannedTanks)
+        let bossShare = config.level.isBossLevel ? horde * 0.25 : 0
+        var done = Double(min(cleared, config.level.enemyCount + plannedTanks))
+        if let boss { done += (1 - max(boss.hp, 0) / boss.maxHP) * bossShare } else if bossSpawned { done += bossShare }
+        let total = horde + bossShare
         var powers = PowerUp.allCases.compactMap { p -> String? in
             guard let t = powerTimers[p], t > 0 else { return nil }
             return "\(p.title) \(Int(t.rounded(.up)))s"

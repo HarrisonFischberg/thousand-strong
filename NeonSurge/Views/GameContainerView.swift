@@ -37,9 +37,6 @@ private struct GameRunView: View {
                     .accessibilityLabel("Game field. Drag left or right to move the squad.")
             }
 
-            HUDView(hud: session.hud, level: LevelData.level(level), showsBossBar: !session.scene.art.drawsBossHealthBar) { session.pause() }
-                .opacity(session.isPaused ? 0 : 1)
-
             if session.isPaused {
                 PauseOverlay(
                     resume: { session.resume() },
@@ -47,6 +44,11 @@ private struct GameRunView: View {
                     quit: { router.go(.map) })
                 .transition(.opacity)
             }
+        }
+        // An overlay can't change the game view's size, whatever the HUD holds.
+        .overlay {
+            HUDView(hud: session.hud, level: LevelData.level(level), showsBossBar: !session.scene.art.drawsBossHealthBar) { session.pause() }
+                .opacity(session.isPaused ? 0 : 1)
         }
         .onAppear {
             store.setCurrentLevel(level)
@@ -105,7 +107,9 @@ private struct HUDView: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("\(name) health \(Int(s.bossHealth * 100)) percent")
             }
-            HStack(spacing: 6) {
+            // Chips wrap onto a second row instead of widening the screen (a too-wide HUD used to
+            // stretch the whole game view and reflow the 3D bridge).
+            ChipFlow(spacing: 6) {
                 ForEach(s.powers, id: \.self) { p in
                     Text(p)
                         .font(.neon(.caption2, weight: .bold))
@@ -122,6 +126,48 @@ private struct HUDView: View {
         .padding(.horizontal, 14)
         .padding(.top, 4)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    }
+}
+
+/// Lays chips out left to right, wrapping to a new centred row when the width runs out.
+private struct ChipFlow: Layout {
+    var spacing: CGFloat
+
+    private func rows(_ sizes: [CGSize], width: CGFloat) -> [[Int]] {
+        var rows: [[Int]] = [[]]
+        var x: CGFloat = 0
+        for (i, s) in sizes.enumerated() {
+            if !rows[rows.count - 1].isEmpty, x + spacing + s.width > width {
+                rows.append([])
+                x = 0
+            }
+            x += (rows[rows.count - 1].isEmpty ? 0 : spacing) + s.width
+            rows[rows.count - 1].append(i)
+        }
+        return rows
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? .infinity
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        let r = rows(sizes, width: width)
+        let height = r.reduce(0) { $0 + ($1.map { sizes[$0].height }.max() ?? 0) } + spacing * CGFloat(max(r.count - 1, 0))
+        return CGSize(width: proposal.width ?? (sizes.map(\.width).max() ?? 0), height: sizes.isEmpty ? 0 : height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        var y = bounds.minY
+        for row in rows(sizes, width: bounds.width) {
+            let rowWidth = row.reduce(0) { $0 + sizes[$1].width } + spacing * CGFloat(max(row.count - 1, 0))
+            var x = bounds.midX - rowWidth / 2
+            let h = row.map { sizes[$0].height }.max() ?? 0
+            for i in row {
+                subviews[i].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(sizes[i]))
+                x += sizes[i].width + spacing
+            }
+            y += h + spacing
+        }
     }
 }
 

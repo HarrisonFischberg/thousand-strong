@@ -127,6 +127,16 @@ final class ProgressStore: ObservableObject {
         data = d
     }
 
+    /// Debug: the upgrades and weapon a normal campaign has by `level`.
+    func applyProgression(level: Int) {
+        let p = CampaignProgression.at(level: level)
+        var d = data
+        for (kind, n) in zip(UpgradeKind.allCases, p.upgrades) { d.upgrades[kind.rawValue] = n }
+        if !d.unlockedWeapons.contains(p.weapon) { d.unlockedWeapons.append(p.weapon) }
+        d.equippedWeapon = p.weapon
+        data = d
+    }
+
     func unlockAll() {
         var d = data
         d.highestUnlocked = LevelData.count

@@ -4,7 +4,7 @@ import CoreGraphics
 /// (wx in -1...1 across the road, y in screen points) and are projected each frame.
 struct Perspective {
     /// Side lanes are |wx| > laneEdge; the horde fills the middle.
-    static let laneEdge: CGFloat = 0.45
+    static let laneEdge: CGFloat = 0.5
 
     var width: CGFloat = 400
     var horizonY: CGFloat = 700

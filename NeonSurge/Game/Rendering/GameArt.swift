@@ -39,6 +39,8 @@ protocol GameArt: AnyObject {
     func makeEnemy() -> SKNode
     /// One block of the marching horde carpet (`HordeBlock.cols` x `HordeBlock.rows` figures).
     func makeHordeBlock() -> HordeVisual
+    /// A wooden wall panel across one side lane, with its HP on a plate.
+    func makeGate() -> GateVisual
     /// Where the boss settles, as fractions of the screen height (target, closest).
     var bossDepth: (target: CGFloat, closest: CGFloat) { get }
     /// The squad was wiped out at this lane-space point.
@@ -90,6 +92,17 @@ protocol HordeVisual: AnyObject {
     func configure(alive: Int)
     func kill(index: Int)
     func update(y: CGFloat, perspective: Perspective, time: Double)
+    func setHidden(_ hidden: Bool)
+}
+
+@MainActor
+protocol GateVisual: AnyObject {
+    var node: SKNode { get }
+    func update(y: CGFloat, side: CGFloat, hp: Double, maxHP: Double, perspective: Perspective)
+    /// Burst apart and hide.
+    func shatter()
+    /// Rise back up (also used for the first build).
+    func rebuild()
     func setHidden(_ hidden: Bool)
 }
 

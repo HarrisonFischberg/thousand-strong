@@ -49,7 +49,7 @@ extension GameScene {
         visual.node.zPosition = 25
         world.addChild(visual.node)
         let b = BossState(kind: kind, hp: config.level.bossHP, visual: visual,
-                          y: p.horizonY + 140, targetY: size.height * art.bossDepth.target,
+                          y: p.horizonY + 10, targetY: size.height * art.bossDepth.target,
                           minY: size.height * art.bossDepth.closest)
         for _ in 0..<3 {
             let beam = BossBeam(visual: art.makeBeam())
@@ -71,7 +71,7 @@ extension GameScene {
             b.targetY = max(b.minY, b.targetY - 2.5 * fdt)
             b.y = b.targetY
         } else {
-            b.y = max(b.targetY, b.y - 70 * fdt)
+            b.y = max(b.targetY, b.y - 110 * fdt)
         }
         b.wx = sin(CGFloat(b.time) * 0.45) * 0.38
         let sc = p.scale(b.y)
@@ -84,10 +84,10 @@ extension GameScene {
         b.damageTextTimer -= dt
         if b.pendingDamage > 0, b.damageTextTimer <= 0 {
             floatText("-\(Int(b.pendingDamage.rounded()))",
-                      at: CGPoint(x: b.node.position.x + .random(in: -40...40), y: b.y + b.hitRadius * 0.6),
+                      at: CGPoint(x: b.node.position.x + .random(in: -24...24), y: b.y - b.hitRadius * 0.2),
                       tone: .reward, size: 17)
             b.pendingDamage = 0
-            b.damageTextTimer = 0.2
+            b.damageTextTimer = 0.3
         }
 
         updateBeams(b, dt)

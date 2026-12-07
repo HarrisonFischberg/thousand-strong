@@ -60,6 +60,7 @@ struct RootView: View {
         if options.resetProgress { _ = store.resetProgress() }
         if options.unlockAll { store.unlockAll() }
         if options.maxUpgrades { store.maxUpgrades() }
+        if options.progression, let level = options.level { store.applyProgression(level: level) }
         router.autoplay = options.autoplay
         apply(store.data.settings)
         AudioManager.shared.start()

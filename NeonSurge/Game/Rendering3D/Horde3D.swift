@@ -10,14 +10,17 @@ final class HordeTemplate {
     let frames: [SCNGeometry]
     let fps: Double
 
-    private static var cache: [String: HordeTemplate] = [:]
+    /// Only the current layout's template is kept: a rotation or resize builds a new one and
+    /// drops the old, so the cache can't grow.
+    private static var cached: (key: String, template: HordeTemplate)?
+    private static let widen: Float = 1.7
 
     static func shared(dx: Float, dz: Float, height: Float) -> HordeTemplate? {
         let key = String(format: "%.3f|%.3f|%.3f", dx, dz, height)
-        if let hit = cache[key] { return hit }
+        if let cached, cached.key == key { return cached.template }
         guard let poses = Art3D.poses("zombie_walk", skin: "skin_zombie") else { return nil }
         let t = HordeTemplate(poses: poses, dx: dx, dz: dz, height: height)
-        cache[key] = t
+        cached = (key, t)
         return t
     }
 
@@ -100,9 +103,10 @@ final class HordeTemplate {
                 let cy = cos(fig.yaw), sy = sin(fig.yaw)
                 let base = f * vc * 3
                 for v in 0..<vc {
-                    let x = (sp[v * 3] - pivot.x) * fig.scale
+                    // Chunky, stocky figures (wider than the source mesh) so the ranks merge into a carpet.
+                    let x = (sp[v * 3] - pivot.x) * fig.scale * Self.widen
                     let y = (sp[v * 3 + 1] - pivot.y) * fig.scale
-                    let z = (sp[v * 3 + 2] - pivot.z) * fig.scale
+                    let z = (sp[v * 3 + 2] - pivot.z) * fig.scale * Self.widen
                     p[base + v * 3] = x * cy + z * sy + fig.x
                     p[base + v * 3 + 1] = y
                     p[base + v * 3 + 2] = -x * sy + z * cy + fig.z
@@ -126,14 +130,16 @@ final class HordeTemplate {
 }
 
 /// Vertex shader snippet: figures whose bit is clear in the alive mask collapse to a point.
+/// Twelve 16-bit words (three float4s) cover up to 192 figures per block.
 private let hordeMaskShader = """
 #pragma arguments
 float4 maskA;
 float4 maskB;
+float4 maskC;
 #pragma body
 int fid = int(_geometry.texcoords[1].x + 0.5);
 int slot = fid / 16;
-float word = slot < 4 ? maskA[slot] : maskB[slot - 4];
+float word = slot < 4 ? maskA[slot] : (slot < 8 ? maskB[slot - 4] : maskC[slot - 8]);
 uint bits = uint(word + 0.5);
 if (((bits >> uint(fid % 16)) & 1u) == 0u) {
     _geometry.position = float4(0.0, -50.0, 0.0, 1.0);
@@ -148,28 +154,41 @@ final class HordeBlock3D: HordeVisual {
     private let material = SCNMaterial()
     private var frames: [SCNGeometry] = []
     private var fps = 15.0
-    private var words = [UInt16](repeating: 0, count: 8)
+    private var words = [UInt16](repeating: 0, count: 12)
+    private var maskDirty = false
     private var shownFrame = -1
+    private var layoutKey = ""
     private weak var art: Art3D?
     private let phase = Double.random(in: 0...1)
-    static let figureHeight: Float = 1.45
+    static let figureHeight: Float = 1.0
 
     init(art: Art3D) {
         self.art = art
-        material.lightingModel = .lambert
-        material.diffuse.contents = UIImage(named: "skin_zombie")
+        // A bright, saturated red carpet like the reference horde: flat red with soft highlights
+        // on the helmets instead of the skin texture's muddy detail.
+        material.lightingModel = .blinn
+        material.diffuse.contents = UIColor(red: 0.95, green: 0.08, blue: 0.08, alpha: 1)
+        material.specular.contents = UIColor(white: 0.45, alpha: 1)
+        material.shininess = 0.35
+        material.emission.contents = UIColor(red: 0.38, green: 0.0, blue: 0.0, alpha: 1)
         material.shaderModifiers = [.geometry: hordeMaskShader]
         root.castsShadow = true
         root.isHidden = true
         art.scene.rootNode.addChildNode(root)
     }
 
+    /// Builds (or, after a relayout changed the lane width, rebuilds) the frames so figures stay
+    /// lined up with the logic's hit columns.
     private func ensureFrames() {
-        guard frames.isEmpty, let art else { return }
+        guard let art else { return }
         let m = art.mapper
         let dx = Float(2 * GameScene.hordeSpan / CGFloat(HordeBlock.cols - 1) * m.halfWidth) * m.k
         let dz = Float(HordeBlock.rowSpacing) * m.kz
+        let key = "\(dx)|\(dz)"
+        guard key != layoutKey || frames.isEmpty else { return }
         guard let t = HordeTemplate.shared(dx: dx, dz: dz, height: Self.figureHeight) else { return }
+        layoutKey = key
+        shownFrame = -1
         fps = t.fps
         frames = t.frames.map { g in
             let c = g.copy() as! SCNGeometry
@@ -181,11 +200,13 @@ final class HordeBlock3D: HordeVisual {
     private func pushMask() {
         material.setValue(NSValue(scnVector4: SCNVector4(Float(words[0]), Float(words[1]), Float(words[2]), Float(words[3]))), forKey: "maskA")
         material.setValue(NSValue(scnVector4: SCNVector4(Float(words[4]), Float(words[5]), Float(words[6]), Float(words[7]))), forKey: "maskB")
+        material.setValue(NSValue(scnVector4: SCNVector4(Float(words[8]), Float(words[9]), Float(words[10]), Float(words[11]))), forKey: "maskC")
+        maskDirty = false
     }
 
     func configure(alive: Int) {
         ensureFrames()
-        for w in 0..<8 {
+        for w in 0..<words.count {
             var bits: UInt16 = 0
             for b in 0..<16 where w * 16 + b < alive { bits |= 1 << UInt16(b) }
             words[w] = bits
@@ -195,7 +216,7 @@ final class HordeBlock3D: HordeVisual {
 
     func kill(index: Int) {
         words[index / 16] &= ~(1 << UInt16(index % 16))
-        pushMask()
+        maskDirty = true      // pushed once per frame in update, however many figures fell
         guard let art else { return }
         let c = index % HordeBlock.cols, r = index / HordeBlock.cols
         let m = art.mapper
@@ -205,6 +226,8 @@ final class HordeBlock3D: HordeVisual {
     }
 
     func update(y: CGFloat, perspective: Perspective, time: Double) {
+        ensureFrames()
+        if maskDirty { pushMask() }
         guard let art, !frames.isEmpty else { return }
         root.position = art.mapper.world(CGPoint(x: art.mapper.centerX, y: y))
         let f = Int((time + phase) * fps) % frames.count

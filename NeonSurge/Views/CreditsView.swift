@@ -34,7 +34,7 @@ struct CreditsView: View {
                         .background(RoundedRectangle(cornerRadius: 14).fill(Color.panel))
                         .accessibilityElement(children: .combine)
                     }
-                    Text("Code, textures, sounds and music are original to Neon Surge (Rare Creatures LLC).")
+                    Text("Code, textures, sounds and music are original to Bridge Brigade (Rare Creatures LLC).")
                         .font(.neon(.footnote, weight: .medium))
                         .foregroundStyle(.white.opacity(0.6))
                         .padding(.horizontal, 4)

@@ -9,7 +9,9 @@ extension GameScene {
 
         spawnSideItems()
 
-        if level.isBossLevel, !bossSpawned, elapsed >= level.spawnDuration * 0.8 {
+        // The boss follows the last block of the horde onto the bridge (or comes anyway once the
+        // level's horde time is up), so there is never an empty road while waiting for it.
+        if level.isBossLevel, !bossSpawned, hordeSpawned >= level.enemyCount || elapsed >= level.spawnDuration * 0.8 {
             bossSpawned = true
             spawnBoss(level.boss!)
         }
@@ -63,6 +65,7 @@ extension GameScene {
         guard e.isAlive else { return }
         e.isAlive = false
         e.node.isHidden = true
+        if e.kind == .tank { cleared += 1 }
         if reward {
             kills += 1
             coinsRaw += e.kind == .tank ? 3 : 1
@@ -73,42 +76,80 @@ extension GameScene {
 
     // MARK: Side lanes
 
-    /// Lanes are packed: each item follows the previous one by its own depth, so long runs
-    /// of tiles read as a continuous column marching down the lane.
-    private func spawnSideItems() {
+    /// The tile a lane falls back to once its scripted items run out.
+    static let unitFiller = SideItem.add(1)
+    static let powerFiller = SideItem.coins(5)
+
+    /// Lanes are packed: each item follows the previous one by its own depth, so the columns
+    /// read as continuous stacks of tiles from the squad's feet to the horizon. The level opens
+    /// with both columns already filled; afterwards a new tile enters at the horizon as soon as
+    /// the last one has moved a tile's depth down the road.
+    func spawnSideItems() {
+        guard finishAt == nil else { return }
         let level = config.level
-        let speed = CGFloat(level.enemySpeed) * 0.95
-        if unitItemIndex < level.unitLane.count, elapsed >= nextUnitItemTime {
-            let item = level.unitLane[unitItemIndex]
-            spawnSide(item, side: unitSide)
+        let entry = p.horizonY + 20
+        if unitLaneNextY == nil {
+            let start = squadY + (p.horizonY - squadY) * 0.3
+            unitLaneNextY = start
+            powerLaneNextY = start
+        }
+        while let y = unitLaneNextY, y <= entry {
+            let scripted = unitItemIndex < level.unitLane.count
+            let item = scripted ? level.unitLane[unitItemIndex] : Self.unitFiller
+            guard spawnSide(item, side: unitSide, y: y, contactOnly: !scripted) else { break }
             unitItemIndex += 1
-            nextUnitItemTime = elapsed + Double(Self.spacing(item) / speed)
+            unitLaneNextY = y + Self.spacing(item)
         }
-        if powerItemIndex < level.powerLane.count, elapsed >= nextPowerItemTime {
-            let item = level.powerLane[powerItemIndex]
-            spawnSide(item, side: -unitSide)
+        while let y = powerLaneNextY, y <= entry {
+            let scripted = powerItemIndex < level.powerLane.count
+            let item = scripted ? level.powerLane[powerItemIndex] : Self.powerFiller
+            guard spawnSide(item, side: -unitSide, y: y, contactOnly: !scripted) else { break }
             powerItemIndex += 1
-            nextPowerItemTime = elapsed + Double(Self.spacing(item) / speed)
+            powerLaneNextY = y + Self.spacing(item)
         }
+    }
+
+    /// The lanes' spawn cursors ride down the road with the tiles (and wait with them behind a wall).
+    func advanceLaneCursors(by step: CGFloat, held: (CGFloat) -> Bool) {
+        if let y = unitLaneNextY, !held(unitSide) { unitLaneNextY = y - step * p.scale(y) }
+        if let y = powerLaneNextY, !held(-unitSide) { powerLaneNextY = y - step * p.scale(y) }
+    }
+
+    /// Which side lanes are held at their wall this frame: the panel stands and the first tile
+    /// behind it has reached it. Tiles past the wall keep moving.
+    func heldLanes(step: CGFloat) -> (left: Bool, right: Bool) {
+        guard !gates.isEmpty else { return (false, false) }
+        let y = wallY
+        var front: (left: CGFloat, right: CGFloat) = (.infinity, .infinity)
+        for s in sideItems.active where s.isAlive && s.y >= y {
+            if s.side < 0 { front.left = min(front.left, s.y) } else { front.right = min(front.right, s.y) }
+        }
+        let limit = y + Self.wallGap + step
+        return (standingWall(side: -1) != nil && front.left < limit,
+                standingWall(side: 1) != nil && front.right < limit)
     }
 
     /// Lane-space depth each item occupies (tiles pack tightly, barrels and barricades need room).
     static func spacing(_ item: SideItem) -> CGFloat {
         switch item {
-        case .add(let n) where n == 1: return 30
-        case .coins(let c) where c < 50: return 30
-        case .barricade: return 46
+        case .add(let n) where n == 1: return 27
+        case .coins: return 27
         case .power, .weapon: return 56
         default: return 38
         }
     }
 
-    private func spawnSide(_ item: SideItem, side: CGFloat) {
-        guard let s = sideItems.spawn() else { return }
+    /// Returns false (and places nothing) when the pool is full; the caller retries next frame
+    /// instead of skipping the item.
+    @discardableResult
+    func spawnSide(_ item: SideItem, side: CGFloat, y: CGFloat, contactOnly: Bool = false) -> Bool {
+        guard let s = sideItems.spawn() else { sideDropped += 1; return false }
+        sideSpawned += 1
         let n = Double(config.level.number)
         s.item = item
         s.side = side
-        s.y = p.horizonY + 20
+        s.y = y
+        s.contactOnly = contactOnly
         s.pendingDamage = 0
         switch item {
         case .add(let k): s.maxHP = (2 + Double(k) * 0.8) * (1 + n * 0.3)
@@ -117,12 +158,12 @@ extension GameScene {
         case .power: s.maxHP = 12 * (1 + n * 0.4)
         case .weapon: s.maxHP = 18 * (1 + n * 0.4)
         case .coins(let c): s.maxHP = (3 + Double(c) * 0.15) * (1 + n * 0.3)
-        case .barricade(let hp): s.maxHP = Double(hp)
         }
         s.hp = s.maxHP
         s.visual.configure(item: item)
         s.node.isHidden = false
         layoutSide(s)
+        return true
     }
 
     func layoutSide(_ s: SideEntity) {
@@ -136,12 +177,19 @@ extension GameScene {
 
     func updateSideItems(_ dt: CGFloat) {
         let squadScreenX = p.x(squadX, squadY)
+        let step = CGFloat(config.level.enemySpeed) * 0.95 * dt
+        let held = heldLanes(step: step)
+        let wall = wallY
+        advanceLaneCursors(by: step) { $0 < 0 ? held.left : held.right }
         for s in sideItems.active where s.isAlive {
-            s.y -= CGFloat(config.level.enemySpeed) * 0.95 * p.scale(s.y) * dt
+            if !(s.y >= wall && (s.side < 0 ? held.left : held.right)) {
+                s.y -= step * p.scale(s.y)
+            }
             layoutSide(s)
             s.damageTextTimer -= dt
             if s.pendingDamage > 0, s.damageTextTimer <= 0 {
-                floatText("-\(Int(s.pendingDamage.rounded(.up)))", at: CGPoint(x: s.sx, y: s.y + 26), tone: .reward, size: 14)
+                // Numbered tiles show their own count; only plated pickups need a damage readout.
+                if !s.item.isUnitItem { floatText("-\(Int(s.pendingDamage.rounded(.up)))", at: CGPoint(x: s.sx, y: s.y + 26), tone: .reward, size: 14) }
                 s.pendingDamage = 0
                 s.damageTextTimer = 0.18
             }
@@ -185,7 +233,7 @@ extension GameScene {
         case .weapon(let w):
             // A barrel never downgrades the squad: a weaker gun than the one equipped becomes Overcharge.
             let rank = Weapon.allCases
-            if rank.firstIndex(of: w)! > rank.firstIndex(of: config.weapon)! {
+            if rank.firstIndex(of: w)! > rank.firstIndex(of: currentWeapon)! {
                 tempWeapon = w
                 tempWeaponTimer = config.powerDuration
                 floatText(w.title.uppercased(), at: squadPos, tone: .weapon, size: 18)
@@ -196,8 +244,6 @@ extension GameScene {
         case .coins(let c):
             coinsRaw += Double(c)
             floatText("+\(c)", at: pos, tone: .reward, size: 18)
-        case .barricade:
-            if byShooting { coinsRaw += 5 }
         }
         removeSide(s)
     }
@@ -213,7 +259,23 @@ extension GameScene {
         peakSquad = max(peakSquad, squadCount)
         let d = squadCount - before
         guard d != 0 else { return }
-        floatText(prefix + (d > 0 ? "+\(d)" : "\(d)"), at: pos, tone: d > 0 ? .squad : .danger, size: 22)
+        if !prefix.isEmpty {
+            floatText(prefix + (d > 0 ? "+\(d)" : "\(d)"), at: pos, tone: d > 0 ? .squad : .danger, size: 22)
+            return
+        }
+        if squadTextDelta != 0, (squadTextDelta > 0) != (d > 0) { flushSquadText(force: true) }
+        if squadTextDelta == 0 { squadTextPos = pos }
+        squadTextDelta += d
+        flushSquadText(force: false)
+    }
+
+    /// Shows the pending squad change at most every 0.3 s.
+    func flushSquadText(force: Bool) {
+        guard squadTextDelta != 0, force || elapsed - squadTextAt >= 0.3 else { return }
+        let d = squadTextDelta
+        squadTextDelta = 0
+        squadTextAt = elapsed
+        floatText(d > 0 ? "+\(d)" : "\(d)", at: squadTextPos, tone: d > 0 ? .squad : .danger, size: 22)
     }
 
     // MARK: Lane swap

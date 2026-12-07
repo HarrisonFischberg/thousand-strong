@@ -14,6 +14,7 @@
 		0F4D1E821663A496854082E7 /* slime.pose in Resources */ = {isa = PBXBuildFile; fileRef = 3C73437ACCEF18504D9C24C5 /* slime.pose */; };
 		1787C62152B5FAC524B82D38 /* skin_brute.png in Resources */ = {isa = PBXBuildFile; fileRef = 3CCF827D91BF150D74427084 /* skin_brute.png */; };
 		1A7FCF226A676C53B539C514 /* brute_walk.pose in Resources */ = {isa = PBXBuildFile; fileRef = D328527FB0A98A0B87CAB9E2 /* brute_walk.pose */; };
+		1CB0553DF3760863975BBD29 /* SideLaneTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89902673EF628C06A2D30607 /* SideLaneTests.swift */; };
 		1CFB030BBBB085398205EBA8 /* skin_knight.png in Resources */ = {isa = PBXBuildFile; fileRef = 8374D72703199335C9FF1667 /* skin_knight.png */; };
 		215BF6ECEDFE69AD290BE3EE /* Art3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7446DB8DC04A6D76F3191268 /* Art3D.swift */; };
 		25E719BBC5D82C6795ECCF16 /* Game3DView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93DBD2FC893B98114B840C7A /* Game3DView.swift */; };
@@ -28,6 +29,7 @@
 		438FACB4C364EB4E65BFF54B /* Perspective.swift in Sources */ = {isa = PBXBuildFile; fileRef = A648151183B4919DCED7C5E4 /* Perspective.swift */; };
 		445F79144B9093CB31BBE0FE /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA0B28D5D755261E44110B8E /* Theme.swift */; };
 		462D3A6C231E1005646C0CAB /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 349CCE7987E5EC9D9DC0E149 /* RootView.swift */; };
+		474E044DB5424F21C7848935 /* GameScene+Walls.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFF0EC9E7B6B96C3875F7396 /* GameScene+Walls.swift */; };
 		4AD281D9DAE6A78961216A74 /* GameScene+Autoplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = C18627040771D2493BFCF873 /* GameScene+Autoplay.swift */; };
 		4B955B5372A2C69786D1FEAF /* Horde3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1925FDDBC38C2D63E91F72B /* Horde3D.swift */; };
 		519635492F058984D701AF8A /* GameScene+Boss.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11D5FCD3E9F357CFD4921F8E /* GameScene+Boss.swift */; };
@@ -36,6 +38,7 @@
 		535ED8CBFEA009B537B0C76D /* skin_colossus.png in Resources */ = {isa = PBXBuildFile; fileRef = 18A47F8638E822D819F9DEE9 /* skin_colossus.png */; };
 		5C2E0838E5503644EDB77FC8 /* LevelDataTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47FF3D578561D030D1AB588B /* LevelDataTests.swift */; };
 		5F509F5557AF33AB944C6ABB /* colossus_punch.pose in Resources */ = {isa = PBXBuildFile; fileRef = 1C5BA093716FE23066A8BAAF /* colossus_punch.pose */; };
+		6DC0BE5CE5A8F2A832DC7000 /* BalanceTraceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43686CAFC8713792C507452A /* BalanceTraceTests.swift */; };
 		72627889CEE797C574DFBD78 /* Overlay3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = 777F365089E0E0953BAB365D /* Overlay3D.swift */; };
 		74B1104FABF1D65FDAF00AEE /* metal.png in Resources */ = {isa = PBXBuildFile; fileRef = 6C0EBA6063AB7D0DADEBF8E6 /* metal.png */; };
 		80BA8968275136B41C283371 /* skin_rocketeer.png in Resources */ = {isa = PBXBuildFile; fileRef = C636516EC084A58485550080 /* skin_rocketeer.png */; };
@@ -98,6 +101,7 @@
 		3C73437ACCEF18504D9C24C5 /* slime.pose */ = {isa = PBXFileReference; path = slime.pose; sourceTree = "<group>"; };
 		3CCF827D91BF150D74427084 /* skin_brute.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = skin_brute.png; sourceTree = "<group>"; };
 		3EB59E0969DFF17CE973951C /* GameArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameArt.swift; sourceTree = "<group>"; };
+		43686CAFC8713792C507452A /* BalanceTraceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BalanceTraceTests.swift; sourceTree = "<group>"; };
 		46E93E76FBD2EA32D4FFC202 /* GameScene+Combat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Combat.swift"; sourceTree = "<group>"; };
 		47FF3D578561D030D1AB588B /* LevelDataTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelDataTests.swift; sourceTree = "<group>"; };
 		5380CB7AAF6BBEDA92E8A12C /* skin_zombie.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = skin_zombie.png; sourceTree = "<group>"; };
@@ -116,6 +120,7 @@
 		825F0316291F2E26D4B718FE /* NeonArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeonArt.swift; sourceTree = "<group>"; };
 		82FB677E64607424157EE53E /* zombie_death.pose */ = {isa = PBXFileReference; path = zombie_death.pose; sourceTree = "<group>"; };
 		8374D72703199335C9FF1667 /* skin_knight.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = skin_knight.png; sourceTree = "<group>"; };
+		89902673EF628C06A2D30607 /* SideLaneTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SideLaneTests.swift; sourceTree = "<group>"; };
 		92E5A9799C7C84188BD4C52A /* crate_wood.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = crate_wood.png; sourceTree = "<group>"; };
 		93DBD2FC893B98114B840C7A /* Game3DView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Game3DView.swift; sourceTree = "<group>"; };
 		9A3086BA58E70B10D3908682 /* asphalt.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = asphalt.png; sourceTree = "<group>"; };
@@ -142,6 +147,7 @@
 		F0647BB906F4C3F682736751 /* Haptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Haptics.swift; sourceTree = "<group>"; };
 		F25157DEFA96B58AF6857903 /* stone.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = stone.png; sourceTree = "<group>"; };
 		F3775D236BC72125E1680365 /* ShopView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShopView.swift; sourceTree = "<group>"; };
+		FFF0EC9E7B6B96C3875F7396 /* GameScene+Walls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Walls.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -237,8 +243,10 @@
 			isa = PBXGroup;
 			children = (
 				A89B4EDB09ACD40EC83B4CAA /* BalanceSimTests.swift */,
+				43686CAFC8713792C507452A /* BalanceTraceTests.swift */,
 				47FF3D578561D030D1AB588B /* LevelDataTests.swift */,
 				0DC81A9BD518B3ED160E3647 /* ProgressTests.swift */,
+				89902673EF628C06A2D30607 /* SideLaneTests.swift */,
 			);
 			path = NeonSurgeTests;
 			sourceTree = "<group>";
@@ -265,6 +273,7 @@
 				04B25890F77B395F2D538B6D /* GameScene+Effects.swift */,
 				D74D3C7F7505DE71871FE17F /* GameScene+Horde.swift */,
 				C74F03F9C5011C6DF284A97E /* GameScene+Spawning.swift */,
+				FFF0EC9E7B6B96C3875F7396 /* GameScene+Walls.swift */,
 				E177106B6C1A6EBF17071F29 /* GameSession.swift */,
 				A648151183B4919DCED7C5E4 /* Perspective.swift */,
 				7B5BAB1B32E07E7AB87AEBBA /* Rendering */,
@@ -423,8 +432,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				C9F21939B0D076183B658B31 /* BalanceSimTests.swift in Sources */,
+				6DC0BE5CE5A8F2A832DC7000 /* BalanceTraceTests.swift in Sources */,
 				5C2E0838E5503644EDB77FC8 /* LevelDataTests.swift in Sources */,
 				27E1B0722CD42E6F8C6AAF3C /* ProgressTests.swift in Sources */,
+				1CB0553DF3760863975BBD29 /* SideLaneTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -445,6 +456,7 @@
 				C5E8FCD9081A8A4805AAC688 /* GameScene+Effects.swift in Sources */,
 				41D9FB2A83EBBD9A395A9A09 /* GameScene+Horde.swift in Sources */,
 				89F15A29B0A50860B7C70EA6 /* GameScene+Spawning.swift in Sources */,
+				474E044DB5424F21C7848935 /* GameScene+Walls.swift in Sources */,
 				03107965E95F5E97B621614F /* GameScene.swift in Sources */,
 				385D1A4EBB365E85733D9C8E /* GameSession.swift in Sources */,
 				9786D87ADABCF2503EA62B1F /* Haptics.swift in Sources */,
@@ -489,7 +501,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Neon Surge";
+				INFOPLIST_KEY_CFBundleDisplayName = "Bridge Brigade";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.action-games";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -514,7 +526,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Neon Surge";
+				INFOPLIST_KEY_CFBundleDisplayName = "Bridge Brigade";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.action-games";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

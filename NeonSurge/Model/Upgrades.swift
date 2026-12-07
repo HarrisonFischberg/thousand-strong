@@ -154,3 +154,24 @@ enum PowerUp: String, CaseIterable, Codable {
         }
     }
 }
+
+/// Upgrade levels (in `UpgradeKind` order) and weapon a normal campaign has reached at a few
+/// levels, rounded down. The balance tests play the levels with these, and the `-progression`
+/// launch flag loads them for screenshot runs.
+enum CampaignProgression {
+    static let checkpoints: [(level: Int, upgrades: [Int], weapon: Weapon)] = [
+        (1, [0, 0, 0, 0, 0, 0], .blaster),
+        (5, [4, 4, 3, 3, 3, 4], .pulse),
+        (10, [6, 6, 5, 6, 5, 6], .rocket),
+        (15, [8, 8, 7, 7, 7, 8], .rocket),
+        (20, [9, 10, 9, 9, 8, 10], .arc),
+    ]
+
+    /// Upgrades and weapon at any level, interpolated between the checkpoints.
+    static func at(level n: Int) -> (upgrades: [Int], weapon: Weapon) {
+        let lo = checkpoints.last { $0.level <= n } ?? checkpoints[0]
+        guard let hi = checkpoints.first(where: { $0.level > n }) else { return (lo.upgrades, lo.weapon) }
+        let f = Double(n - lo.level) / Double(hi.level - lo.level)
+        return (zip(lo.upgrades, hi.upgrades).map { Int(Double($0) + Double($1 - $0) * f) }, lo.weapon)
+    }
+}

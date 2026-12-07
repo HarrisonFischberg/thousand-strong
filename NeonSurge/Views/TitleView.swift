@@ -17,12 +17,12 @@ struct TitleView: View {
                 }
                 Spacer()
                 VStack(spacing: 0) {
-                    GlowTitle(text: "NEON", color: .neonMagenta, size: 72)
-                    GlowTitle(text: "SURGE", color: .neonCyan, size: 72)
+                    GlowTitle(text: "BRIDGE", color: .neonMagenta, size: 68)
+                    GlowTitle(text: "BRIGADE", color: .neonCyan, size: 68)
                 }
                 .scaleEffect(pulse ? 1.03 : 1)
                 .accessibilityElement(children: .combine)
-                .accessibilityLabel("Neon Surge")
+                .accessibilityLabel("Bridge Brigade")
                 .accessibilityAddTraits(.isHeader)
                 Text("Hold the road. Grow the squad.")
                     .font(.neon(.subheadline, weight: .semibold))

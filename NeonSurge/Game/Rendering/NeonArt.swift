@@ -130,7 +130,7 @@ private final class NeonSideItem: SideItemVisual {
         case .add: accent = Palette.cyan
         case .multiply: accent = Palette.green
         case .subtract: accent = Palette.red
-        case .power, .coins, .barricade: accent = Palette.gold
+        case .power, .coins: accent = Palette.gold
         case .weapon: accent = Palette.orange
         }
         frame.color = accent
@@ -382,6 +382,36 @@ extension UIColor {
 
 extension NeonArt {
     func makeHordeBlock() -> HordeVisual { NeonHordeBlock(texture: Textures.shared.grunt) }
+    func makeGate() -> GateVisual { NeonGate() }
+}
+
+/// 2D wall panel: a glowing bar across a side lane with its HP above it.
+@MainActor
+private final class NeonGate: GateVisual {
+    let root = SKNode()
+    private let bar = SKSpriteNode(color: Palette.gold, size: CGSize(width: 1, height: 10))
+    private let label = SKLabelNode(fontNamed: "AvenirNext-Heavy")
+    var node: SKNode { root }
+
+    init() {
+        root.addChild(bar)
+        label.fontSize = 18
+        label.fontColor = .white
+        label.verticalAlignmentMode = .bottom
+        label.position.y = 8
+        root.addChild(label)
+    }
+
+    func update(y: CGFloat, side: CGFloat, hp: Double, maxHP: Double, perspective p: Perspective) {
+        root.position = CGPoint(x: p.x(side * (1 + Perspective.laneEdge) / 2, y), y: y)
+        root.setScale(p.scale(y))
+        bar.size.width = p.laneWidth(y) / max(p.scale(y), 0.01)
+        label.text = "\(Int(max(hp, 0).rounded(.up)))"
+    }
+
+    func shatter() { root.isHidden = true }
+    func rebuild() { root.isHidden = false }
+    func setHidden(_ hidden: Bool) { root.isHidden = hidden }
 }
 
 /// 2D horde block: one sprite per figure, laid out through the fake perspective.

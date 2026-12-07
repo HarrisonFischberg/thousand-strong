@@ -24,6 +24,7 @@ final class Art3D: GameArt {
     private var corpseIndex = 0
     private var bosses: [Boss3D] = []
     private var burstsThisFrame = 0
+    private var corpsesThisFrame = 0
     private var weapon = Weapon.blaster
 
     init(level: LevelDef) {
@@ -64,12 +65,17 @@ final class Art3D: GameArt {
     private func tick(_ dt: CGFloat) {
         time += Double(dt)
         burstsThisFrame = 0
+        corpsesThisFrame = 0
+        reapBursts()
         for u in units where !u.root.isHidden { u.animate(time) }
         for e in enemies where !e.root.isHidden { e.actor.animate(time: time) }
         for c in corpses where c.active { c.update(time) }
     }
 
     func spawnCorpse(at p: SCNVector3, scale: Float) {
+        // A big volley can drop dozens of figures in one frame; a few falling bodies sell it.
+        guard corpsesThisFrame < 6 else { return }
+        corpsesThisFrame += 1
         let c = corpses[corpseIndex]
         corpseIndex = (corpseIndex + 1) % corpses.count
         c.start(at: p, scale: scale, time: time)
@@ -111,6 +117,7 @@ final class Art3D: GameArt {
     }
 
     func makeHordeBlock() -> HordeVisual { HordeBlock3D(art: self) }
+    func makeGate() -> GateVisual { Gate3D(art: self) }
 
     var bossDepth: (target: CGFloat, closest: CGFloat) { (0.4, 0.33) }
 
@@ -146,8 +153,32 @@ final class Art3D: GameArt {
         guard burstsThisFrame < 14 else { return true }
         burstsThisFrame += 1
         let pos = mapper.world(point, height: 0.7)
-        scene.addParticleSystem(Particles.burst(tone: tone, count: count), transform: SCNMatrix4MakeTranslation(pos.x, pos.y, pos.z))
+        addParticles(Particles.burst(tone: tone, count: count), at: pos)
+        // Volleys landing on the horde flare up in big golden fireballs.
+        if tone == .reward, count >= 10 { addParticles(Particles.impactFlash(), at: pos) }
         return true
+    }
+
+    /// One-shot particle bursts. SceneKit keeps a finished system attached to the scene, so each
+    /// burst gets its own copy of the shared template and is removed once its particles are gone
+    /// (otherwise they pile up over a level).
+    private var liveBursts: [(system: SCNParticleSystem, until: Double)] = []
+
+    func addParticles(_ template: SCNParticleSystem, at p: SCNVector3) {
+        let system = template.copy() as! SCNParticleSystem
+        scene.addParticleSystem(system, transform: SCNMatrix4MakeTranslation(p.x, p.y, p.z))
+        liveBursts.append((system, time + Double(system.particleLifeSpan + system.particleLifeSpanVariation) + 0.2))
+    }
+
+    var liveBurstCount: Int { liveBursts.count }
+
+    private func reapBursts() {
+        var i = 0
+        while i < liveBursts.count, liveBursts[i].until <= time {
+            scene.removeParticleSystem(liveBursts[i].system)
+            i += 1
+        }
+        if i > 0 { liveBursts.removeFirst(i) }
     }
 
     /// Rockets carry their own smoke trail emitter.
@@ -226,7 +257,7 @@ enum Geo {
             switch w {
             case .arc: return (UIColor(red: 0.45, green: 0.65, blue: 1, alpha: 1), 3.4, 0.7)
             case .pulse: return (UIColor(red: 0.35, green: 0.95, blue: 1, alpha: 1), 1.6, 0.55)
-            default: return (UIColor(red: 1, green: 0.8, blue: 0.2, alpha: 1), 2.6, 0.62)
+            default: return (UIColor(red: 1, green: 0.7, blue: 0.06, alpha: 1), 4.4, 1.15)
             }
         }()
         let img = UIGraphicsImageRenderer(size: CGSize(width: 32, height: 160)).image { ctx in
@@ -243,17 +274,17 @@ enum Geo {
             cg.setFillColor(color.cgColor)
             cg.move(to: CGPoint(x: 16, y: 0)); cg.addLine(to: CGPoint(x: 31, y: 40)); cg.addLine(to: CGPoint(x: 1, y: 40))
             cg.closePath(); cg.fillPath()
-            cg.setFillColor(UIColor(white: 1, alpha: 0.95).cgColor)
-            cg.move(to: CGPoint(x: 16, y: 6)); cg.addLine(to: CGPoint(x: 23, y: 34)); cg.addLine(to: CGPoint(x: 9, y: 34))
+            // A pale-gold core keeps the head bright without bleaching the bolt to white.
+            cg.setFillColor(color.blended(with: .white, amount: 0.55).cgColor)
+            cg.move(to: CGPoint(x: 16, y: 8)); cg.addLine(to: CGPoint(x: 22, y: 32)); cg.addLine(to: CGPoint(x: 10, y: 32))
             cg.closePath(); cg.fillPath()
-            cg.fill(CGRect(x: 14, y: 30, width: 4, height: 60))
+            cg.fill(CGRect(x: 15, y: 30, width: 2, height: 50))
         }
         let m = SCNMaterial()
-        m.diffuse.contents = UIColor.black
-        m.emission.contents = img
-        m.emission.intensity = 1.6
+        // Alpha-blended rather than additive so the gold stays saturated over the pale deck.
+        m.diffuse.contents = img
         m.lightingModel = .constant
-        m.blendMode = .add
+        m.blendMode = .alpha
         m.writesToDepthBuffer = false
         m.isDoubleSided = true
         let plane = SCNPlane(width: width, height: length)
@@ -303,6 +334,17 @@ enum Particles {
                                          endCenter: CGPoint(x: 16, y: 16), endRadius: 16, options: [])
     }
 
+    /// A dot already painted gold: on device the particle tint did not reach these bursts (they
+    /// rendered white), so the colour lives in the image.
+    static let goldDot: UIImage = UIGraphicsImageRenderer(size: CGSize(width: 32, height: 32)).image { ctx in
+        let colors = [UIColor(red: 1, green: 0.85, blue: 0.35, alpha: 1).cgColor,
+                      UIColor(red: 1, green: 0.5, blue: 0.05, alpha: 0.8).cgColor,
+                      UIColor(red: 1, green: 0.35, blue: 0, alpha: 0).cgColor] as CFArray
+        let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 0.45, 1])!
+        ctx.cgContext.drawRadialGradient(g, startCenter: CGPoint(x: 16, y: 16), startRadius: 0,
+                                         endCenter: CGPoint(x: 16, y: 16), endRadius: 16, options: [])
+    }
+
     static let crystal: UIImage = UIGraphicsImageRenderer(size: CGSize(width: 32, height: 48)).image { ctx in
         let cg = ctx.cgContext
         cg.setFillColor(UIColor(red: 0.75, green: 0.93, blue: 1, alpha: 1).cgColor)
@@ -318,6 +360,35 @@ enum Particles {
         a.values = [1.0, 1.0, 0.0]
         a.keyTimes = [0, 0.4, 1]
         return SCNParticlePropertyController(animation: a)
+    }
+
+    /// A big, short-lived golden fireball where a volley lands, like the reference's impact bursts:
+    /// a few large additive glows that swell and fade in a quarter of a second.
+    static func impactFlash() -> SCNParticleSystem {
+        if let hit = cache["impact"] { return hit }
+        let p = SCNParticleSystem()
+        p.loops = false
+        p.emissionDuration = 0
+        p.birthRate = 5
+        p.particleLifeSpan = 0.28
+        p.particleLifeSpanVariation = 0.08
+        p.particleVelocity = 1.6
+        p.particleVelocityVariation = 1
+        p.emittingDirection = SCNVector3(0, 1, 0)
+        p.spreadingAngle = 80
+        p.particleSize = 0.7
+        p.particleSizeVariation = 0.25
+        p.particleImage = goldDot
+        p.particleColor = UIColor(white: 1, alpha: 0.75)
+        // Alpha, not additive: dozens of overlapping flashes under bloom otherwise blow out to white.
+        p.blendMode = .alpha
+        p.isLightingEnabled = false
+        let grow = CAKeyframeAnimation()
+        grow.values = [0.5, 1.4, 1.8]
+        grow.keyTimes = [0, 0.5, 1]
+        p.propertyControllers = [.opacity: fade(), .size: SCNParticlePropertyController(animation: grow)]
+        cache["impact"] = p
+        return p
     }
 
     static func burst(tone: Tone, count: Int) -> SCNParticleSystem {
@@ -356,16 +427,50 @@ enum Particles {
         p.emittingDirection = SCNVector3(0, 1, 0)
         p.spreadingAngle = 180
         p.acceleration = SCNVector3(0, -12, 0)
-        p.particleSize = bucket > 20 ? 0.2 : 0.13
+        // Golden hit flashes on the horde read big, like the reference's impact bursts.
+        p.particleSize = bucket > 20 || tone == .reward ? 0.24 : 0.13
         p.particleSizeVariation = 0.06
-        p.particleImage = dot
-        p.particleColor = Art3D.color(tone)
-        p.blendMode = .additive
+        // Additive gold piles up to white under bloom where kills overlap, so hits on the horde
+        // blend normally (with the gold painted into the image) and stay gold however many land.
+        p.particleImage = tone == .reward ? goldDot : dot
+        p.particleColor = tone == .reward ? .white : Art3D.color(tone)
+        p.blendMode = tone == .reward ? .alpha : .additive
         p.isLightingEnabled = false
         p.sortingMode = .none
         p.propertyControllers = [.opacity: fade()]
         cache[key] = p
         return p
+    }
+
+    /// Wood splinters for a broken gate.
+    static func splinters() -> SCNParticleSystem {
+        if let hit = cache["splinters"] { return hit }
+        let p = SCNParticleSystem()
+        p.loops = false
+        p.emissionDuration = 0
+        p.birthRate = 26
+        p.particleLifeSpan = 0.9
+        p.particleLifeSpanVariation = 0.2
+        p.particleVelocity = 7
+        p.particleVelocityVariation = 3
+        p.emittingDirection = SCNVector3(0, 1, 0.4)
+        p.spreadingAngle = 70
+        p.acceleration = SCNVector3(0, -16, 0)
+        p.particleSize = 0.22
+        p.particleSizeVariation = 0.1
+        p.particleAngleVariation = 180
+        p.particleAngularVelocityVariation = 500
+        p.particleImage = splinter
+        p.particleColor = UIColor(red: 0.62, green: 0.42, blue: 0.24, alpha: 1)
+        p.isLightingEnabled = false
+        p.propertyControllers = [.opacity: fade()]
+        cache["splinters"] = p
+        return p
+    }
+
+    static let splinter: UIImage = UIGraphicsImageRenderer(size: CGSize(width: 16, height: 48)).image { ctx in
+        UIColor.white.setFill()
+        ctx.cgContext.fill(CGRect(x: 4, y: 0, width: 8, height: 48))
     }
 
     static func smokeTrail() -> SCNParticleSystem {
@@ -397,10 +502,21 @@ final class Unit3D {
     private let gun = SCNNode(geometry: Geo.gun)
     private let tube = SCNNode(geometry: Geo.tube)
     private var rocketeer = false
-    static let height: Float = 1.6
+    static let height: Float = 3.0
+    private static var tinted = false
+
+    /// The reference's squad reads blue from the high camera; the knight skin alone reads grey.
+    private static func tintBlue(_ set: PoseSet?) {
+        guard !tinted, let set else { return }
+        tinted = true
+        for g in set.frames {
+            for m in g.materials { m.multiply.contents = UIColor(red: 0.5, green: 0.68, blue: 1, alpha: 1) }
+        }
+    }
 
     init(art: Art3D) {
         let knight = Art3D.poses("soldier_shoot", skin: "skin_knight")
+        Self.tintBlue(knight)
         actor = PoseActor(poses: knight ?? PoseSet(frames: [SCNBox()], sockets: [], fps: 1, minBound: .zero, maxBound: .one),
                           height: Self.height, facing: .pi)
         actor.timeOffset = Double.random(in: 0...1)
@@ -507,6 +623,7 @@ final class Corpse3D {
 
     init(art: Art3D) {
         poses = Art3D.poses("zombie_death", skin: "skin_zombie")
+        Self.paintRed(poses)
         if let p = poses {
             let s = 1.35 / max(p.height, 0.0001)
             body.scale = SCNVector3(s, s, s)
@@ -516,6 +633,19 @@ final class Corpse3D {
         root.addChildNode(body)
         root.isHidden = true
         art.scene.rootNode.addChildNode(root)
+    }
+
+    private static var painted = false
+
+    /// Fallen figures keep the horde's red; the pale zombie skin read as white flecks under bloom.
+    private static func paintRed(_ set: PoseSet?) {
+        guard !painted, let set else { return }
+        painted = true
+        let m = SCNMaterial()
+        m.lightingModel = .blinn
+        m.diffuse.contents = UIColor(red: 0.8, green: 0.06, blue: 0.06, alpha: 1)
+        m.emission.contents = UIColor(red: 0.25, green: 0, blue: 0, alpha: 1)
+        for g in set.frames { g.materials = [m] }
     }
 
     func start(at p: SCNVector3, scale: Float, time: Double) {
@@ -599,6 +729,8 @@ final class SideItem3D: SideItemVisual {
     private let content = SCNNode()
     private let label = SCNNode()
     private let labelMat = SCNMaterial()
+    /// Number tiles lean back like signs so every face in a packed column shows its numeral.
+    private let lean = SCNNode()
     private let hpPlate = SCNNode()
     private let hpMat = SCNMaterial()
     private var item = SideItem.add(1)
@@ -608,7 +740,8 @@ final class SideItem3D: SideItemVisual {
     private var hpHeight: Float = 1.0
 
     init(art: Art3D) {
-        root.addChildNode(content)
+        root.addChildNode(lean)
+        lean.addChildNode(content)
         for (n, m) in [(label, labelMat), (hpPlate, hpMat)] {
             m.lightingModel = .constant
             m.writesToDepthBuffer = false
@@ -617,7 +750,7 @@ final class SideItem3D: SideItemVisual {
             g.materials = [m]
             n.geometry = g
             n.renderingOrder = 10
-            root.addChildNode(n)
+            (n === label ? lean : root).addChildNode(n)
         }
         root.isHidden = true
         art.scene.rootNode.addChildNode(root)
@@ -649,7 +782,7 @@ final class SideItem3D: SideItemVisual {
 
     private var hasPlate: Bool {
         switch item {
-        case .barricade, .power, .weapon: return true
+        case .power, .weapon: return true
         default: return false
         }
     }
@@ -664,8 +797,11 @@ final class SideItem3D: SideItemVisual {
 
     private func build(width w: Float) {
         content.childNodes.forEach { $0.removeFromParentNode() }
+        content.scale = SCNVector3(1, 1, 1)
         hpPlate.isHidden = !hasPlate
         label.isHidden = false
+        lean.eulerAngles.x = 0
+        lean.position.z = 0
         // Labels lean back toward the high camera so numerals read like the reference tiles.
         label.eulerAngles.x = -1.05
         hpPlate.eulerAngles.x = -0.75
@@ -679,32 +815,31 @@ final class SideItem3D: SideItemVisual {
             case .subtract: color = UIColor(red: 0.9, green: 0.22, blue: 0.2, alpha: 1)
             default: color = UIColor(red: 1, green: 0.76, blue: 0.12, alpha: 1)
             }
-            // Tall upright number blocks standing in a column, big numerals on the front face.
-            depth = 1.9
-            let tw = w * 0.74
+            // Glossy number slabs leaning back in a tight column, big numerals on the face.
+            depth = 0.7
+            let tw = w * 1.02
             let h = Tiles.tileHeight(width: tw)
             content.addChildNode(Tiles.tile(width: tw, depth: depth, color: color))
-            label.eulerAngles.x = -0.22
-            label.position = SCNVector3(0, h * 0.5, depth / 2 + 0.08)
-            setText(label, labelMat, item.label, height: h * 0.66, fill: .white)
-        case .barricade:
-            // Wooden palisade across the lane with its HP painted big on the front.
-            depth = 0.7
-            content.addChildNode(Tiles.barricade(width: w))
-            label.isHidden = true
-            hpHeight = 1.5
-            hpPlate.eulerAngles.x = -0.25
-            hpPlate.position = SCNVector3(0, 1.35, 0.5)
+            lean.eulerAngles.x = -0.62
+            lean.position.z = 0.6
+            label.eulerAngles.x = 0
+            label.position = SCNVector3(0, h * 0.5, depth / 2 + 0.05)
+            setText(label, labelMat, item.label, height: h * 0.72, fill: .white)
         case .power(let p):
+            // Pickups are scaled up to read at the same size as the number tiles around them.
+            content.scale = SCNVector3(2, 2, 2)
             content.addChildNode(Tiles.rocketPickup())
-            label.position = SCNVector3(0, 0.25, 0.75)
-            setText(label, labelMat, p.title.uppercased(), height: 0.42, fill: UIColor(red: 0.7, green: 1, blue: 0.6, alpha: 1))
-            hpPlate.position = SCNVector3(0, 2.25, 0)
+            label.position = SCNVector3(0, 0.4, 1.6)
+            setText(label, labelMat, p.title.uppercased(), height: 0.8, fill: UIColor(red: 0.7, green: 1, blue: 0.6, alpha: 1))
+            hpHeight = 1.5
+            hpPlate.position = SCNVector3(0, 4.4, 0)
         case .weapon(let wpn):
+            content.scale = SCNVector3(2, 2, 2)
             content.addChildNode(Tiles.barrel(icon: wpn))
-            label.position = SCNVector3(0, 0.25, 0.85)
-            setText(label, labelMat, wpn.title.uppercased(), height: 0.42, fill: UIColor(red: 1, green: 0.85, blue: 0.4, alpha: 1))
-            hpPlate.position = SCNVector3(0, 2.3, 0)
+            label.position = SCNVector3(0, 0.4, 1.8)
+            setText(label, labelMat, wpn.title.uppercased(), height: 0.8, fill: UIColor(red: 1, green: 0.85, blue: 0.4, alpha: 1))
+            hpHeight = 1.5
+            hpPlate.position = SCNVector3(0, 4.5, 0)
         }
     }
 }
@@ -721,13 +856,13 @@ enum Tiles {
         return n.clone()
     }
 
-    static func tileHeight(width: Float) -> Float { width * 0.84 }
+    static func tileHeight(width: Float) -> Float { width * 0.68 }
 
     static func tile(width: Float, depth: Float, color: UIColor) -> SCNNode {
         cached("tile-\(width)-\(depth)-\(color.description)") {
             let h = tileHeight(width: width)
             let root = SCNNode()
-            let g = SCNBox(width: CGFloat(width), height: CGFloat(h), length: CGFloat(depth) - 0.1, chamferRadius: 0.22)
+            let g = SCNBox(width: CGFloat(width), height: CGFloat(h), length: CGFloat(depth) - 0.1, chamferRadius: min(0.22, CGFloat(depth) * 0.3))
             g.chamferSegmentCount = 3
             let m = Mat.lit(color, .blinn)
             m.specular.contents = UIColor(white: 0.85, alpha: 1)
@@ -805,13 +940,23 @@ enum Tiles {
         }
     }
 
-    static func plate(width: Float, height: Float) -> SCNNode {
-        cached("plate-\(width)-\(height)") {
-            let g = SCNBox(width: CGFloat(width), height: CGFloat(height), length: 0.12, chamferRadius: 0.08)
-            let m = Mat.textured("stone", repeatU: 1, repeatV: 0.5)
-            m.multiply.contents = UIColor(white: 0.72, alpha: 1)
-            g.materials = [m]
-            return SCNNode(geometry: g)
+    /// Dark planked board with an iron rim, for the walls' HP numerals.
+    static func board(width: Float, height: Float) -> SCNNode {
+        cached("board-\(width)-\(height)") {
+            let root = SCNNode()
+            let iron = Mat.lit(UIColor(white: 0.3, alpha: 1), .blinn)
+            iron.specular.contents = UIColor(white: 0.6, alpha: 1)
+            let rim = SCNBox(width: CGFloat(width), height: CGFloat(height), length: 0.14, chamferRadius: 0.06)
+            rim.materials = [iron]
+            root.addChildNode(SCNNode(geometry: rim))
+            let wood = Mat.textured("crate_wood", repeatU: 2, repeatV: 1)
+            wood.multiply.contents = UIColor(red: 0.62, green: 0.45, blue: 0.34, alpha: 1)
+            let face = SCNBox(width: CGFloat(width) - 0.24, height: CGFloat(height) - 0.24, length: 0.16, chamferRadius: 0.03)
+            face.materials = [wood]
+            let f = SCNNode(geometry: face)
+            f.position.z = 0.02
+            root.addChildNode(f)
+            return root
         }
     }
 
@@ -913,6 +1058,95 @@ enum WeaponIcon {
     }
 }
 
+// MARK: - Gates
+
+/// Wooden wall panel across one side lane with a dark plate carrying its HP in big numerals,
+/// like the reference's "300" walls.
+@MainActor
+final class Gate3D: GateVisual {
+    private let dummy = SKNode()
+    var node: SKNode { dummy }
+    let root = SCNNode()
+    private let content = SCNNode()
+    private let number = SCNNode()
+    private let numberMat = SCNMaterial()
+    private weak var art: Art3D?
+    private var builtWidth: Float = 0
+    private var shownHP = -1
+    private var lastText = 0.0
+
+    init(art: Art3D) {
+        self.art = art
+        root.addChildNode(content)
+        numberMat.lightingModel = .constant
+        numberMat.writesToDepthBuffer = false
+        numberMat.isDoubleSided = true
+        number.geometry = SCNPlane(width: 1, height: 1)
+        number.geometry?.materials = [numberMat]
+        number.renderingOrder = 10
+        content.addChildNode(number)
+        root.isHidden = true
+        art.scene.rootNode.addChildNode(root)
+    }
+
+    func update(y: CGFloat, side: CGFloat, hp: Double, maxHP: Double, perspective: Perspective) {
+        guard let art else { return }
+        let m = art.mapper
+        let laneW = m.roadHalf - m.laneEdge
+        let width = laneW + 0.5
+        if width != builtWidth {
+            builtWidth = width
+            content.childNodes.filter { $0 !== number }.forEach { $0.removeFromParentNode() }
+            let wall = Tiles.barricade(width: width)
+            wall.scale = SCNVector3(1, 1.05, 1)
+            content.addChildNode(wall)
+            // A dark wooden board tipped toward the high camera so the numerals read big, like "300".
+            let plate = Tiles.board(width: laneW * 0.92, height: 2.1)
+            plate.position = SCNVector3(0, 1.45, 0.5)
+            plate.eulerAngles.x = -0.7
+            content.addChildNode(plate)
+            number.position = SCNVector3(0, 1.5, 0.62)
+            number.eulerAngles.x = -0.7
+            shownHP = -1
+        }
+        var pos = m.world(CGPoint(x: m.centerX, y: y))
+        pos.x = Float(side) * (m.roadHalf + m.laneEdge) / 2
+        root.position = pos
+        let v = Int(max(hp, 0).rounded(.up))
+        // Re-render the numerals at most ten times a second while a volley chews through the HP.
+        let now = CACurrentMediaTime()
+        if v != shownHP, now - lastText > 0.1 || shownHP < 0 || v == 0 {
+            shownHP = v
+            lastText = now
+            let img = OutlinedText.image("\(v)", size: 64, fill: .white)
+            numberMat.diffuse.contents = img
+            let plane = number.geometry as! SCNPlane
+            plane.height = 2.1
+            plane.width = min(2.1 * img.size.width / img.size.height, CGFloat(laneW) * 0.9)
+            plane.height = plane.width * img.size.height / img.size.width
+        }
+    }
+
+    func shatter() {
+        guard let art else { return }
+        let p = root.position
+        for dx: Float in [-0.3, 0, 0.3] {
+            art.addParticles(Particles.splinters(), at: SCNVector3(p.x + dx * (art.mapper.roadHalf - art.mapper.laneEdge), 0.9, p.z))
+        }
+        root.isHidden = true
+    }
+
+    func rebuild() {
+        root.isHidden = false
+        shownHP = -1
+        content.removeAllActions()
+        content.scale = SCNVector3(1, 0.05, 1)
+        content.runAction(.scale(to: 1, duration: 0.3))
+    }
+
+    func setHidden(_ hidden: Bool) { root.isHidden = hidden }
+}
+
 // MARK: - Boss
 
 @MainActor
@@ -936,10 +1170,11 @@ final class Boss3D: BossVisual {
         self.art = art
         let spec: (String, String?, Float) = {
             switch kind {
-            case .prismWarden: return ("brute_walk", "skin_ogre", 7.5)
-            case .hiveMother: return ("slime", nil, 5.0)
-            case .lancerArray: return ("colossus_punch", "skin_colossus", 8.0)
-            case .nullCore: return ("dragon_fly", nil, 6.0)
+            // Towering over the squad like the reference ogre (about a third of the bridge wide).
+            case .prismWarden: return ("brute_walk", "skin_ogre", 11.5)
+            case .hiveMother: return ("slime", nil, 7.5)
+            case .lancerArray: return ("colossus_punch", "skin_colossus", 12.0)
+            case .nullCore: return ("dragon_fly", nil, 9.0)
             }
         }()
         size = spec.2

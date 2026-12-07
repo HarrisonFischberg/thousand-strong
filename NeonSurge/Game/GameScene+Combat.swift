@@ -9,7 +9,7 @@ extension GameScene {
         let cx = p.x(squadX, squadY)
         let shown = renderedUnits
         // Spread the formation a bit as it grows so big squads read as big.
-        let spread: CGFloat = 1 + min(CGFloat(squadCount) / 150, 0.5)
+        let spread: CGFloat = 1 + min(CGFloat(squadCount) / 300, 0.2)
         for (i, n) in unitNodes.enumerated() {
             if i < shown {
                 let slot = unitSlots[i]
@@ -73,7 +73,17 @@ extension GameScene {
         let spread = (powerTimers[.spread] ?? 0) > 0
         // In the middle lane the squad's volleys fan toward the front ranks; in a side lane
         // they fly straight so they break the tiles and crates there.
-        let front = abs(squadX) < Perspective.laneEdge ? hordeFront() + frontRanks() : []
+        guard fireAccumulator >= 1 else { return }
+        aimBuffer.removeAll(keepingCapacity: true)
+        if abs(squadX) < Perspective.laneEdge {
+            hordeFront(into: &aimBuffer)
+            frontRanks(into: &aimBuffer)
+            // Volleys converge on the boss once it has stepped onto the bridge.
+            if let boss, boss.entered, boss.hp > 0 {
+                aimBuffer.append(contentsOf: repeatElement(CGPoint(x: boss.node.position.x, y: boss.y), count: max(2, aimBuffer.count / 2)))
+            }
+        }
+        let front = aimBuffer
         while fireAccumulator >= 1 {
             fireAccumulator -= 1
             guard firedThisFrame < 14, let b = bullets.spawn() else { fireAccumulator = 0; break }
@@ -102,18 +112,17 @@ extension GameScene {
         if firedThisFrame > 0 { AudioManager.shared.play(.shot) }
     }
 
-    /// Screen positions of up to 12 of the closest enemies ahead of the squad.
-    func frontRanks() -> [CGPoint] {
-        var best: [CGPoint] = []
-        best.reserveCapacity(12)
+    /// Appends screen positions of up to 12 of the closest enemies ahead of the squad.
+    func frontRanks(into out: inout [CGPoint]) {
+        let base = out.count
         for e in enemies.active where e.isAlive && e.y > squadY + 20 {
-            if best.count < 12 {
-                best.append(CGPoint(x: p.x(e.wx, e.y), y: e.y))
-            } else if let i = best.indices.max(by: { best[$0].y < best[$1].y }), best[i].y > e.y {
-                best[i] = CGPoint(x: p.x(e.wx, e.y), y: e.y)
+            let pt = CGPoint(x: p.x(e.wx, e.y), y: e.y)
+            if out.count - base < 12 {
+                out.append(pt)
+            } else if let i = (base..<out.count).max(by: { out[$0].y < out[$1].y }), out[i].y > e.y {
+                out[i] = pt
             }
         }
-        return best
     }
 
     // MARK: Bullets and collisions
@@ -131,6 +140,7 @@ extension GameScene {
     func updateBullets(_ dt: CGFloat) {
         let top = p.horizonY + 30
         for b in bullets.active where b.isAlive {
+            let prevY = b.y
             b.x += b.vx * dt
             b.y += b.vy * dt
             b.node.position = CGPoint(x: b.x, y: b.y)
@@ -146,9 +156,11 @@ extension GameScene {
                 despawn(b)
                 continue
             }
+            // A standing wall panel shields the tiles queued behind it.
+            if hitGate(b, prevY: prevY) { despawn(b); continue }
             if hitSideItem(b) || hitBoss(b) { continue }
             hitEnemies(b)
-            if b.isAlive, hitHorde(b) { despawn(b) }
+            if b.isAlive, hitHorde(b, prevY: prevY) { despawn(b) }
         }
     }
 
@@ -158,7 +170,9 @@ extension GameScene {
     }
 
     private func hitSideItem(_ b: Bullet) -> Bool {
-        for s in sideItems.active where s.isAlive {
+        // Tiles only stand in the side lanes; most volleys fly up the middle.
+        guard abs(p.wx(screenX: b.x, y: b.y)) > Perspective.laneEdge - 0.05 else { return false }
+        for s in sideItems.active where s.isAlive && !s.contactOnly {
             if abs(s.y - b.y) < 22 * p.scale(s.y), abs(s.sx - b.x) < s.halfWidth {
                 damageSide(s, b.damage)
                 emitSparks(at: CGPoint(x: b.x, y: b.y), count: 1, tone: s.item.isHarmful ? .danger : .reward, speed: 80)
