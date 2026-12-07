@@ -73,7 +73,7 @@ extension GameScene {
         let spread = (powerTimers[.spread] ?? 0) > 0
         // In the middle lane the squad's volleys fan toward the front ranks; in a side lane
         // they fly straight so they break the tiles and crates there.
-        let front = abs(squadX) < Perspective.laneEdge ? frontRanks() : []
+        let front = abs(squadX) < Perspective.laneEdge ? hordeFront() + frontRanks() : []
         while fireAccumulator >= 1 {
             fireAccumulator -= 1
             guard firedThisFrame < 14, let b = bullets.spawn() else { fireAccumulator = 0; break }
@@ -148,6 +148,7 @@ extension GameScene {
             }
             if hitSideItem(b) || hitBoss(b) { continue }
             hitEnemies(b)
+            if b.isAlive, hitHorde(b) { despawn(b) }
         }
     }
 
@@ -207,8 +208,9 @@ extension GameScene {
         }
     }
 
-    private func explode(at pt: CGPoint, radius: CGFloat, damage: Double) {
+    func explode(at pt: CGPoint, radius: CGFloat, damage: Double) {
         emitSparks(at: pt, count: 8, tone: .explosive, speed: 180)
+        explodeHorde(at: pt, radius: radius, damage: damage)
         let last = bins.count - 1
         let list = enemies.active
         let r0 = max(Int((pt.y - radius) / binHeight), 0), r1 = min(Int((pt.y + radius) / binHeight), last)

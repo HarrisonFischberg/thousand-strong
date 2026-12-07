@@ -379,3 +379,43 @@ extension UIColor {
                        blue: b1 + (b2 - b1) * amount, alpha: a1 + (a2 - a1) * amount)
     }
 }
+
+extension NeonArt {
+    func makeHordeBlock() -> HordeVisual { NeonHordeBlock(texture: Textures.shared.grunt) }
+}
+
+/// 2D horde block: one sprite per figure, laid out through the fake perspective.
+@MainActor
+private final class NeonHordeBlock: HordeVisual {
+    let root = SKNode()
+    private var sprites: [SKSpriteNode] = []
+    var node: SKNode { root }
+
+    init(texture: SKTexture) {
+        for _ in 0..<HordeBlock.count {
+            let s = SKSpriteNode(texture: texture, size: CGSize(width: 16, height: 16))
+            root.addChild(s)
+            sprites.append(s)
+        }
+    }
+
+    func configure(alive: Int) {
+        for (i, s) in sprites.enumerated() { s.isHidden = i >= alive }
+    }
+
+    func kill(index: Int) { sprites[index].isHidden = true }
+
+    func update(y: CGFloat, perspective p: Perspective, time: Double) {
+        let span = GameScene.hordeSpan
+        for (i, s) in sprites.enumerated() where !s.isHidden {
+            let c = i % HordeBlock.cols, r = i / HordeBlock.cols
+            let wx = -span + CGFloat(c) * 2 * span / CGFloat(HordeBlock.cols - 1)
+            let fy = y + CGFloat(r) * HordeBlock.rowSpacing
+            s.position = CGPoint(x: p.x(wx, fy), y: fy)
+            s.setScale(p.scale(fy))
+            s.zPosition = -fy * 0.001
+        }
+    }
+
+    func setHidden(_ hidden: Bool) { root.isHidden = hidden }
+}

@@ -4,14 +4,17 @@ import simd
 
 /// Maps flat lane space (points) to SceneKit world space (+Y up, the horde comes from -Z).
 final class WorldMapper {
-    /// World units per lane-space point.
+    /// World units per lane-space point across the road.
     let k: Float = 1.0 / 20.0
+    /// World units per lane-space point along the road. Depth is stretched so the bridge
+    /// recedes far into the distance like the reference, while lanes keep their width.
+    let kz: Float = 1.0 / 11.0
     var centerX: CGFloat = 201
     var squadY: CGFloat = 130
     var halfWidth: CGFloat = 201
 
     func world(_ p: CGPoint, height: Float = 0) -> SCNVector3 {
-        SCNVector3(Float(p.x - centerX) * k, height, -Float(p.y - squadY) * k)
+        SCNVector3(Float(p.x - centerX) * k, height, -Float(p.y - squadY) * kz)
     }
 
     var roadHalf: Float { Float(halfWidth) * k }
@@ -82,7 +85,7 @@ final class World3D: GameEnvironment {
         self.scene = scene
         self.mapper = mapper
         self.theme = theme
-        scrollSpeed = Float(speed) * 0.95 * mapper.k
+        scrollSpeed = Float(speed) * 0.95 * mapper.kz
         scene.rootNode.addChildNode(staticRoot)
         setupCamera()
         setupLights()
@@ -107,7 +110,7 @@ final class World3D: GameEnvironment {
         let cam = SCNCamera()
         // Portrait screen: fix the horizontal angle so both side lanes always fit.
         cam.projectionDirection = .horizontal
-        cam.fieldOfView = 31
+        cam.fieldOfView = 28
         cam.zNear = 0.5
         cam.zFar = 220
         cam.wantsHDR = true
@@ -118,8 +121,8 @@ final class World3D: GameEnvironment {
         cam.wantsExposureAdaptation = false
         cameraNode.camera = cam
         // High and steep behind the squad, like the reference clips.
-        cameraNode.position = SCNVector3(0, 20, 12.5)
-        cameraNode.look(at: SCNVector3(0, 0, -14))
+        cameraNode.position = SCNVector3(0, 24, 14)
+        cameraNode.look(at: SCNVector3(0, 0, -17))
         cameraRig.addChildNode(cameraNode)
         scene.rootNode.addChildNode(cameraRig)
     }
@@ -134,14 +137,14 @@ final class World3D: GameEnvironment {
         sun.shadowColor = UIColor(white: 0, alpha: 0.45)
         sun.shadowRadius = 2.5
         sun.shadowSampleCount = 4
-        sun.orthographicScale = 26
+        sun.orthographicScale = 42
         sun.zNear = 1
         sun.zFar = 120
         sun.automaticallyAdjustsShadowProjection = false
         let sunNode = SCNNode()
         sunNode.light = sun
-        sunNode.position = SCNVector3(-14, 40, -2)
-        sunNode.look(at: SCNVector3(4, 0, -14))
+        sunNode.position = SCNVector3(-16, 44, -6)
+        sunNode.look(at: SCNVector3(4, 0, -22))
         scene.rootNode.addChildNode(sunNode)
 
         let amb = SCNLight()
@@ -151,6 +154,14 @@ final class World3D: GameEnvironment {
         let ambNode = SCNNode()
         ambNode.light = amb
         scene.rootNode.addChildNode(ambNode)
+    }
+
+    static let voidGradient: UIImage = UIGraphicsImageRenderer(size: CGSize(width: 4, height: 256)).image { ctx in
+        let colors = [UIColor(red: 0.12, green: 0.17, blue: 0.24, alpha: 1).cgColor,
+                      UIColor(red: 0.05, green: 0.07, blue: 0.11, alpha: 1).cgColor,
+                      UIColor(red: 0.02, green: 0.03, blue: 0.05, alpha: 1).cgColor] as CFArray
+        let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 0.45, 1])!
+        ctx.cgContext.drawLinearGradient(g, start: .zero, end: CGPoint(x: 0, y: 256), options: [])
     }
 
     // MARK: Builders
@@ -171,28 +182,26 @@ final class World3D: GameEnvironment {
     }
 
     private func buildBridge() {
-        scene.background.contents = UIColor(red: 0.075, green: 0.085, blue: 0.11, alpha: 1)
-        scene.fogColor = UIColor(red: 0.075, green: 0.085, blue: 0.11, alpha: 1)
-        scene.fogStartDistance = 55
-        scene.fogEndDistance = 95
+        // Dark water-blue void: lighter toward the far end, near black under the bridge.
+        scene.background.contents = Self.voidGradient
+        scene.fogColor = UIColor(red: 0.09, green: 0.13, blue: 0.19, alpha: 1)
+        scene.fogStartDistance = 62
+        scene.fogEndDistance = 110
         let half = mapper.roadHalf
         let zMid = -length / 2 + 20
-        // Deck: stone slabs, then a thick stone body so the bridge edge reads against the void.
+        // Deck: blue-grey cobbles, then a deep stone body that falls away into darkness.
         let deckW = half * 2
-        box(deckW, 0.2, length, scrolling("stone", u: deckW / 4, v: length / 4), at: SCNVector3(0, -0.1, zMid))
-        box(deckW + 2.6, 3, length, Mat.textured("stone_wall", repeatU: 2, repeatV: length / 2), at: SCNVector3(0, -1.75, zMid))
+        box(deckW, 0.2, length, scrolling("stone", u: deckW / 12, v: length / 12), at: SCNVector3(0, -0.1, zMid))
+        let body = Mat.textured("stone_wall", repeatU: 2, repeatV: length / 2)
+        body.multiply.contents = UIColor(white: 0.45, alpha: 1)
+        box(deckW + 2.6, 2.5, length, body, at: SCNVector3(0, -1.5, zMid))
+        let under = Mat.lit(UIColor(red: 0.02, green: 0.03, blue: 0.05, alpha: 1), .constant)
+        box(deckW + 1.6, 14, length, under, at: SCNVector3(0, -9.7, zMid))
         // Raised side walls with a cap, as in the reference.
         for side: Float in [-1, 1] {
             let x = side * (half + 0.65)
             box(1.3, 1.1, length, scrolling("stone_wall", u: 1, v: length / 2), at: SCNVector3(x, 0.45, zMid))
             box(1.5, 0.2, length, Mat.lit(UIColor(white: 0.62, alpha: 1)), at: SCNVector3(x, 1.08, zMid))
-        }
-        // Short stone curbs mark where the side lanes begin.
-        for side: Float in [-1, 1] {
-            let x = side * mapper.laneEdge
-            let curb = box(0.35, 0.35, length - 26, scrolling("stone_wall", u: 0.3, v: (length - 26) / 2, span: length - 26),
-                           at: SCNVector3(x, 0.17, zMid - 13))
-            curb.castsShadow = true
         }
     }
 
@@ -234,6 +243,77 @@ final class World3D: GameEnvironment {
             staticRoot.addChildNode(n)
             props.append(n)
         }
+    }
+
+    // MARK: Defeat impact
+
+    /// Glowing lava cracks burst open under the fallen squad (the reference's defeat beat).
+    func showDefeatCrack(at p: SCNVector3) {
+        let plane = SCNPlane(width: 11, height: 11)
+        let m = SCNMaterial()
+        m.diffuse.contents = Self.crackImage
+        m.lightingModel = .constant
+        m.writesToDepthBuffer = false
+        plane.materials = [m]
+        let n = SCNNode(geometry: plane)
+        n.eulerAngles.x = -.pi / 2
+        n.position = SCNVector3(p.x, 0.04, p.z)
+        n.scale = SCNVector3(0.2, 0.2, 0.2)
+        n.renderingOrder = 5
+        scene.rootNode.addChildNode(n)
+        n.runAction(.scale(to: 1, duration: 0.25))
+        let light = SCNLight()
+        light.type = .omni
+        light.color = UIColor(red: 1, green: 0.45, blue: 0.1, alpha: 1)
+        light.intensity = 0
+        light.attenuationEndDistance = 9
+        let ln = SCNNode()
+        ln.light = light
+        ln.position = SCNVector3(p.x, 1.5, p.z)
+        scene.rootNode.addChildNode(ln)
+        ln.runAction(.customAction(duration: 0.3) { _, t in light.intensity = 2200 * t / 0.3 })
+    }
+
+    /// Scorched disc with lava-filled cracks: dark rim, orange body, hot yellow core.
+    private static let crackImage: UIImage = UIGraphicsImageRenderer(size: CGSize(width: 512, height: 512)).image { ctx in
+        let cg = ctx.cgContext
+        let c = CGPoint(x: 256, y: 256)
+        let rgb = CGColorSpaceCreateDeviceRGB()
+        let scorch = CGGradient(colorsSpace: rgb, colors: [UIColor(white: 0.04, alpha: 0.9).cgColor,
+                                                            UIColor(white: 0.08, alpha: 0).cgColor] as CFArray, locations: [0.1, 1])!
+        cg.drawRadialGradient(scorch, startCenter: c, startRadius: 0, endCenter: c, endRadius: 200, options: [])
+        var rng = SeededRNG(seed: 404)
+        let path = CGMutablePath()
+        for arm in 0..<10 {
+            var a = CGFloat(arm) / 10 * 2 * .pi + CGFloat.random(in: -0.25...0.25, using: &rng)
+            var pt = c
+            path.move(to: pt)
+            for step in 0..<8 {
+                a += CGFloat.random(in: -0.45...0.45, using: &rng)
+                pt = CGPoint(x: pt.x + cos(a) * 28, y: pt.y + sin(a) * 28)
+                path.addLine(to: pt)
+                if step == 3, Bool.random(using: &rng) {
+                    // A short fork off the main crack.
+                    let fa = a + 0.8
+                    path.addLine(to: CGPoint(x: pt.x + cos(fa) * 40, y: pt.y + sin(fa) * 40))
+                    path.move(to: pt)
+                }
+            }
+        }
+        cg.setLineCap(.round)
+        cg.setLineJoin(.round)
+        let strokes: [(UIColor, CGFloat)] = [(UIColor(red: 0.12, green: 0.03, blue: 0.0, alpha: 0.9), 13),
+                                             (UIColor(red: 1, green: 0.38, blue: 0.04, alpha: 1), 7),
+                                             (UIColor(red: 1, green: 0.88, blue: 0.45, alpha: 1), 2.5)]
+        for (color, w) in strokes {
+            cg.addPath(path)
+            cg.setStrokeColor(color.cgColor)
+            cg.setLineWidth(w)
+            cg.strokePath()
+        }
+        let core = CGGradient(colorsSpace: rgb, colors: [UIColor(red: 1, green: 0.85, blue: 0.4, alpha: 1).cgColor,
+                                                          UIColor(red: 1, green: 0.35, blue: 0, alpha: 0).cgColor] as CFArray, locations: [0, 1])!
+        cg.drawRadialGradient(core, startCenter: c, startRadius: 0, endCenter: c, endRadius: 60, options: [])
     }
 
     // MARK: GameEnvironment

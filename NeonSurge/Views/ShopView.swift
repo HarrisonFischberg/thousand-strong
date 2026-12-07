@@ -10,7 +10,7 @@ struct ShopView: View {
             HStack {
                 IconButton(symbol: "chevron.left", label: "Back to level map") { router.go(.map) }
                 Spacer()
-                GlowTitle(text: "UPGRADE BAY", color: .neonGold, size: 26, style: .title2)
+                GlowTitle(text: "UPGRADE BAY", color: .neonGold, size: 26, style: .title2, ribbon: true)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 Color.clear.frame(width: 44, height: 44)
@@ -43,14 +43,15 @@ struct ShopView: View {
                 .padding(.vertical, 10)
             }
         }
-        .background(Color.night.ignoresSafeArea())
+        .background(NeonBackdrop())
     }
 
     private func sectionHeader(_ text: String) -> some View {
         Text(text)
             .font(.neon(.caption, weight: .bold))
             .tracking(2)
-            .foregroundStyle(Color.neonMagenta)
+            .foregroundStyle(UITheme.neon ? Color.neonMagenta : .white)
+            .shadow(color: UITheme.neon ? .clear : Color.ink, radius: 0, x: 0, y: 1.5)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 8)
             .accessibilityAddTraits(.isHeader)
@@ -96,7 +97,7 @@ struct ShopView: View {
         }
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 14).fill(Color.panel))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.neonPurple.opacity(0.4)))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.panelEdge, lineWidth: UITheme.neon ? 1 : 2.5))
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(kind.title), level \(level) of \(UpgradeKind.maxLevel)")
     }
@@ -134,6 +135,6 @@ struct ShopView: View {
         }
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 14).fill(Color.panel))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(equipped ? Color.neonCyan.opacity(0.7) : Color.neonPurple.opacity(0.4)))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(equipped ? Color.neonCyan.opacity(0.7) : Color.panelEdge, lineWidth: UITheme.neon ? 1 : 2.5))
     }
 }

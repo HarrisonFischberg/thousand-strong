@@ -53,17 +53,32 @@ wood.save(OUT + 'crate_wood.png')
 
 metal = noise(64, (150, 152, 150), 8, blur=0.5)
 metal.save(OUT + 'metal.png')
-# Bridge stone slabs: light grey flagstones with darker grout, tileable.
-stone = noise(256, (178, 176, 182), 7, blur=0.7)
-stone = tileable_blotches(stone, 20, 18, (150, 148, 156), 60)
+# Bridge cobbles: blue-grey flagstones of varied tone with rounded corners, dark grout and a
+# soft top-left highlight, tileable.
+S = 512
+stone = Image.new('RGB', (S, S), (92, 98, 112))
 d = ImageDraw.Draw(stone)
-for row in range(4):
-    y = row * 64
-    d.line([(0, y), (256, y)], fill=(118, 116, 124), width=3)
-    off = 0 if row % 2 == 0 else 43
-    for col in range(4):
-        x = (off + col * 86) % 256
-        d.line([(x, y), (x, y + 64)], fill=(118, 116, 124), width=3)
+rows = 8
+for row in range(rows):
+    y0 = row * S // rows
+    y1 = (row + 1) * S // rows
+    x = random.randint(0, 40) if row % 2 else 0
+    widths = []
+    while sum(widths) < S:
+        widths.append(random.choice([56, 64, 72, 80, 88]))
+    widths[-1] -= sum(widths) - S
+    for w in widths:
+        t = random.uniform(-12, 12)
+        base = (int(172 + t), int(178 + t), int(192 + t))
+        for dx in (-S, 0, S):
+            x0 = x + dx
+            d.rounded_rectangle([x0 + 3, y0 + 3, x0 + w - 3, y1 - 3], radius=9, fill=base)
+            d.rounded_rectangle([x0 + 5, y0 + 5, x0 + w - 6, y0 + 9], radius=3,
+                                fill=tuple(min(255, c + 14) for c in base))
+        x += w
+stone = stone.filter(ImageFilter.GaussianBlur(0.8))
+speck = noise(S, (0, 0, 0), 6)
+stone = Image.blend(stone, Image.merge('RGB', [c.point(lambda v: v + 128) for c in speck.split()]), 0.08)
 stone.save(OUT + 'stone.png')
 
 wall = noise(128, (128, 126, 134), 9, blur=0.6)

@@ -14,7 +14,7 @@ struct CreditsView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                GlowTitle(text: "CREDITS", color: .neonGold, size: 26, style: .title2)
+                GlowTitle(text: "CREDITS", color: .neonGold, size: 26, style: .title2, ribbon: true)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 IconButton(symbol: "xmark", label: "Close credits") { dismiss() }

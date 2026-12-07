@@ -49,7 +49,8 @@ extension GameScene {
         visual.node.zPosition = 25
         world.addChild(visual.node)
         let b = BossState(kind: kind, hp: config.level.bossHP, visual: visual,
-                          y: p.horizonY + 140, targetY: size.height * 0.64, minY: size.height * 0.5)
+                          y: p.horizonY + 140, targetY: size.height * art.bossDepth.target,
+                          minY: size.height * art.bossDepth.closest)
         for _ in 0..<3 {
             let beam = BossBeam(visual: art.makeBeam())
             beam.visual.node.zPosition = 44
@@ -177,7 +178,7 @@ extension GameScene {
     func updateBossShots(_ dt: CGFloat) {
         let sq = CGPoint(x: p.x(squadX, squadY), y: squadY)
         let reach = 26 + min(CGFloat(renderedUnits), 40) * 0.6
-        let dmg = 1.5 + Double(config.level.number) * 0.15
+        let dmg = 4 + Double(config.level.number) * 0.4
         for s in shots.active where s.isAlive {
             s.x += s.vx * dt
             s.y += s.vy * dt

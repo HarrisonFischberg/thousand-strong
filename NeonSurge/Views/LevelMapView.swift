@@ -27,14 +27,14 @@ struct LevelMapView: View {
                 }
             }
         }
-        .background(NeonBackdrop().opacity(0.35))
+        .background(NeonBackdrop().opacity(UITheme.neon ? 0.35 : 1))
     }
 
     private var header: some View {
         HStack {
             IconButton(symbol: "chevron.left", label: "Back to title") { router.go(.title) }
             Spacer()
-            GlowTitle(text: "SECTOR MAP", color: .neonMagenta, size: 26, style: .title2)
+            GlowTitle(text: UITheme.neon ? "SECTOR MAP" : "LEVELS", color: .neonMagenta, size: 26, style: .title2, ribbon: true)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
             IconButton(symbol: "cart.fill", label: "Shop", color: .neonGold) { router.go(.shop(next: nil)) }
@@ -56,8 +56,9 @@ struct LevelMapView: View {
             p.move(to: point(1, width: width))
             for n in 2...LevelData.count { p.addLine(to: point(n, width: width)) }
         }
-        .stroke(Color.neonPurple.opacity(0.6), style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: [6, 8]))
-        .shadow(color: .neonPurple, radius: 6)
+        .stroke(UITheme.neon ? Color.neonPurple.opacity(0.6) : Color.white.opacity(0.9),
+                style: StrokeStyle(lineWidth: UITheme.neon ? 3 : 6, lineCap: .round, dash: UITheme.neon ? [6, 8] : [2, 12]))
+        .shadow(color: UITheme.neon ? .neonPurple : Color.ink.opacity(0.5), radius: UITheme.neon ? 6 : 0, y: UITheme.neon ? 0 : 2)
         .accessibilityHidden(true)
     }
 
@@ -73,27 +74,17 @@ struct LevelMapView: View {
             router.play(n)
         } label: {
             VStack(spacing: 4) {
-                ZStack {
-                    Circle().fill(Color.panel)
-                    Circle().stroke(unlocked ? color : Color.gray.opacity(0.5), lineWidth: n == store.data.currentLevel ? 4 : 2.5)
-                    if unlocked {
-                        VStack(spacing: 0) {
-                            if def.isBossLevel {
-                                Image(systemName: "burst.fill").font(.system(size: 14, weight: .bold)).foregroundStyle(color)
-                            }
-                            Text("\(n)").font(.neon(.title3, weight: .black)).foregroundStyle(.white)
-                        }
-                    } else {
-                        Image(systemName: "lock.fill").foregroundStyle(.gray)
-                    }
+                if UITheme.neon {
+                    neonDisc(n, def: def, unlocked: unlocked, color: color, diameter: diameter)
+                } else {
+                    toyDisc(n, def: def, unlocked: unlocked, stars: stars, diameter: diameter)
                 }
-                .frame(width: diameter, height: diameter)
-                .shadow(color: unlocked ? color.opacity(0.8) : .clear, radius: 10)
                 HStack(spacing: 2) {
                     ForEach(0..<3, id: \.self) { i in
                         Image(systemName: i < stars ? "star.fill" : "star")
-                            .font(.system(size: 11, weight: .bold))
-                            .foregroundStyle(i < stars ? Color.neonGold : Color.white.opacity(0.25))
+                            .font(.system(size: UITheme.neon ? 11 : 13, weight: .bold))
+                            .foregroundStyle(i < stars ? Color.neonGold : Color.white.opacity(UITheme.neon ? 0.25 : 0.6))
+                            .shadow(color: UITheme.neon ? .clear : Color.ink, radius: 0, y: 1)
                     }
                 }
             }
@@ -102,6 +93,51 @@ struct LevelMapView: View {
         .buttonStyle(.plain)
         .disabled(!unlocked)
         .accessibilityLabel(accessibilityText(n, def: def, unlocked: unlocked, stars: stars))
+    }
+
+    private func toyDisc(_ n: Int, def: LevelDef, unlocked: Bool, stars: Int, diameter: CGFloat) -> some View {
+        let base: Color = !unlocked ? Color(white: 0.55) : def.isBossLevel ? UITheme.glossy(.neonRed)
+            : stars > 0 ? UITheme.glossy(.neonCyan) : UITheme.glossy(.neonMagenta)
+        let current = n == store.data.currentLevel
+        return ZStack {
+            Circle().fill(Color.ink).offset(y: 4)
+            Circle().fill(LinearGradient(colors: [base.blend(.white, 0.35), base], startPoint: .top, endPoint: .bottom))
+            Circle().inset(by: 6).trim(from: 0.55, to: 0.95).stroke(.white.opacity(0.45), style: StrokeStyle(lineWidth: 4, lineCap: .round))
+            Circle().stroke(current ? Color.white : Color.ink, lineWidth: current ? 5 : 3)
+            if current { Circle().inset(by: -4).stroke(Color.ink, lineWidth: 3) }
+            if unlocked {
+                VStack(spacing: -2) {
+                    if def.isBossLevel {
+                        Image(systemName: "crown.fill").font(.system(size: 14, weight: .black)).foregroundStyle(Color.neonGold)
+                            .shadow(color: Color.ink, radius: 0, y: 1.5)
+                    }
+                    ChunkyText(text: "\(n)", size: 24, style: .title3)
+                }
+            } else {
+                Image(systemName: "lock.fill").font(.system(size: 20, weight: .black)).foregroundStyle(.white)
+                    .shadow(color: Color.ink, radius: 0, y: 1.5)
+            }
+        }
+        .frame(width: diameter, height: diameter)
+    }
+
+    private func neonDisc(_ n: Int, def: LevelDef, unlocked: Bool, color: Color, diameter: CGFloat) -> some View {
+        ZStack {
+            Circle().fill(Color.panel)
+            Circle().stroke(unlocked ? color : Color.gray.opacity(0.5), lineWidth: n == store.data.currentLevel ? 4 : 2.5)
+            if unlocked {
+                VStack(spacing: 0) {
+                    if def.isBossLevel {
+                        Image(systemName: "burst.fill").font(.system(size: 14, weight: .bold)).foregroundStyle(color)
+                    }
+                    Text("\(n)").font(.neon(.title3, weight: .black)).foregroundStyle(.white)
+                }
+            } else {
+                Image(systemName: "lock.fill").foregroundStyle(.gray)
+            }
+        }
+        .frame(width: diameter, height: diameter)
+        .shadow(color: unlocked ? color.opacity(0.8) : .clear, radius: 10)
     }
 
     private func accessibilityText(_ n: Int, def: LevelDef, unlocked: Bool, stars: Int) -> String {

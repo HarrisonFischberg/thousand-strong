@@ -38,7 +38,7 @@ final class LevelDataTests: XCTestCase {
             XCTAssertFalse(level.swapTimes.isEmpty, "level \(level.number) has no lane swap")
             XCTAssertEqual(level.swapTimes, level.swapTimes.sorted())
             XCTAssertLessThan(level.swapTimes.last!, level.spawnDuration)
-            XCTAssertLessThanOrEqual(level.enemyCount, 300, "pool holds 320 enemies")
+            XCTAssertLessThanOrEqual(level.enemyCount / HordeBlock.count, 24, "horde stays a manageable number of blocks")
         }
     }
 

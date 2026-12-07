@@ -11,15 +11,15 @@ struct ResultsView: View {
 
     var body: some View {
         ZStack {
-            NeonBackdrop().opacity(0.5)
+            NeonBackdrop().opacity(UITheme.neon ? 0.5 : 1)
             VStack(spacing: 18) {
                 Spacer()
                 Text("LEVEL \(result.level)")
                     .font(.neon(.headline, weight: .bold))
                     .tracking(3)
                     .foregroundStyle(.white.opacity(0.7))
-                GlowTitle(text: result.won ? "SECTOR CLEAR" : "SQUAD LOST",
-                          color: result.won ? .neonCyan : .neonRed, size: 42)
+                GlowTitle(text: result.won ? (UITheme.neon ? "SECTOR CLEAR" : "VICTORY") : (UITheme.neon ? "SQUAD LOST" : "DEFEAT"),
+                          color: result.won ? (UITheme.neon ? .neonCyan : .neonGold) : .neonRed, size: 42, ribbon: true)
                     .accessibilityAddTraits(.isHeader)
 
                 if result.won {
@@ -38,12 +38,12 @@ struct ResultsView: View {
 
                 VStack(spacing: 10) {
                     statRow("Coins earned", "+\(result.coins)", .neonGold)
-                    statRow("Aliens destroyed", "\(result.kills)", .neonMagenta)
+                    statRow(UITheme.neon ? "Aliens destroyed" : "Horde defeated", "\(result.kills)", .neonMagenta)
                     statRow("Squad remaining", "\(result.squadLeft)", .neonCyan)
                 }
                 .padding(16)
                 .background(RoundedRectangle(cornerRadius: 16).fill(Color.panel.opacity(0.92)))
-                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.neonPurple.opacity(0.5)))
+                .overlay(RoundedRectangle(cornerRadius: 16).stroke(UITheme.neon ? Color.neonPurple.opacity(0.5) : Color.panelEdge, lineWidth: UITheme.neon ? 1 : 2.5))
 
                 Spacer()
                 VStack(spacing: 12) {

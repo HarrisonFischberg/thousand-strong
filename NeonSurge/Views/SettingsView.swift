@@ -9,7 +9,7 @@ struct SettingsView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                GlowTitle(text: "SETTINGS", color: .neonCyan, size: 26, style: .title2)
+                GlowTitle(text: "SETTINGS", color: .neonMagenta, size: 26, style: .title2, ribbon: true)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 IconButton(symbol: "xmark", label: "Close settings") { dismiss() }
@@ -50,7 +50,7 @@ struct SettingsView: View {
                 .padding(.horizontal, 20)
             }
         }
-        .background(Color.night.ignoresSafeArea())
+        .background(NeonBackdrop())
         .sheet(isPresented: $showCredits) { CreditsView() }
         .presentationDetents([.medium, .large])
         .presentationBackground(Color.night)
@@ -67,10 +67,10 @@ struct SettingsView: View {
                 .font(.neon(.headline, weight: .semibold))
                 .foregroundStyle(.white)
         }
-        .tint(Color.neonCyan)
+        .tint(UITheme.neon ? Color.neonCyan : UITheme.glossy(.neonCyan))
         .padding(.horizontal, 16)
         .frame(minHeight: 56)
         .background(RoundedRectangle(cornerRadius: 14).fill(Color.panel))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.neonPurple.opacity(0.4)))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.panelEdge, lineWidth: UITheme.neon ? 1 : 2.5))
     }
 }

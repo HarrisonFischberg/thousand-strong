@@ -37,6 +37,12 @@ protocol GameArt: AnyObject {
     func makeEnvironment() -> GameEnvironment
     func makeUnit() -> SKNode
     func makeEnemy() -> SKNode
+    /// One block of the marching horde carpet (`HordeBlock.cols` x `HordeBlock.rows` figures).
+    func makeHordeBlock() -> HordeVisual
+    /// Where the boss settles, as fractions of the screen height (target, closest).
+    var bossDepth: (target: CGFloat, closest: CGFloat) { get }
+    /// The squad was wiped out at this lane-space point.
+    func playDefeat(at point: CGPoint)
     func skinEnemy(_ node: SKNode, kind: EnemyKind)
     func makeBullet() -> SKNode
     func skinBullet(_ node: SKNode, weapon: Weapon)
@@ -72,6 +78,19 @@ extension GameArt {
     func emitBurst(at point: CGPoint, count: Int, tone: Tone, speed: CGFloat) -> Bool { false }
     func emitSmoke(at point: CGPoint) -> Bool { false }
     func setSquadWeapon(_ weapon: Weapon) {}
+    var bossDepth: (target: CGFloat, closest: CGFloat) { (0.64, 0.5) }
+    func playDefeat(at point: CGPoint) {}
+}
+
+/// A block of horde figures. Figure i sits at column i % cols, row i / cols (row 0 in front).
+@MainActor
+protocol HordeVisual: AnyObject {
+    var node: SKNode { get }
+    /// Figures 0..<alive are alive, the rest of the block is empty.
+    func configure(alive: Int)
+    func kill(index: Int)
+    func update(y: CGFloat, perspective: Perspective, time: Double)
+    func setHidden(_ hidden: Bool)
 }
 
 extension GameEnvironment {

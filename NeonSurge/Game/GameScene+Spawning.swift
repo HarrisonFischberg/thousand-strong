@@ -5,9 +5,7 @@ extension GameScene {
 
     func updateSpawning(_ dt: Double) {
         let level = config.level
-        if spawnedEnemies < level.enemyCount, elapsed >= nextRowTime {
-            spawnRow()
-        }
+        updateHordeSpawning()
 
         spawnSideItems()
 
@@ -15,33 +13,6 @@ extension GameScene {
             bossSpawned = true
             spawnBoss(level.boss!)
         }
-    }
-
-    // The horde marches in tight ranks: blocks of rows, with pauses between blocks
-    // sized so the whole level's horde enters over `spawnDuration`.
-    static let rankColumns = 9
-    static let rowsPerBlock = 6
-
-    private func spawnRow() {
-        let level = config.level
-        let cols = Self.rankColumns
-        let rowSpacing: CGFloat = 20
-        let rowGap = Double(rowSpacing / CGFloat(level.enemySpeed))
-        let totalRows = (level.enemyCount + cols - 1) / cols
-        let blocks = (totalRows + Self.rowsPerBlock - 1) / Self.rowsPerBlock
-        let duration = config.stress ? 3 : level.spawnDuration
-        let blockPause = max(0, (duration - Double(blocks * Self.rowsPerBlock) * rowGap) / Double(max(blocks - 1, 1)))
-        let span = Perspective.laneEdge - 0.06
-        for c in 0..<cols where spawnedEnemies < level.enemyCount {
-            guard enemies.hasFree else { break }
-            spawnedEnemies += 1
-            let kind: EnemyKind = level.tankEvery > 0 && spawnedEnemies % level.tankEvery == 0
-                ? .tank : (spawnedEnemies % 7 == 0 ? .runner : .grunt)
-            let wx = -span + CGFloat(c) * (2 * span / CGFloat(cols - 1)) + CGFloat.random(in: -0.012...0.012, using: &rng)
-            spawnEnemy(kind: kind, wx: wx, y: p.horizonY + CGFloat.random(in: -2...2, using: &rng))
-        }
-        rowsSpawned += 1
-        nextRowTime = elapsed + (rowsSpawned % Self.rowsPerBlock == 0 ? rowGap + blockPause : rowGap)
     }
 
     @discardableResult
@@ -192,7 +163,8 @@ extension GameScene {
         guard s.isAlive else { return }
         let pos = CGPoint(x: s.sx, y: s.y)
         let squadPos = CGPoint(x: p.x(squadX, squadY), y: squadY + 40)
-        emitSparks(at: pos, count: 18, tone: s.item.isHarmful ? .danger : .reward, speed: 220)
+        let burst: Tone = s.item.isHarmful ? .danger : (s.item.isUnitItem ? .squad : .reward)
+        emitSparks(at: pos, count: 18, tone: burst, speed: 220)
         AudioManager.shared.play(.gateBreak)
         Haptics.shared.play(.gateBreak)
         switch s.item {
@@ -211,9 +183,16 @@ extension GameScene {
             powerTimers[pw] = config.powerDuration
             floatText(pw.title.uppercased(), at: squadPos, tone: .reward, size: 18)
         case .weapon(let w):
-            tempWeapon = w
-            tempWeaponTimer = config.powerDuration
-            floatText(w.title.uppercased(), at: squadPos, tone: .weapon, size: 18)
+            // A barrel never downgrades the squad: a weaker gun than the one equipped becomes Overcharge.
+            let rank = Weapon.allCases
+            if rank.firstIndex(of: w)! > rank.firstIndex(of: config.weapon)! {
+                tempWeapon = w
+                tempWeaponTimer = config.powerDuration
+                floatText(w.title.uppercased(), at: squadPos, tone: .weapon, size: 18)
+            } else {
+                powerTimers[.overcharge] = config.powerDuration
+                floatText(PowerUp.overcharge.title.uppercased(), at: squadPos, tone: .reward, size: 18)
+            }
         case .coins(let c):
             coinsRaw += Double(c)
             floatText("+\(c)", at: pos, tone: .reward, size: 18)

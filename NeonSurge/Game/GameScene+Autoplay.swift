@@ -10,6 +10,10 @@ extension GameScene {
             if e.y < squadY + 260 { sum += e.wx; near += 1 }
             if e.y < squadY + 140 { close += 1 }
         }
+        // The carpet fills the middle lane: stand in front of it once it gets close.
+        let hordeY = hordeFrontY
+        if hordeY < squadY + 260 { sum += 0; near += 3 }
+        if hordeY < squadY + 140 { close += 6 }
         if near > 0 {
             target = sum / CGFloat(near)
         } else if let b = boss {

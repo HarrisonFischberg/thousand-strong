@@ -68,7 +68,6 @@ final class GameScene: SKScene {
     var lastTime: TimeInterval = 0
     var isGamePaused = false
     var autoplay: Bool
-    var spawnedEnemies = 0
     var kills = 0
     var coinsRaw = 0.0
     var rng: SeededRNG
@@ -93,11 +92,12 @@ final class GameScene: SKScene {
     let binHeight: CGFloat = 28
     var lastTouchX: CGFloat?
     var autoTarget: CGFloat = 0
-    var nextRowTime = 0.0
     var nextUnitItemTime = 0.4
     var nextPowerItemTime = 0.4
-    var rowsSpawned = 0
     var shownWeapon: Weapon?
+    var horde: [HordeBlock] = []
+    var hordeFree: [HordeBlock] = []
+    var hordeSpawned = 0
     private var didSetup = false
 
     /// Pass a different `GameArt` to reskin the game; nil uses the placeholder neon set.
@@ -239,6 +239,7 @@ final class GameScene: SKScene {
         rebuildBins()
         updateBullets(fdt)
         updateEnemies(fdt)
+        updateHorde(fdt)
         updateSideItems(fdt)
         updateBoss(dt)
         updateBossShots(fdt)
@@ -255,7 +256,7 @@ final class GameScene: SKScene {
         if hudTimer <= 0 {
             if config.stress, Int(elapsed * 10) % 10 == 0 {
                 print(String(format: "[stress] t=%.1f enemies=%d bullets=%d particles=%d fps=%.0f",
-                             elapsed, enemies.active.count, bullets.active.count, particles.active.count, 1 / dt))
+                             elapsed, enemies.active.count + horde.reduce(0) { $0 + $1.alive }, bullets.active.count, particles.active.count, 1 / dt))
             }
             hudTimer = 0.1
             gameDelegate?.scene(self, updated: hudSnapshot())
@@ -320,11 +321,12 @@ final class GameScene: SKScene {
             finishAt = elapsed + 1.4
             AudioManager.shared.play(.lose)
             Haptics.shared.play(.lose)
+            art.playDefeat(at: CGPoint(x: p.x(squadX, squadY), y: squadY))
             showBanner(text: "DEFEAT", tone: .squad, arrows: false, duration: 1.4)
             bigExplosion(at: CGPoint(x: p.x(squadX, squadY), y: squadY), tone: .squad)
             return
         }
-        let hordeDone = spawnedEnemies >= config.level.enemyCount && enemies.active.isEmpty
+        let hordeDone = hordeSpawned >= config.level.enemyCount && horde.isEmpty && enemies.active.isEmpty
         let bossDone = !config.level.isBossLevel || (bossSpawned && boss == nil)
         if hordeDone && bossDone {
             won = true

@@ -110,6 +110,14 @@ final class Art3D: GameArt {
         ((node as? MirrorNode)?.owner as? Enemy3D)?.set(kind: kind)
     }
 
+    func makeHordeBlock() -> HordeVisual { HordeBlock3D(art: self) }
+
+    var bossDepth: (target: CGFloat, closest: CGFloat) { (0.4, 0.33) }
+
+    func playDefeat(at point: CGPoint) {
+        world?.showDefeatCrack(at: mapper.world(point))
+    }
+
     func makeBullet() -> SKNode {
         let b = Bullet3D(art: self)
         bullets.append(b)
@@ -208,6 +216,63 @@ enum Geo {
         holder.addChildNode(root)
         return holder.flattenedClone()
     }()
+    private static var streaks: [Weapon: SCNNode] = [:]
+
+    /// A glowing arrow bolt: bright tapered head and a fading trail, built from two crossed
+    /// additive quads so it reads from the steep camera and from the side.
+    static func streak(_ w: Weapon) -> SCNNode {
+        if let hit = streaks[w] { return hit.clone() }
+        let (color, length, width): (UIColor, CGFloat, CGFloat) = {
+            switch w {
+            case .arc: return (UIColor(red: 0.45, green: 0.65, blue: 1, alpha: 1), 3.4, 0.7)
+            case .pulse: return (UIColor(red: 0.35, green: 0.95, blue: 1, alpha: 1), 1.6, 0.55)
+            default: return (UIColor(red: 1, green: 0.8, blue: 0.2, alpha: 1), 2.6, 0.62)
+            }
+        }()
+        let img = UIGraphicsImageRenderer(size: CGSize(width: 32, height: 160)).image { ctx in
+            let cg = ctx.cgContext
+            // Trail: fades from the head toward the tail.
+            let trail = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                   colors: [color.cgColor, color.withAlphaComponent(0).cgColor] as CFArray, locations: [0, 1])!
+            cg.saveGState()
+            cg.addPath(CGPath(rect: CGRect(x: 11, y: 30, width: 10, height: 130), transform: nil))
+            cg.clip()
+            cg.drawLinearGradient(trail, start: CGPoint(x: 16, y: 30), end: CGPoint(x: 16, y: 160), options: [])
+            cg.restoreGState()
+            // Head: arrowhead with a white-hot core.
+            cg.setFillColor(color.cgColor)
+            cg.move(to: CGPoint(x: 16, y: 0)); cg.addLine(to: CGPoint(x: 31, y: 40)); cg.addLine(to: CGPoint(x: 1, y: 40))
+            cg.closePath(); cg.fillPath()
+            cg.setFillColor(UIColor(white: 1, alpha: 0.95).cgColor)
+            cg.move(to: CGPoint(x: 16, y: 6)); cg.addLine(to: CGPoint(x: 23, y: 34)); cg.addLine(to: CGPoint(x: 9, y: 34))
+            cg.closePath(); cg.fillPath()
+            cg.fill(CGRect(x: 14, y: 30, width: 4, height: 60))
+        }
+        let m = SCNMaterial()
+        m.diffuse.contents = UIColor.black
+        m.emission.contents = img
+        m.emission.intensity = 1.6
+        m.lightingModel = .constant
+        m.blendMode = .add
+        m.writesToDepthBuffer = false
+        m.isDoubleSided = true
+        let plane = SCNPlane(width: width, height: length)
+        plane.materials = [m]
+        let root = SCNNode()
+        for roll: Float in [0, .pi / 2] {
+            let holder = SCNNode()
+            holder.eulerAngles.z = roll
+            let q = SCNNode(geometry: plane)
+            q.eulerAngles.x = -.pi / 2
+            // Head at the bullet's position, trail behind it.
+            q.position.z = Float(length) / 2 - 0.2
+            holder.addChildNode(q)
+            root.addChildNode(holder)
+        }
+        streaks[w] = root
+        return root.clone()
+    }
+
     static let bossShot: SCNGeometry = {
         let g = SCNSphere(radius: 0.32)
         g.segmentCount = 10
@@ -238,6 +303,16 @@ enum Particles {
                                          endCenter: CGPoint(x: 16, y: 16), endRadius: 16, options: [])
     }
 
+    static let crystal: UIImage = UIGraphicsImageRenderer(size: CGSize(width: 32, height: 48)).image { ctx in
+        let cg = ctx.cgContext
+        cg.setFillColor(UIColor(red: 0.75, green: 0.93, blue: 1, alpha: 1).cgColor)
+        cg.move(to: CGPoint(x: 16, y: 0)); cg.addLine(to: CGPoint(x: 30, y: 20)); cg.addLine(to: CGPoint(x: 16, y: 48))
+        cg.addLine(to: CGPoint(x: 2, y: 20)); cg.closePath(); cg.fillPath()
+        cg.setFillColor(UIColor.white.cgColor)
+        cg.move(to: CGPoint(x: 16, y: 4)); cg.addLine(to: CGPoint(x: 24, y: 19)); cg.addLine(to: CGPoint(x: 16, y: 26))
+        cg.closePath(); cg.fillPath()
+    }
+
     private static func fade() -> SCNParticlePropertyController {
         let a = CAKeyframeAnimation()
         a.values = [1.0, 1.0, 0.0]
@@ -253,6 +328,27 @@ enum Particles {
         p.loops = false
         p.emissionDuration = 0
         p.birthRate = CGFloat(bucket)
+        if tone == .squad && bucket >= 14 {
+            // Collected squad tiles shatter into icy blue crystal shards.
+            p.particleLifeSpan = 0.75
+            p.particleLifeSpanVariation = 0.2
+            p.particleVelocity = 6
+            p.particleVelocityVariation = 3
+            p.emittingDirection = SCNVector3(0, 1, 0)
+            p.spreadingAngle = 70
+            p.acceleration = SCNVector3(0, -14, 0)
+            p.particleSize = 0.32
+            p.particleSizeVariation = 0.12
+            p.particleAngleVariation = 180
+            p.particleAngularVelocityVariation = 400
+            p.particleImage = crystal
+            p.particleColor = UIColor(red: 0.6, green: 0.88, blue: 1, alpha: 1)
+            p.blendMode = .additive
+            p.isLightingEnabled = false
+            p.propertyControllers = [.opacity: fade()]
+            cache[key] = p
+            return p
+        }
         p.particleLifeSpan = bucket > 20 ? 0.6 : 0.38
         p.particleLifeSpanVariation = 0.15
         p.particleVelocity = bucket > 20 ? 7 : 4
@@ -301,13 +397,10 @@ final class Unit3D {
     private let gun = SCNNode(geometry: Geo.gun)
     private let tube = SCNNode(geometry: Geo.tube)
     private var rocketeer = false
-    private let knight: PoseSet?
-    private let rocketMan: PoseSet?
-    static let height: Float = 1.3
+    static let height: Float = 1.6
 
     init(art: Art3D) {
-        knight = Art3D.poses("soldier_shoot", skin: "skin_knight")
-        rocketMan = Art3D.poses("soldier_shoot", skin: "skin_rocketeer")
+        let knight = Art3D.poses("soldier_shoot", skin: "skin_knight")
         actor = PoseActor(poses: knight ?? PoseSet(frames: [SCNBox()], sockets: [], fps: 1, minBound: .zero, maxBound: .one),
                           height: Self.height, facing: .pi)
         actor.timeOffset = Double.random(in: 0...1)
@@ -327,7 +420,7 @@ final class Unit3D {
     func setRocketeer(_ on: Bool) {
         guard on != rocketeer else { return }
         rocketeer = on
-        if let set = on ? rocketMan : knight { actor.setPoses(set, height: Self.height) }
+        // The squad keeps its blue uniform; only the weapon changes.
         gun.isHidden = on
         tube.isHidden = !on
     }
@@ -484,13 +577,12 @@ final class Bullet3D {
         shape.eulerAngles = SCNVector3Zero
         switch weapon {
         case .blaster:
-            shape.geometry = Geo.bolt
-            shape.eulerAngles.x = .pi / 2
+            shape.addChildNode(Geo.streak(.blaster))
         case .pulse:
             shape.geometry = Geo.pulse
+            shape.addChildNode(Geo.streak(.pulse))
         case .arc:
-            shape.geometry = Geo.arc
-            shape.eulerAngles.x = .pi / 2
+            shape.addChildNode(Geo.streak(.arc))
         case .rocket:
             shape.addChildNode(Geo.rocket.clone())
         }
@@ -513,6 +605,7 @@ final class SideItem3D: SideItemVisual {
     private var shownHP = -1
     private var laneWidth: CGFloat = 0
     private var depth: Float = 1.3
+    private var hpHeight: Float = 1.0
 
     init(art: Art3D) {
         root.addChildNode(content)
@@ -547,7 +640,7 @@ final class SideItem3D: SideItemVisual {
         let v = Int(max(hp, 0).rounded(.up))
         if v != shownHP, hasPlate {
             shownHP = v
-            setText(hpPlate, hpMat, "\(v)", height: 0.62, fill: .white)
+            setText(hpPlate, hpMat, "\(v)", height: hpHeight, fill: .white)
         }
         // Struck tiles bob a little so hits read even without numbers.
         let hurt = Float(1 - max(hp, 0) / max(maxHP, 1))
@@ -576,6 +669,7 @@ final class SideItem3D: SideItemVisual {
         // Labels lean back toward the high camera so numerals read like the reference tiles.
         label.eulerAngles.x = -1.05
         hpPlate.eulerAngles.x = -0.75
+        hpHeight = 1.0
         switch item {
         case .add, .multiply, .subtract, .coins:
             let color: UIColor
@@ -585,23 +679,22 @@ final class SideItem3D: SideItemVisual {
             case .subtract: color = UIColor(red: 0.9, green: 0.22, blue: 0.2, alpha: 1)
             default: color = UIColor(red: 1, green: 0.76, blue: 0.12, alpha: 1)
             }
-            // Upright number blocks, numerals on the front face, shingled down the lane.
-            depth = 1.2
-            let h = Tiles.tileHeight(width: w)
-            content.addChildNode(Tiles.tile(width: w, depth: depth, color: color))
-            // The high camera mostly sees tile tops, so the numeral lies back on the top face.
-            label.eulerAngles.x = -1.15
-            label.position = SCNVector3(0, h + 0.3, 0.02)
-            setText(label, labelMat, item.label, height: 1.3, fill: .white)
+            // Tall upright number blocks standing in a column, big numerals on the front face.
+            depth = 1.9
+            let tw = w * 0.74
+            let h = Tiles.tileHeight(width: tw)
+            content.addChildNode(Tiles.tile(width: tw, depth: depth, color: color))
+            label.eulerAngles.x = -0.22
+            label.position = SCNVector3(0, h * 0.5, depth / 2 + 0.08)
+            setText(label, labelMat, item.label, height: h * 0.66, fill: .white)
         case .barricade:
-            depth = 1.6
+            // Wooden palisade across the lane with its HP painted big on the front.
+            depth = 0.7
             content.addChildNode(Tiles.barricade(width: w))
             label.isHidden = true
-            hpPlate.position = SCNVector3(0, 1.58, 0.72)
-            let plate = Tiles.plate(width: 1.5, height: 0.72)
-            plate.position = SCNVector3(0, 1.55, 0.5)
-            plate.eulerAngles.x = -0.75
-            content.addChildNode(plate)
+            hpHeight = 1.5
+            hpPlate.eulerAngles.x = -0.25
+            hpPlate.position = SCNVector3(0, 1.35, 0.5)
         case .power(let p):
             content.addChildNode(Tiles.rocketPickup())
             label.position = SCNVector3(0, 0.25, 0.75)
@@ -628,16 +721,17 @@ enum Tiles {
         return n.clone()
     }
 
-    static func tileHeight(width: Float) -> Float { min(width * 0.3, 1.35) }
+    static func tileHeight(width: Float) -> Float { width * 0.84 }
 
     static func tile(width: Float, depth: Float, color: UIColor) -> SCNNode {
         cached("tile-\(width)-\(depth)-\(color.description)") {
             let h = tileHeight(width: width)
             let root = SCNNode()
-            let g = SCNBox(width: CGFloat(width), height: CGFloat(h), length: CGFloat(depth) - 0.1, chamferRadius: 0.12)
+            let g = SCNBox(width: CGFloat(width), height: CGFloat(h), length: CGFloat(depth) - 0.1, chamferRadius: 0.22)
+            g.chamferSegmentCount = 3
             let m = Mat.lit(color, .blinn)
-            m.specular.contents = UIColor(white: 0.5, alpha: 1)
-            m.shininess = 0.35
+            m.specular.contents = UIColor(white: 0.85, alpha: 1)
+            m.shininess = 0.6
             m.emission.contents = color.blended(with: .black, amount: 0.7)
             g.materials = [m]
             let body = SCNNode(geometry: g)
@@ -666,17 +760,44 @@ enum Tiles {
         cached("barricade-\(width)") {
             let root = SCNNode()
             let wood = Mat.textured("crate_wood", repeatU: 1, repeatV: 1)
-            let n = max(2, Int((width / 1.05).rounded()))
-            let size = width / Float(n)
-            for row in 0..<2 {
-                for i in 0..<n {
-                    let g = SCNBox(width: CGFloat(size) - 0.04, height: CGFloat(size) - 0.04, length: CGFloat(size) - 0.04, chamferRadius: 0.03)
-                    g.materials = [wood]
-                    let c = SCNNode(geometry: g)
-                    c.position = SCNVector3(-width / 2 + size * (Float(i) + 0.5), size * (Float(row) + 0.5), 0)
-                    c.eulerAngles.y = Float((i * 7 + row * 3) % 5 - 2) * 0.03
-                    root.addChildNode(c)
-                }
+            let iron = Mat.lit(UIColor(white: 0.38, alpha: 1), .blinn)
+            iron.specular.contents = UIColor(white: 0.7, alpha: 1)
+            let h: Float = 2.5
+            // Vertical planks with a little height jitter, two iron bands, posts with spikes.
+            let planks = max(5, Int(width / 0.55))
+            let pw = width / Float(planks)
+            for i in 0..<planks {
+                let ph = h + Float((i * 5) % 3) * 0.12
+                let g = SCNBox(width: CGFloat(pw) - 0.04, height: CGFloat(ph), length: 0.4, chamferRadius: 0.04)
+                g.materials = [wood]
+                let n = SCNNode(geometry: g)
+                n.position = SCNVector3(-width / 2 + pw * (Float(i) + 0.5), ph / 2, 0)
+                root.addChildNode(n)
+                let tip = SCNPyramid(width: CGFloat(pw) - 0.04, height: 0.3, length: 0.4)
+                tip.materials = [wood]
+                let t = SCNNode(geometry: tip)
+                t.position = SCNVector3(n.position.x, ph, 0)
+                root.addChildNode(t)
+            }
+            for y: Float in [0.55, h - 0.5] {
+                let band = SCNBox(width: CGFloat(width) + 0.1, height: 0.2, length: 0.5, chamferRadius: 0.03)
+                band.materials = [iron]
+                let b = SCNNode(geometry: band)
+                b.position = SCNVector3(0, y, 0.02)
+                root.addChildNode(b)
+            }
+            for side: Float in [-1, 1] {
+                let post = SCNBox(width: 0.42, height: CGFloat(h) + 0.5, length: 0.6, chamferRadius: 0.05)
+                post.materials = [iron]
+                let p = SCNNode(geometry: post)
+                p.position = SCNVector3(side * (width / 2 + 0.1), (h + 0.5) / 2, 0)
+                root.addChildNode(p)
+                let spike = SCNCone(topRadius: 0, bottomRadius: 0.2, height: 0.6)
+                spike.radialSegmentCount = 8
+                spike.materials = [Mat.lit(UIColor(white: 0.82, alpha: 1), .blinn)]
+                let sp = SCNNode(geometry: spike)
+                sp.position = SCNVector3(side * (width / 2 + 0.1), h + 0.8, 0)
+                root.addChildNode(sp)
             }
             let flat = root.flattenedClone()
             flat.castsShadow = true
@@ -847,7 +968,9 @@ final class Boss3D: BossVisual {
             let a = PoseActor(poses: set, height: size)
             a.body.castsShadow = true
             // Bulk the humanoid bosses up so they read as giants, not tall soldiers.
-            if kind == .prismWarden || kind == .lancerArray {
+            if kind == .prismWarden {
+                a.root.scale = SCNVector3(1.6, 1, 1.5)
+            } else if kind == .lancerArray {
                 a.root.scale = SCNVector3(1.35, 1, 1.35)
             }
             root.addChildNode(a.root)
@@ -880,23 +1003,44 @@ final class Boss3D: BossVisual {
         mirror.onRemove = { [root, bar] in root.removeFromParentNode(); bar.removeFromParent() }
     }
 
+    /// Viking-warlord kit from primitives: horned helmet, shoulder pauldrons, belt with a buckle.
     private func addHorns() {
-        let m = Mat.lit(UIColor(white: 0.92, alpha: 1), .blinn)
-        let helm = SCNSphere(radius: CGFloat(size) * 0.13)
-        helm.materials = [Mat.lit(UIColor(white: 0.45, alpha: 1), .blinn)]
-        let h = SCNNode(geometry: helm)
-        h.scale = SCNVector3(1, 0.55, 1)
-        h.position = SCNVector3(0, size * 0.86, 0)
-        root.addChildNode(h)
-        for s: Float in [-1, 1] {
-            let cone = SCNCone(topRadius: 0, bottomRadius: CGFloat(size) * 0.05, height: CGFloat(size) * 0.2)
-            cone.radialSegmentCount = 10
-            cone.materials = [m]
-            let c = SCNNode(geometry: cone)
-            c.position = SCNVector3(s * size * 0.14, size * 0.93, 0)
-            c.eulerAngles.z = -s * 0.75
-            root.addChildNode(c)
+        let bone = Mat.lit(UIColor(red: 0.95, green: 0.9, blue: 0.78, alpha: 1), .blinn)
+        let steel = Mat.lit(UIColor(white: 0.55, alpha: 1), .blinn)
+        steel.specular.contents = UIColor(white: 0.9, alpha: 1)
+        steel.shininess = 0.5
+        let leather = Mat.lit(UIColor(red: 0.3, green: 0.18, blue: 0.1, alpha: 1), .blinn)
+        let gold = Mat.lit(UIColor(red: 0.95, green: 0.72, blue: 0.2, alpha: 1), .blinn)
+        gold.specular.contents = UIColor.white
+        func add(_ g: SCNGeometry, _ m: SCNMaterial, _ p: SCNVector3, scale: SCNVector3 = SCNVector3(1, 1, 1),
+                 euler: SCNVector3 = SCNVector3Zero) {
+            g.materials = [m]
+            let n = SCNNode(geometry: g)
+            n.position = p
+            n.scale = scale
+            n.eulerAngles = euler
+            n.castsShadow = true
+            root.addChildNode(n)
         }
+        let z: Float = 0
+        add(SCNSphere(radius: CGFloat(size) * 0.16), steel, SCNVector3(0, size * 0.87, z), scale: SCNVector3(1.05, 0.62, 1.05))
+        add(SCNTorus(ringRadius: CGFloat(size) * 0.15, pipeRadius: CGFloat(size) * 0.018), gold, SCNVector3(0, size * 0.84, z))
+        for side: Float in [-1, 1] {
+            // Curved horns: two cone segments sweeping up and out.
+            add(SCNCone(topRadius: CGFloat(size) * 0.035, bottomRadius: CGFloat(size) * 0.06, height: CGFloat(size) * 0.16), bone,
+                SCNVector3(side * size * 0.2, size * 0.92, z), euler: SCNVector3(0, 0, -side * 1.2))
+            add(SCNCone(topRadius: 0, bottomRadius: CGFloat(size) * 0.035, height: CGFloat(size) * 0.16), bone,
+                SCNVector3(side * size * 0.3, size * 1.0, z), euler: SCNVector3(0, 0, -side * 0.35))
+            // Pauldrons.
+            add(SCNSphere(radius: CGFloat(size) * 0.1), steel, SCNVector3(side * size * 0.2, size * 0.72, z),
+                scale: SCNVector3(1.2, 0.7, 1.1))
+            add(SCNCone(topRadius: 0, bottomRadius: CGFloat(size) * 0.03, height: CGFloat(size) * 0.08), bone,
+                SCNVector3(side * size * 0.24, size * 0.79, z), euler: SCNVector3(0, 0, -side * 0.6))
+        }
+        add(SCNCylinder(radius: CGFloat(size) * 0.15, height: CGFloat(size) * 0.06), leather, SCNVector3(0, size * 0.47, z),
+            scale: SCNVector3(1.15, 1, 0.8))
+        add(SCNBox(width: CGFloat(size) * 0.09, height: CGFloat(size) * 0.07, length: CGFloat(size) * 0.03, chamferRadius: 0.05), gold,
+            SCNVector3(0, size * 0.47, z + size * 0.125))
     }
 
     func hitRadius(depthScale: CGFloat) -> CGFloat { CGFloat(size) * 9 * depthScale }
@@ -912,7 +1056,7 @@ final class Boss3D: BossVisual {
             actor?.root.position.y = 1.6 + Float(sin(time * 2)) * 0.25
         default: break
         }
-        let flash = hitFlash ? UIColor(white: 0.55, alpha: 1) : UIColor.black
+        let flash = hitFlash ? UIColor(red: 0.32, green: 0.1, blue: 0.06, alpha: 1) : UIColor.black
         for m in materials { m.emission.contents = flash }
 
         let v = Int(health.rounded(.up))
