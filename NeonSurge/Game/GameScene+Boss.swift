@@ -70,7 +70,7 @@ extension GameScene {
         b.time += dt
         let fdt = CGFloat(dt)
         // The boss strides in, then edges slowly closer; a standing gate keeps it behind the wall
-        // (it still attacks over it), and once the gate is down it strides on to its spot.
+        // (it only rallies minions there), and once the gate is down it strides on to its spot.
         let stand = max(b.targetY, (hordeHoldY ?? 0) + 8)
         if b.y > stand + 0.5 {
             b.y = max(stand, b.y - 110 * fdt)
@@ -92,15 +92,30 @@ extension GameScene {
 
         b.damageTextTimer -= dt
         if b.pendingDamage > 0, b.damageTextTimer <= 0 {
+            // Low on the boss's body and spaced out, so the rising numbers stay clear of its HP
+            // bar and of each other.
             floatText("-\(max(1, Int((b.pendingDamage * level.displayScale).rounded())))",
-                      at: CGPoint(x: b.node.position.x + .random(in: -24...24), y: b.y - b.hitRadius * 0.2),
+                      at: CGPoint(x: b.node.position.x + .random(in: -24...24), y: b.y - b.hitRadius * 0.6),
                       tone: .reward, size: 17)
             b.pendingDamage = 0
-            b.damageTextTimer = 0.3
+            b.damageTextTimer = 0.45
         }
 
         updateBeams(b, dt)
         guard b.entered, finishAt == nil else { return }
+        if standingWall(side: 0) != nil {
+            // Behind a standing gate the boss can't be hurt, so it doesn't attack over it either;
+            // summoners still rally minions, which wait behind the gate with the horde.
+            b.attackTimer -= dt
+            if b.attackTimer <= 0 {
+                switch b.kind {
+                case .hiveMother: b.attackTimer = 3.2; spawnMinions(around: b, count: 7, kind: .runner)
+                case .nullCore: b.attackTimer = 4.5; spawnMinions(around: b, count: 6, kind: .grunt)
+                default: b.attackTimer = 0.8
+                }
+            }
+            return
+        }
         b.attackTimer -= dt
         b.secondaryTimer -= dt
         let origin = CGPoint(x: b.node.position.x, y: b.y - b.hitRadius * 0.7)

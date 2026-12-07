@@ -101,6 +101,7 @@ extension GameScene {
         } else {
             shake = 0
         }
+        shakeOffset = offset
         if p.depthShrink > 0 {
             world.position = offset          // 2D: shake the whole layer
         }

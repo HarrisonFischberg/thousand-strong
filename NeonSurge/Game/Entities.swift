@@ -123,8 +123,6 @@ final class SideEntity: Poolable {
     var halfWidth: CGFloat = 30
     var hp: Double = 1
     var maxHP: Double = 1
-    var pendingDamage: Double = 0
-    var damageTextTimer: CGFloat = 0
     /// Filler tiles are picked up by marching through them; shots pass over them.
     var contactOnly = false
     init(visual: SideItemVisual) { self.visual = visual }

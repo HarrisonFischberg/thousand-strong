@@ -99,8 +99,8 @@ final class SideLaneTests: XCTestCase {
         XCTAssertLessThan(block.alive, alive)
     }
 
-    /// Brutes march on every level from 2 on, more of them as the campaign goes, and exactly as
-    /// many are fielded as the progress bar plans for.
+    /// Brutes march on every level from 2 on, more of them as the campaign goes, and a real run
+    /// fields exactly as many as the progress bar plans for.
     func testBrutesScaleUpAcrossTheCampaign() {
         var last = 0
         for level in LevelData.levels where level.number >= 2 {
@@ -108,15 +108,23 @@ final class SideLaneTests: XCTestCase {
             XCTAssertGreaterThan(n, 0, "level \(level.number) has no brutes")
             XCTAssertGreaterThanOrEqual(n, last, "level \(level.number) has fewer brutes than the one before")
             last = n
-            var spawned = 0, fielded = 0
-            while spawned < level.enemyCount {
-                let k = min(HordeBlock.count, level.enemyCount - spawned)
-                fielded += GameScene.tanks(inBlockOf: k, after: spawned, level: level)
-                spawned += k
-            }
-            XCTAssertEqual(fielded, n, "level \(level.number): blocks field a different number of brutes than planned")
         }
         XCTAssertGreaterThan(GameScene.plannedTanks(LevelData.level(20)), 4 * GameScene.plannedTanks(LevelData.level(2)))
+        // Play runs until the whole horde is on the bridge and count the brutes that really
+        // marched with it: exactly what the progress bar plans for.
+        for n in [2, 10, 20] {
+            let level = LevelData.level(n)
+            var config = RunConfig(level: level, weapon: .arc, fireRate: 3, damage: 40, startSquad: 200, unitHP: 5,
+                                   coinBonus: 1, powerDuration: 8, autoplay: true, reduceMotion: true)
+            config.stress = true      // marches fast and can't lose, so the horde is fielded quickly
+            let s = GameScene(config: config, art: Art3D(level: level))
+            s.startHeadless(size: CGSize(width: 402, height: 874))
+            var t = 1.0
+            s.update(t)
+            while s.hordeSpawned < level.enemyCount, t < 400 { t += 1.0 / 30; s.update(t) }
+            XCTAssertEqual(s.hordeSpawned, level.enemyCount, "level \(n): the horde was never fully fielded")
+            XCTAssertEqual(s.tanksFielded, GameScene.plannedTanks(level), "level \(n): brutes fielded differ from the plan")
+        }
     }
 
     func testWeaponBarrelNeverDowngradesTheActiveGun() {

@@ -8,9 +8,9 @@ final class WorldMapper {
     let k: Float = 1.0 / 20.0
     /// World units per lane-space point along the road. Depth is stretched so the bridge
     /// recedes far into the distance like the reference, while lanes keep their width; with the
-    /// low camera this puts the lane-space horizon (where tiles and the horde enter) at the top
-    /// edge of the screen.
-    let kz: Float = 0.07
+    /// camera this puts the lane-space horizon (where tiles and the horde enter) at the top
+    /// edge of the screen, and leaves a visible gap between the packed tile slabs.
+    let kz: Float = 0.11
     var centerX: CGFloat = 201
     var squadY: CGFloat = 130
     var halfWidth: CGFloat = 201
@@ -74,6 +74,9 @@ final class World3D: GameEnvironment {
     let mapper: WorldMapper
     let theme: WorldTheme
     let cameraRig = SCNNode()
+    /// Between the follow rig and the camera: carries only the screen shake, so logic can solve
+    /// screen positions against the steady camera (`Projector.stable`).
+    let shakeNode = SCNNode()
     let cameraNode = SCNNode()
     var node: SKNode { dummy }
     var onTick: ((CGFloat) -> Void)?
@@ -85,6 +88,10 @@ final class World3D: GameEnvironment {
     private var scroll: Float = 0
     private var scrollSpeed: Float = 2.6
     private var cameraX: Float = 0
+    /// How far the camera may slide sideways and still show both parapets at the wall line.
+    private(set) var maxCameraX: Float = 0
+    /// Outer edge of the bridge's side walls (world x), set by the builder.
+    private var parapetOuter: Float = 0
     private var laneMarkers: [SCNNode] = []
     private let length: Float = 140
 
@@ -109,13 +116,29 @@ final class World3D: GameEnvironment {
         case .bridge: buildBridge()
         case .desert: buildDesert()
         }
+        let wallZ = mapper.world(CGPoint(x: mapper.centerX, y: GameScene.wallY(squadY: mapper.squadY, horizonY: perspective.horizonY))).z
+        maxCameraX = Self.maxCameraX(parapetOuter: parapetOuter, wallZ: wallZ)
+    }
+
+    /// Visible half-width (world x) of the camera at rest, at a point on the centre line.
+    static func visibleHalfWidth(atZ z: Float, height: Float) -> Float {
+        let cam = simd_float3(cameraPosition.x, cameraPosition.y, cameraPosition.z)
+        let forward = simd_normalize(simd_float3(cameraTarget.x, cameraTarget.y, cameraTarget.z) - cam)
+        let depth = simd_dot(simd_float3(0, height, z) - cam, forward)
+        return depth * tan(Float(fieldOfView) * .pi / 360)
+    }
+
+    /// The follow clamp: the camera slides at most until a parapet (with a small margin) would
+    /// touch the screen edge at the wall line, so the bridge always reads as centred.
+    static func maxCameraX(parapetOuter: Float, wallZ: Float) -> Float {
+        max(0, visibleHalfWidth(atZ: wallZ, height: 1.5) - parapetOuter - 0.25)
     }
 
     // MARK: Camera and light
 
-    /// Share of the squad's sideways move the camera follows. The reference keeps its squad near
-    /// the middle of the screen and lets the bridge slide; the rest of the move shows on screen.
-    static let cameraFollow: Float = 0.55
+    /// Share of the squad's sideways move the camera follows (clamped by `maxCameraX`): a small
+    /// drift that sells the move while the bridge stays centred like clip3.
+    static let cameraFollow: Float = 0.2
 
     private func setupCamera() {
         let cam = SCNCamera()
@@ -135,7 +158,8 @@ final class World3D: GameEnvironment {
         // it edge to edge, and the dark void shows either side of the far bridge.
         cameraNode.position = Self.cameraPosition
         cameraNode.look(at: Self.cameraTarget)
-        cameraRig.addChildNode(cameraNode)
+        shakeNode.addChildNode(cameraNode)
+        cameraRig.addChildNode(shakeNode)
         scene.rootNode.addChildNode(cameraRig)
     }
 
@@ -168,12 +192,12 @@ final class World3D: GameEnvironment {
         scene.rootNode.addChildNode(ambNode)
     }
 
-    /// Framed on clip3: squad a little under a third of the way up, the wall a little above the
-    /// middle and spanning the screen, the far bridge narrowing to under three quarters of that
-    /// at the top edge with the void either side.
-    static let fieldOfView: CGFloat = 27
-    static let cameraPosition = SCNVector3(0, 32, 12)
-    static let cameraTarget = SCNVector3(0, 0, -9)
+    /// Framed on clip3: squad low (a fifth of the way up), the wall around the middle with both
+    /// parapets just inside the screen edges, the far bridge narrowing to about 60% of the near
+    /// deck at the top edge with the void either side.
+    static let fieldOfView: CGFloat = 24
+    static let cameraPosition = SCNVector3(0, 44, 20)
+    static let cameraTarget = SCNVector3(0, 0, -17)
 
     static let voidGradient: UIImage = UIGraphicsImageRenderer(size: CGSize(width: 4, height: 256)).image { ctx in
         // Night water far below: a faint blue haze at the horizon falling to near black.
@@ -223,6 +247,7 @@ final class World3D: GameEnvironment {
         let under = Mat.lit(UIColor(red: 0.02, green: 0.03, blue: 0.05, alpha: 1), .constant)
         box(deckW + 1.6, 14, length, under, at: SCNVector3(0, -9.7, zMid))
         // Raised side walls with a cap, as in the reference.
+        parapetOuter = half + 1.4
         for side: Float in [-1, 1] {
             let x = side * (half + 0.65)
             box(1.3, 1.1, length, scrolling("stone_wall", u: 1, v: length / 2), at: SCNVector3(x, 0.45, zMid))
@@ -251,6 +276,7 @@ final class World3D: GameEnvironment {
         let half = mapper.roadHalf
         let zMid = -length / 2 + 20
         box(240, 0.1, length, scrolling("sand", u: 24, v: length / 10), at: SCNVector3(0, -0.12, zMid))
+        parapetOuter = half + 0.4
         box(half * 2 + 0.8, 0.12, length, scrolling("asphalt", u: (half * 2) / 5, v: length / 5), at: SCNVector3(0, -0.02, zMid))
         // Guardrails: outer edges full length, lane dividers only beyond the start line.
         let metal = Mat.lit(UIColor(white: 0.66, alpha: 1), .blinn)
@@ -387,12 +413,13 @@ final class World3D: GameEnvironment {
         onTick?(dt)
     }
 
+    /// The camera is a direct function of the squad's position (no easing), so a squad pinned
+    /// under a still finger stops at once; the shake rides on its own node.
     func setCamera(squadX: CGFloat, shake: CGPoint) {
-        // Follow the squad most of the way, like the reference's camera.
-        let target = mapper.worldX(laneX: squadX) * Self.cameraFollow
-        cameraX += (target - cameraX) * 0.08
+        cameraX = min(max(mapper.worldX(laneX: squadX) * Self.cameraFollow, -maxCameraX), maxCameraX)
         let k = mapper.k
-        cameraRig.position = SCNVector3(cameraX + Float(shake.x) * k, Float(shake.y) * k, 0)
+        cameraRig.position = SCNVector3(cameraX, 0, 0)
+        shakeNode.position = SCNVector3(Float(shake.x) * k, Float(shake.y) * k, 0)
     }
 }
 

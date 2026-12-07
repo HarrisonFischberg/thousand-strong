@@ -65,6 +65,8 @@ final class GameScene: SKScene {
     var textSerial = 0
     var coinLabelTotal = 0
     var coinLabelAt = -1.0
+    /// The side lane the live coin label is collecting from (labels never merge across lanes).
+    var coinLabelSide: CGFloat = 0
     var squadX: CGFloat = 0
     var squadY: CGFloat = 130
     var squadDamage = 0.0
@@ -97,12 +99,14 @@ final class GameScene: SKScene {
     var finishAt: Double?
     var won = false
     var shake: CGFloat = 0
+    /// This frame's shake offset (screen points), applied to the camera's shake node only.
+    var shakeOffset = CGPoint.zero
     var hudTimer = 0.0
     var lastBossHitFX = 0.0
     var bins: [[Int]] = []
     let binHeight: CGFloat = 28
     var lastTouchX: CGFloat?
-    /// Screen x the squad is pinned to by the player's drag (nil until the first drag).
+    /// Screen x (steady camera) the squad is pinned to while a finger is down; nil otherwise.
     var dragScreenX: CGFloat?
     var autoTarget: CGFloat = 0
     var shownWeapon: Weapon?
@@ -114,6 +118,8 @@ final class GameScene: SKScene {
     /// Horde figures and brutes gone for any reason (shot, or spent on the squad): drives the progress bar.
     var cleared = 0
     let plannedTanks: Int
+    /// Brutes actually put on the bridge with the horde this run.
+    var tanksFielded = 0
     /// Side-lane bookkeeping: items placed, and items lost because the pool was full (should stay 0).
     var sideSpawned = 0
     var sideDropped = 0
@@ -173,9 +179,9 @@ final class GameScene: SKScene {
     }
 
     /// Horizontal drag in screen points (used when touches come from SwiftUI, not SpriteKit).
-    /// The squad is pinned to a screen x that moves with the finger; every frame its lane
-    /// position is re-solved through the current camera, so it stays under the finger while
-    /// the camera eases after it (no overshoot and slide back).
+    /// The squad is pinned to a screen x that moves with the finger and solved through the
+    /// steady camera (no shake), which follows the squad as a direct function of its position:
+    /// the squad stays under the finger and stops the moment the finger does.
     func drag(by dx: CGFloat) {
         autoplay = false
         let start = dragScreenX ?? art.screenX(laneX: p.x(squadX, squadY), atLaneY: squadY)
@@ -185,17 +191,30 @@ final class GameScene: SKScene {
 
     static let squadLimit: CGFloat = 0.84
 
-    /// Puts the squad where the drag target shows through the camera as it is now.
+    /// The finger lifted: the next drag starts from wherever the squad is.
+    func endDrag() {
+        dragScreenX = nil
+    }
+
+    /// Puts the squad where the drag target shows through the steady camera. The camera's slide
+    /// depends on the squad's x, so solve the fixed point (each pass shrinks the error by the
+    /// follow factor; four passes land well under a hundredth of a point).
     func applyDrag() {
         guard let sx = dragScreenX else { return }
-        let wx = p.wx(screenX: art.laneX(screenX: sx, atLaneY: squadY), y: squadY)
-        squadX = min(max(wx, -Self.squadLimit), Self.squadLimit)
+        var wx = squadX
+        for _ in 0..<4 {
+            wx = p.wx(screenX: art.laneX(screenX: sx, atLaneY: squadY), y: squadY)
+            squadX = min(max(wx, -Self.squadLimit), Self.squadLimit)
+            environment.setCamera(squadX: p.x(squadX, squadY), shake: shakeOffset)
+        }
         // At the bridge edge the target stops too, so dragging back responds at once.
         if squadX != wx { dragScreenX = art.screenX(laneX: p.x(squadX, squadY), atLaneY: squadY) }
     }
 
     override func didChangeSize(_ oldSize: CGSize) {
         super.didChangeSize(oldSize)
+        // The drag target is in the old viewport's points: drop it so the squad doesn't jump.
+        dragScreenX = nil
         if didSetup { relayout() }
     }
 
@@ -287,7 +306,7 @@ final class GameScene: SKScene {
         updateBoss(dt)
         updateBossShots(fdt)
         updateEffects(fdt)
-        // The camera has just eased after the squad: re-pin the squad under the finger.
+        // Keep the squad pinned under a held finger.
         applyDrag()
         updateTimers(dt)
         syncWeaponVisual()
@@ -407,8 +426,8 @@ final class GameScene: SKScene {
         drag(by: x - last)
     }
 
-    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { lastTouchX = nil }
-    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { lastTouchX = nil }
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { lastTouchX = nil; endDrag() }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { lastTouchX = nil; endDrag() }
 }
 
 extension Pool {

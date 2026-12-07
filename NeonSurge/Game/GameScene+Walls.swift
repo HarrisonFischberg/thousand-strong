@@ -27,7 +27,8 @@ final class Gate {
 
 extension GameScene {
     /// Where the wall line stands: a little below the middle of the road, like the reference.
-    var wallY: CGFloat { squadY + (p.horizonY - squadY) * 0.32 }
+    var wallY: CGFloat { Self.wallY(squadY: squadY, horizonY: p.horizonY) }
+    static func wallY(squadY: CGFloat, horizonY: CGFloat) -> CGFloat { squadY + (horizonY - squadY) * 0.32 }
     /// Lane-space gap between a panel and the first tile (or horde rank) queued behind it.
     static let wallGap: CGFloat = 22
     static let wallRebuildDelay = 9.0
@@ -126,8 +127,10 @@ extension GameScene {
         g.visual.shatter()
         coinsRaw += g.isMiddle ? 15 : 5
         addShake(g.isMiddle ? 9 : 5)
-        floatText("OPEN!", at: CGPoint(x: p.x(g.side * (1 + Perspective.laneEdge) / 2, wallY), y: wallY + 30),
-                  tone: .reward, size: g.isMiddle ? 26 : 20)
+        // In front of the wall, on the middle lane's floor: the column behind a side panel is
+        // full of tiles about to stream through, and text there would lie over their numerals.
+        let x = g.isMiddle ? 0 : g.side * (Perspective.laneEdge - 0.22)
+        floatText("OPEN!", at: CGPoint(x: p.x(x, wallY), y: wallY - 30), tone: .reward, size: g.isMiddle ? 26 : 20)
         AudioManager.shared.play(.gateBreak)
         Haptics.shared.play(.gateBreak)
     }

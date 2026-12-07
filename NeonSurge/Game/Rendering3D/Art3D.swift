@@ -90,15 +90,16 @@ final class Art3D: GameArt {
 
     var drawsBossHealthBar: Bool { true }
 
+    /// Both solve through the steady (unshaken) camera: they map the finger to the squad.
     func screenX(laneX x: CGFloat, atLaneY y: CGFloat) -> CGFloat {
-        projector.overlayPoint(mapper.world(CGPoint(x: x, y: y)))?.x ?? x
+        projector.overlayPoint(mapper.world(CGPoint(x: x, y: y)), stable: true)?.x ?? x
     }
 
     func laneX(screenX x: CGFloat, atLaneY y: CGFloat) -> CGFloat {
         // Unproject at the screen row where depth y shows (the deck is level, so that row is the
         // same across the bridge).
-        guard let row = projector.overlayPoint(mapper.world(CGPoint(x: mapper.centerX, y: y))),
-              let w = projector.worldPoint(overlay: CGPoint(x: x, y: row.y)) else { return x }
+        guard let row = projector.overlayPoint(mapper.world(CGPoint(x: mapper.centerX, y: y)), stable: true),
+              let w = projector.worldPoint(overlay: CGPoint(x: x, y: row.y), stable: true) else { return x }
         return mapper.lane(w).x
     }
 
@@ -221,7 +222,7 @@ final class Art3D: GameArt {
 
     func makeBanner() -> BannerVisual {
         let b = Banner3D(overlay: overlay)
-        textLayout.addObstacle(b.root)
+        textLayout.addObstacle(b.zone)
         return b
     }
     func makeHitFlash() -> HitFlashVisual { HitFlash3D(overlay: overlay) }
@@ -791,7 +792,8 @@ final class SideItem3D: SideItemVisual {
             let g = SCNPlane(width: 1, height: 1)
             g.materials = [m]
             n.geometry = g
-            n.renderingOrder = 10
+            // Depth-tested like the slabs: a slab in front hides the numeral behind it instead
+            // of the numeral painting over it.
             (n === label ? lean : root).addChildNode(n)
         }
         root.isHidden = true
@@ -892,22 +894,21 @@ final class SideItem3D: SideItemVisual {
             // The numeral sits high on the face: that part shows over the slab in front.
             label.position = SCNVector3(0, h * 0.66, depth / 2 + 0.05)
             setText(label, labelMat, item.label, height: min(h * 0.5, tw * 0.42), fill: .white)
-        case .power(let p):
+        case .power:
             // Pickups are scaled up to read at the same size as the number tiles around them.
             content.scale = SCNVector3(2, 2, 2)
             content.addChildNode(Tiles.rocketPickup())
-            label.position = SCNVector3(0, 0.4, 1.6)
-            setText(label, labelMat, p.title.uppercased(), height: 0.8, fill: UIColor(red: 0.7, green: 1, blue: 0.6, alpha: 1))
-            // HP just over the pickup's top: any higher and the low camera lays it over the tile in front.
+            // The pickup's name pops up when it is taken; on the bridge it shows only its HP, low
+            // on its front so it can't lie over the tile behind it in the column.
+            label.isHidden = true
             hpHeight = 1.2
-            hpPlate.position = SCNVector3(0, 3.9, 0)
+            hpPlate.position = SCNVector3(0, 0.6, 1.6)
         case .weapon(let wpn):
             content.scale = SCNVector3(2, 2, 2)
             content.addChildNode(Tiles.barrel(icon: wpn))
-            label.position = SCNVector3(0, 0.4, 1.8)
-            setText(label, labelMat, wpn.title.uppercased(), height: 0.8, fill: UIColor(red: 1, green: 0.85, blue: 0.4, alpha: 1))
+            label.isHidden = true
             hpHeight = 1.2
-            hpPlate.position = SCNVector3(0, 3.4, 0)
+            hpPlate.position = SCNVector3(0, 0.6, 1.8)
         }
     }
 }
@@ -1341,7 +1342,8 @@ final class Boss3D: BossVisual {
         bar.addChild(barLabel)
         bar.zPosition = 55      // over floating text, which may drift under it as the boss moves
         art.overlay.addChild(bar)
-        art.textLayout.addObstacle(bar)
+        // The text-free plate stands in for the bar (measuring the bar would rebuild its label).
+        art.textLayout.addObstacle(plate)
 
         let mapper = art.mapper
         mirror.onPosition = { [root] p in root.position = mapper.world(p) }

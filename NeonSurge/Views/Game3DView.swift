@@ -83,6 +83,8 @@ struct Game3DView: UIViewRepresentable {
             case .changed:
                 scene.drag(by: x - lastX)
                 lastX = x
+            case .ended, .cancelled, .failed:
+                scene.endDrag()
             default:
                 break
             }

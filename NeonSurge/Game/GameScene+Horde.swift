@@ -135,6 +135,7 @@ extension GameScene {
             let c = (k * 7 + hordeSpawned / HordeBlock.count * 5) % HordeBlock.cols
             if let e = spawnEnemy(kind: .tank, wx: hordeWX(c), y: y - 4) {
                 e.speed = hordeSpeed
+                tanksFielded += 1
             } else {
                 cleared += 1      // never fielded, so it can't hold the progress bar back
             }

@@ -46,7 +46,7 @@ extension GameScene {
         let lost = Int(squadDamage / config.unitHP)
         if lost > 0 {
             squadDamage -= Double(lost) * config.unitHP
-            changeSquad(by: -lost, at: CGPoint(x: p.x(squadX, squadY) + 30, y: squadY + 20))
+            changeSquad(by: -lost, at: squadLabelSpot)
         }
         if fromBoss, elapsed - lastBossHitFX > 0.25 {
             lastBossHitFX = elapsed

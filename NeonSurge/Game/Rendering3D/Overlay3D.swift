@@ -92,14 +92,20 @@ final class Projector {
         return fallbackViewport
     }
 
-    private var viewProjection: simd_float4x4? {
+    /// `stable` drops the screen shake (the camera's parent node's offset): logic that maps the
+    /// finger to the squad solves against the steady camera, so a shake can't move the squad.
+    private func viewProjection(stable: Bool) -> simd_float4x4? {
         guard let node = camera, let cam = node.camera else { return nil }
         let proj = simd_float4x4(cam.projectionTransform(withViewportSize: viewport))
-        return proj * node.simdWorldTransform.inverse
+        var world = node.simdWorldTransform
+        if stable, let shake = node.parent {
+            world = (shake.parent?.simdWorldTransform ?? matrix_identity_float4x4) * node.simdTransform
+        }
+        return proj * world.inverse
     }
 
-    func overlayPoint(_ v: SCNVector3) -> CGPoint? {
-        guard let vp = viewProjection else { return nil }
+    func overlayPoint(_ v: SCNVector3, stable: Bool = false) -> CGPoint? {
+        guard let vp = viewProjection(stable: stable) else { return nil }
         let c = vp * SIMD4<Float>(v.x, v.y, v.z, 1)
         guard c.w > 0.001 else { return nil }
         let size = viewport
@@ -107,8 +113,8 @@ final class Projector {
     }
 
     /// The world point at `height` above the deck that shows at this overlay point.
-    func worldPoint(overlay p: CGPoint, height: Float = 0) -> SCNVector3? {
-        guard let vp = viewProjection else { return nil }
+    func worldPoint(overlay p: CGPoint, height: Float = 0, stable: Bool = false) -> SCNVector3? {
+        guard let vp = viewProjection(stable: stable) else { return nil }
         let size = viewport
         let inv = vp.inverse
         let nx = Float(p.x / size.width) * 2 - 1, ny = Float(p.y / size.height) * 2 - 1
@@ -152,10 +158,28 @@ final class TextLayout {
         return n.scene != nil
     }
 
+    /// A node's overlay frame. Labels are measured from their text instead of asking SpriteKit:
+    /// `calculateAccumulatedFrame` on a label whose text just changed rebuilds it on the main
+    /// thread while the SCNView may be drawing it on its render thread (a crash).
+    static func frame(of n: SKNode) -> CGRect {
+        if let l = n as? SKLabelNode, let text = l.attributedText {
+            let s = text.size()
+            let y = l.verticalAlignmentMode == .center ? l.position.y - s.height / 2 : l.position.y
+            return CGRect(x: l.position.x - s.width / 2, y: y, width: s.width, height: s.height)
+        }
+        // Text-free nodes only (`Banner3D.zone`, the boss bar's plate): a container with a
+        // label in it would rebuild that label here. The frame comes back in the parent's space.
+        let f = n.calculateAccumulatedFrame()
+        guard let parent = n.parent, let scene = n.scene, parent !== scene else { return f }
+        let a = parent.convert(CGPoint(x: f.minX, y: f.minY), to: scene)
+        let b = parent.convert(CGPoint(x: f.maxX, y: f.maxY), to: scene)
+        return CGRect(x: min(a.x, b.x), y: min(a.y, b.y), width: abs(b.x - a.x), height: abs(b.y - a.y))
+    }
+
     /// Offset that moves `frame` into the first free slot (zero if it is already clear).
     func freeOffset(for frame: CGRect, ignoring me: FloatText3D?, in size: CGSize) -> CGPoint {
-        var taken = labels.filter { $0 !== me && Self.visible($0.label) }.map { $0.label.calculateAccumulatedFrame() }
-        taken += obstacles.filter(Self.visible).map { $0.calculateAccumulatedFrame() }
+        var taken = labels.filter { $0 !== me && Self.visible($0.label) }.map { Self.frame(of: $0.label) }
+        taken += obstacles.filter(Self.visible).map { Self.frame(of: $0) }
         taken = taken.map { $0.insetBy(dx: -3, dy: -2) }
         var dx: CGFloat = 0
         if frame.minX < 6 { dx = 6 - frame.minX } else if frame.maxX > size.width - 6 { dx = size.width - 6 - frame.maxX }
@@ -178,37 +202,68 @@ final class FloatText3D: FloatTextVisual {
     let mirror = MirrorNode()
     let label = SKLabelNode()
     var node: SKNode { mirror }
-    private var anchor = CGPoint.zero
+    /// Lane point the label popped up at: projected each frame so it stays on its spot in the
+    /// world (camera slide, shake), while the rise is added in screen points, so every label
+    /// rises at the same on-screen speed (nearer ones can't catch up with farther ones).
+    private var start = CGPoint.zero
+    private var lane = CGPoint.zero
     private var offset = CGPoint.zero
+    private weak var layout: TextLayout?
+    private let mapper: WorldMapper
+    private let projector: Projector
 
     init(overlay: SKScene, mapper: WorldMapper, projector: Projector, layout: TextLayout) {
+        self.mapper = mapper
+        self.projector = projector
+        self.layout = layout
         label.isHidden = true
         label.verticalAlignmentMode = .center
         label.zPosition = 50
         overlay.addChild(label)
         layout.register(self)
-        mirror.onHidden = { [weak self, weak layout] h in
+        mirror.onHidden = { [weak self] h in
             guard let self else { return }
             if h {
                 self.offset = .zero
-            } else if let layout, let scene = self.label.scene {
-                // Placed once, when it pops up; afterwards it rises with its slot.
-                self.label.position = self.anchor
-                self.offset = layout.freeOffset(for: self.label.calculateAccumulatedFrame(), ignoring: self, in: scene.size)
-                self.label.position = CGPoint(x: self.anchor.x + self.offset.x, y: self.anchor.y + self.offset.y)
+            } else {
+                // Placed when it pops up (and again if its text grows); afterwards it rises.
+                self.start = self.lane
+                self.offset = .zero
+                self.place()
+                self.label.isHidden = false
+                self.settle()
             }
             self.label.isHidden = h
         }
         mirror.onAlpha = { [label] a in label.alpha = a }
-        mirror.onPosition = { [weak self, mapper, projector] p in
-            guard let self, let s = projector.overlayPoint(mapper.world(p, height: 1.6)) else { return }
-            self.anchor = s
-            self.label.position = CGPoint(x: s.x + self.offset.x, y: s.y + self.offset.y)
+        mirror.onPosition = { [weak self] p in
+            guard let self else { return }
+            self.lane = p
+            self.place()
         }
+    }
+
+    /// Screen points the label has risen (logic moves it up in lane points; one for one).
+    var rise: CGFloat { lane.y - start.y }
+
+    private func place() {
+        guard let s = projector.overlayPoint(mapper.world(start, height: 1.6)) else { return }
+        label.position = CGPoint(x: s.x + offset.x, y: s.y + offset.y + rise)
+    }
+
+    /// Moves the label into the nearest free slot (no move if it is already clear).
+    private func settle() {
+        guard let layout, let scene = label.scene, !label.isHidden else { return }
+        let d = layout.freeOffset(for: TextLayout.frame(of: label), ignoring: self, in: scene.size)
+        offset.x += d.x
+        offset.y += d.y
+        place()
     }
 
     func set(text: String, tone: Tone, size: CGFloat) {
         label.attributedText = OutlinedText.attributed(text, size: size * 1.15, fill: Art3D.color(tone, forText: true))
+        // A merged label that grew ("+1" to "+12") is laid out again so it can't grow into a neighbour.
+        settle()
     }
 }
 
@@ -274,6 +329,9 @@ final class HitFlash3D: HitFlashVisual {
 final class Banner3D: BannerVisual {
     let dummy = SKNode()
     let root = SKNode()
+    /// Invisible box over the ribbon and its crest: what floating text keeps clear of (a
+    /// text-free stand-in, so measuring it never rebuilds the banner's labels).
+    let zone = SKSpriteNode(color: .clear, size: .zero)
     private let ribbon = SKShapeNode()
     private let tails = [SKShapeNode(), SKShapeNode()]
     private let title = SKLabelNode()
@@ -293,6 +351,7 @@ final class Banner3D: BannerVisual {
             crest.isHidden = true
             root.addChild(crest)
         }
+        root.addChild(zone)
         for t in tails { root.addChild(t) }
         root.addChild(ribbon)
         title.verticalAlignmentMode = .center
@@ -306,10 +365,13 @@ final class Banner3D: BannerVisual {
         width = min(size.width * 0.86, 380)
         let h: CGFloat = 64
         let w = width
+        zone.size = CGSize(width: w + 70, height: h + 120)
+        zone.position = CGPoint(x: 0, y: 44)
         let path = CGMutablePath()
         // Slightly arched ribbon body.
-        path.move(to: CGPoint(x: -w / 2, y: -h / 2 + 6))
-        path.addQuadCurve(to: CGPoint(x: w / 2, y: -h / 2 + 6), control: CGPoint(x: 0, y: -h / 2 + 20))
+        // The bottom hangs 8 pt lower than the top so the subtitle sits inside the ribbon.
+        path.move(to: CGPoint(x: -w / 2, y: -h / 2 - 2))
+        path.addQuadCurve(to: CGPoint(x: w / 2, y: -h / 2 - 2), control: CGPoint(x: 0, y: -h / 2 + 12))
         path.addLine(to: CGPoint(x: w / 2, y: h / 2 + 6))
         path.addQuadCurve(to: CGPoint(x: -w / 2, y: h / 2 + 6), control: CGPoint(x: 0, y: h / 2 + 20))
         path.closeSubpath()
@@ -321,14 +383,14 @@ final class Banner3D: BannerVisual {
             p.move(to: CGPoint(x: s * (w / 2 - 14), y: h / 2 - 4))
             p.addLine(to: CGPoint(x: s * (w / 2 + 34), y: h / 2 - 10))
             p.addLine(to: CGPoint(x: s * (w / 2 + 18), y: 0))
-            p.addLine(to: CGPoint(x: s * (w / 2 + 34), y: -h / 2 + 2))
-            p.addLine(to: CGPoint(x: s * (w / 2 - 14), y: -h / 2 + 8))
+            p.addLine(to: CGPoint(x: s * (w / 2 + 34), y: -h / 2 - 6))
+            p.addLine(to: CGPoint(x: s * (w / 2 - 14), y: -h / 2))
             p.closeSubpath()
             t.path = p
             t.lineWidth = 3
         }
         title.position = CGPoint(x: 0, y: 10)
-        sub.position = CGPoint(x: 0, y: -22)
+        sub.position = CGPoint(x: 0, y: -18)
         for (i, a) in arrows.enumerated() { a.position = CGPoint(x: (i == 0 ? -1 : 1) * (w / 2 + 2), y: 10) }
         root.position = CGPoint(x: size.width / 2, y: size.height * 0.56)
     }

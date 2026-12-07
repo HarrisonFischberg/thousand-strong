@@ -47,8 +47,10 @@ extension GameScene {
             e.y -= e.speed * sc * dt
             // Brutes and minions behind the gate wait there with the horde, inside the middle lane
             // (a runner homing on a squad in a side lane must not slip round the gate's end).
-            let held = hold.map { before >= $0 && abs(e.wx) < Perspective.laneEdge } ?? false
-            if held, let hold { e.y = max(e.y, hold) }
+            // Held is exactly what the gate shields (`isBehindGate`): anything the volleys can't
+            // reach can't walk through it either; one already past the hold line stops where it is.
+            let held = hold != nil && isBehindGate(wx: e.wx, y: before)
+            if held, let hold { e.y = max(e.y, min(before, hold)) }
             e.phase += dt * 3
             // Ranks hold formation; only boss minions (spawned off-grid) drift toward the squad.
             if e.kind == .runner, e.y < homeStart, !held {
@@ -161,7 +163,6 @@ extension GameScene {
         s.side = side
         s.y = y
         s.contactOnly = contactOnly
-        s.pendingDamage = 0
         switch item {
         case .add(let k): s.maxHP = (2 + Double(k) * 0.8) * (1 + n * 0.3)
         case .multiply(let k): s.maxHP = 25 * Double(k) * (1 + n * 0.4)
@@ -198,15 +199,9 @@ extension GameScene {
             } else {
                 s.y -= step * p.scale(s.y)
             }
+            // No floating damage readouts over the columns: numbered tiles show their own count
+            // and pickups their HP plate, so nothing piles text onto the tiles.
             layoutSide(s)
-            s.damageTextTimer -= dt
-            if s.pendingDamage > 0, s.damageTextTimer <= 0 {
-                // Numbered tiles show their own count; only plated pickups need a damage readout,
-                // summed over 0.6 s so a volley doesn't stack a column of "-1"s over the lane.
-                if !s.item.isUnitItem { floatText("-\(max(1, Int((s.pendingDamage * config.level.displayScale).rounded())))", at: CGPoint(x: s.sx, y: s.y + 26), tone: .reward, size: 14) }
-                s.pendingDamage = 0
-                s.damageTextTimer = 0.6
-            }
             if s.y < squadY + 22, s.y > squadY - 14, abs(s.sx - squadScreenX) < s.halfWidth + 22 {
                 collect(s, byShooting: false)
             } else if s.y < squadY - 50 {
@@ -217,14 +212,13 @@ extension GameScene {
 
     func damageSide(_ s: SideEntity, _ amount: Double) {
         s.hp -= amount
-        s.pendingDamage += amount
         if s.hp <= 0 { collect(s, byShooting: true) }
     }
 
     func collect(_ s: SideEntity, byShooting: Bool) {
         guard s.isAlive else { return }
         let pos = CGPoint(x: s.sx, y: s.y)
-        let squadPos = CGPoint(x: p.x(squadX, squadY), y: squadY + 40)
+        let squadPos = squadLabelSpot
         let burst: Tone = s.item.isHarmful ? .danger : (s.item.isUnitItem ? .squad : .reward)
         emitSparks(at: pos, count: 18, tone: burst, speed: 220)
         AudioManager.shared.play(.gateBreak)
@@ -236,7 +230,7 @@ extension GameScene {
             changeSquad(by: squadCount * (k - 1), at: squadPos, prefix: "x\(k) ")
         case .subtract(let n):
             if byShooting {
-                floatText("CLEARED", at: pos, tone: .reward, size: 14)
+                floatText("CLEARED", at: squadPos, tone: .reward, size: 14)
             } else {
                 changeSquad(by: -n, at: squadPos)
                 flashScreen()
@@ -257,9 +251,18 @@ extension GameScene {
             }
         case .coins(let c):
             coinsRaw += Double(c)
-            mergeCoinText(c, at: pos)
+            // The tile already showed its value; the running total pops up beside the squad,
+            // not over the column where the next tiles' numerals stand.
+            mergeCoinText(c, side: s.side, at: squadPos)
         }
         removeSide(s)
+    }
+
+    /// Where text about the squad pops up: just above it, pulled into the middle lane so it
+    /// never lies over a tile column (tiles slide down through a label that rises up).
+    var squadLabelSpot: CGPoint {
+        let span = Perspective.laneEdge - 0.22
+        return CGPoint(x: p.x(min(max(squadX, -span), span), squadY), y: squadY + 40)
     }
 
     private func removeSide(_ s: SideEntity) {
@@ -302,14 +305,15 @@ extension GameScene {
         }
     }
 
-    /// Coin tiles shot or walked through in quick succession share one growing "+N".
-    func mergeCoinText(_ c: Int, at pos: CGPoint) {
-        if let l = live(coinLabel), elapsed - coinLabelAt < 0.6 {
+    /// Coin tiles from one lane shot or walked through in quick succession share one growing "+N".
+    func mergeCoinText(_ c: Int, side: CGFloat, at pos: CGPoint) {
+        if let l = live(coinLabel), elapsed - coinLabelAt < 0.6, side == coinLabelSide {
             coinLabelTotal += c
             refresh(l, text: "+\(coinLabelTotal)", tone: .reward, size: 18)
         } else {
             coinLabelTotal = c
             coinLabel = floatText("+\(c)", at: pos, tone: .reward, size: 18).map { ($0, $0.serial, elapsed) }
+            coinLabelSide = side
         }
         coinLabelAt = elapsed
     }
