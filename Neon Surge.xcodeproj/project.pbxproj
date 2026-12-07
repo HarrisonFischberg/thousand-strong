@@ -11,32 +11,59 @@
 		03107965E95F5E97B621614F /* GameScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68DC950B61EEB8F934C926CA /* GameScene.swift */; };
 		048F826F484A5BBF15A18E4B /* LaunchOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E77A36A660CA1A67B7D34534 /* LaunchOptions.swift */; };
 		0973EC9E9565055DC4D0109B /* LevelMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30F54DFE440FCD5FE03EBF49 /* LevelMapView.swift */; };
+		0F4D1E821663A496854082E7 /* slime.pose in Resources */ = {isa = PBXBuildFile; fileRef = 3C73437ACCEF18504D9C24C5 /* slime.pose */; };
+		1787C62152B5FAC524B82D38 /* skin_brute.png in Resources */ = {isa = PBXBuildFile; fileRef = 3CCF827D91BF150D74427084 /* skin_brute.png */; };
+		1A7FCF226A676C53B539C514 /* brute_walk.pose in Resources */ = {isa = PBXBuildFile; fileRef = D328527FB0A98A0B87CAB9E2 /* brute_walk.pose */; };
+		1CFB030BBBB085398205EBA8 /* skin_knight.png in Resources */ = {isa = PBXBuildFile; fileRef = 8374D72703199335C9FF1667 /* skin_knight.png */; };
+		215BF6ECEDFE69AD290BE3EE /* Art3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7446DB8DC04A6D76F3191268 /* Art3D.swift */; };
+		25E719BBC5D82C6795ECCF16 /* Game3DView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93DBD2FC893B98114B840C7A /* Game3DView.swift */; };
 		27E1B0722CD42E6F8C6AAF3C /* ProgressTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DC81A9BD518B3ED160E3647 /* ProgressTests.swift */; };
 		2A16F212EF2BB7751F4D10CC /* GameScene+Combat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46E93E76FBD2EA32D4FFC202 /* GameScene+Combat.swift */; };
 		2E35E15923A2A2BDD0ED18ED /* Entities.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAFB073BB468A47B5D381534 /* Entities.swift */; };
 		2FED46DD94D3FCFC472D4CBB /* Upgrades.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6CC7C01E1320E1A9F3F389 /* Upgrades.swift */; };
 		30199DD3E72401424A16AB69 /* ShopView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3775D236BC72125E1680365 /* ShopView.swift */; };
 		385D1A4EBB365E85733D9C8E /* GameSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = E177106B6C1A6EBF17071F29 /* GameSession.swift */; };
+		3EE10692B90F45D039B1200E /* crate_wood.png in Resources */ = {isa = PBXBuildFile; fileRef = 92E5A9799C7C84188BD4C52A /* crate_wood.png */; };
 		438FACB4C364EB4E65BFF54B /* Perspective.swift in Sources */ = {isa = PBXBuildFile; fileRef = A648151183B4919DCED7C5E4 /* Perspective.swift */; };
 		445F79144B9093CB31BBE0FE /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA0B28D5D755261E44110B8E /* Theme.swift */; };
 		462D3A6C231E1005646C0CAB /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 349CCE7987E5EC9D9DC0E149 /* RootView.swift */; };
 		4AD281D9DAE6A78961216A74 /* GameScene+Autoplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = C18627040771D2493BFCF873 /* GameScene+Autoplay.swift */; };
 		519635492F058984D701AF8A /* GameScene+Boss.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11D5FCD3E9F357CFD4921F8E /* GameScene+Boss.swift */; };
 		523B42EB1A99CD54CF576CD5 /* Audio.swift in Sources */ = {isa = PBXBuildFile; fileRef = B675987224B4184F46E64C5E /* Audio.swift */; };
+		5314A533573DDEDAF02CCFB3 /* zombie_walk.pose in Resources */ = {isa = PBXBuildFile; fileRef = B7FB44B203169D34C749B0CA /* zombie_walk.pose */; };
+		535ED8CBFEA009B537B0C76D /* skin_colossus.png in Resources */ = {isa = PBXBuildFile; fileRef = 18A47F8638E822D819F9DEE9 /* skin_colossus.png */; };
 		5C2E0838E5503644EDB77FC8 /* LevelDataTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47FF3D578561D030D1AB588B /* LevelDataTests.swift */; };
+		5F509F5557AF33AB944C6ABB /* colossus_punch.pose in Resources */ = {isa = PBXBuildFile; fileRef = 1C5BA093716FE23066A8BAAF /* colossus_punch.pose */; };
+		72627889CEE797C574DFBD78 /* Overlay3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = 777F365089E0E0953BAB365D /* Overlay3D.swift */; };
+		74B1104FABF1D65FDAF00AEE /* metal.png in Resources */ = {isa = PBXBuildFile; fileRef = 6C0EBA6063AB7D0DADEBF8E6 /* metal.png */; };
+		80BA8968275136B41C283371 /* skin_rocketeer.png in Resources */ = {isa = PBXBuildFile; fileRef = C636516EC084A58485550080 /* skin_rocketeer.png */; };
+		843CF7ED71C5A5C17FF34D0B /* stone.png in Resources */ = {isa = PBXBuildFile; fileRef = F25157DEFA96B58AF6857903 /* stone.png */; };
+		84530F9393D865C586F6CCB7 /* skin_soldier.png in Resources */ = {isa = PBXBuildFile; fileRef = 05117D7AD92A93BB777F3CC8 /* skin_soldier.png */; };
 		89F15A29B0A50860B7C70EA6 /* GameScene+Spawning.swift in Sources */ = {isa = PBXBuildFile; fileRef = C74F03F9C5011C6DF284A97E /* GameScene+Spawning.swift */; };
 		90797CB831D879E16EFDA2A5 /* NeonArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 825F0316291F2E26D4B718FE /* NeonArt.swift */; };
+		91F1DF234BC78A9ED3087916 /* zombie_death.pose in Resources */ = {isa = PBXBuildFile; fileRef = 82FB677E64607424157EE53E /* zombie_death.pose */; };
 		9786D87ADABCF2503EA62B1F /* Haptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0647BB906F4C3F682736751 /* Haptics.swift */; };
+		9DADFF2FDF97B434B9038F22 /* dragon_fly.pose in Resources */ = {isa = PBXBuildFile; fileRef = 5D117C194DA60028E8ECF76F /* dragon_fly.pose */; };
 		A221765161312B5FAF1A50F0 /* LevelData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 603AC8B6B34E51D63E15B13F /* LevelData.swift */; };
 		A3B642F03AE746779FAE7F17 /* ProgressStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2B854A4FF39C10E6D78A3A2 /* ProgressStore.swift */; };
 		AB578B0DBD29FC68D103ADBF /* TitleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70F335344E3D8429148C7E77 /* TitleView.swift */; };
+		B575B910E175C89A06000FA6 /* sand.png in Resources */ = {isa = PBXBuildFile; fileRef = 72FB8258CC41D09B49848820 /* sand.png */; };
 		B8E65FB67EA3B0DCCD1B4D59 /* NeonSurgeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 623598E5A3778E3805D88BB9 /* NeonSurgeApp.swift */; };
+		C582A5EE42670C0A486577B0 /* stone_wall.png in Resources */ = {isa = PBXBuildFile; fileRef = AAE522E5DFA558854B7A4946 /* stone_wall.png */; };
+		C5C0EEEA92726669BFA52AEA /* soldier_shoot.pose in Resources */ = {isa = PBXBuildFile; fileRef = 2E117F1FE8FCA1C9E89CE5D8 /* soldier_shoot.pose */; };
 		C5E8FCD9081A8A4805AAC688 /* GameScene+Effects.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04B25890F77B395F2D538B6D /* GameScene+Effects.swift */; };
+		CD6F0DC62021EF146A8FB6AE /* PoseLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 335055972FB0F96D0EBD87E4 /* PoseLibrary.swift */; };
+		D6C9ABD3FF4E1DDD209FB579 /* soldier_run.pose in Resources */ = {isa = PBXBuildFile; fileRef = 0FDC153BB3A6F8917AB6DADF /* soldier_run.pose */; };
 		DA129655C2E11F7FC612F5F4 /* GameContainerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67DD28063AB46AC9BD6B7196 /* GameContainerView.swift */; };
 		E188250AF23211C00D3B45C5 /* ResultsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B4EEB3078C26A387E8B057E /* ResultsView.swift */; };
+		E3171ECD8EA07C38E7C5E853 /* skin_zombie.png in Resources */ = {isa = PBXBuildFile; fileRef = 5380CB7AAF6BBEDA92E8A12C /* skin_zombie.png */; };
+		E659D0C50283E2D621816305 /* CreditsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F505B5A81A6320DBE81F617 /* CreditsView.swift */; };
+		E6816D518B83E2CD21D827DF /* asphalt.png in Resources */ = {isa = PBXBuildFile; fileRef = 9A3086BA58E70B10D3908682 /* asphalt.png */; };
+		E6D2A05404357591BDBFC7F5 /* World3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A8BDBBD0C4B66C28F6456B3 /* World3D.swift */; };
 		EAA2B9E761A499FA9441E44C /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21D29558F5742CB2516FE1D7 /* SettingsView.swift */; };
 		EACC6EB336D625A8E02E7DD2 /* GameArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EB59E0969DFF17CE973951C /* GameArt.swift */; };
 		F0450C01ED3C57A7098B4DAD /* Textures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FD7210C0A6A40503D399E5F /* Textures.swift */; };
+		F651FCF143888D3F649C927A /* skin_ogre.png in Resources */ = {isa = PBXBuildFile; fileRef = ED5EF92BC8175B4C898A265B /* skin_ogre.png */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -51,36 +78,63 @@
 
 /* Begin PBXFileReference section */
 		04B25890F77B395F2D538B6D /* GameScene+Effects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Effects.swift"; sourceTree = "<group>"; };
+		05117D7AD92A93BB777F3CC8 /* skin_soldier.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = skin_soldier.png; sourceTree = "<group>"; };
 		0B4EEB3078C26A387E8B057E /* ResultsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultsView.swift; sourceTree = "<group>"; };
 		0DC81A9BD518B3ED160E3647 /* ProgressTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressTests.swift; sourceTree = "<group>"; };
+		0FDC153BB3A6F8917AB6DADF /* soldier_run.pose */ = {isa = PBXFileReference; path = soldier_run.pose; sourceTree = "<group>"; };
 		11D5FCD3E9F357CFD4921F8E /* GameScene+Boss.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Boss.swift"; sourceTree = "<group>"; };
+		18A47F8638E822D819F9DEE9 /* skin_colossus.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = skin_colossus.png; sourceTree = "<group>"; };
+		1C5BA093716FE23066A8BAAF /* colossus_punch.pose */ = {isa = PBXFileReference; path = colossus_punch.pose; sourceTree = "<group>"; };
 		21D29558F5742CB2516FE1D7 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		2A8BDBBD0C4B66C28F6456B3 /* World3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = World3D.swift; sourceTree = "<group>"; };
+		2E117F1FE8FCA1C9E89CE5D8 /* soldier_shoot.pose */ = {isa = PBXFileReference; path = soldier_shoot.pose; sourceTree = "<group>"; };
 		30F54DFE440FCD5FE03EBF49 /* LevelMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelMapView.swift; sourceTree = "<group>"; };
+		335055972FB0F96D0EBD87E4 /* PoseLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseLibrary.swift; sourceTree = "<group>"; };
 		349CCE7987E5EC9D9DC0E149 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		35EDC39CF34B903663E2B2FE /* NeonEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeonEnvironment.swift; sourceTree = "<group>"; };
+		3C73437ACCEF18504D9C24C5 /* slime.pose */ = {isa = PBXFileReference; path = slime.pose; sourceTree = "<group>"; };
+		3CCF827D91BF150D74427084 /* skin_brute.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = skin_brute.png; sourceTree = "<group>"; };
 		3EB59E0969DFF17CE973951C /* GameArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameArt.swift; sourceTree = "<group>"; };
 		46E93E76FBD2EA32D4FFC202 /* GameScene+Combat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Combat.swift"; sourceTree = "<group>"; };
 		47FF3D578561D030D1AB588B /* LevelDataTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelDataTests.swift; sourceTree = "<group>"; };
+		5380CB7AAF6BBEDA92E8A12C /* skin_zombie.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = skin_zombie.png; sourceTree = "<group>"; };
+		5D117C194DA60028E8ECF76F /* dragon_fly.pose */ = {isa = PBXFileReference; path = dragon_fly.pose; sourceTree = "<group>"; };
 		5FD7210C0A6A40503D399E5F /* Textures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Textures.swift; sourceTree = "<group>"; };
 		603AC8B6B34E51D63E15B13F /* LevelData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelData.swift; sourceTree = "<group>"; };
 		623598E5A3778E3805D88BB9 /* NeonSurgeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeonSurgeApp.swift; sourceTree = "<group>"; };
 		67DD28063AB46AC9BD6B7196 /* GameContainerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameContainerView.swift; sourceTree = "<group>"; };
 		68DC950B61EEB8F934C926CA /* GameScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameScene.swift; sourceTree = "<group>"; };
+		6C0EBA6063AB7D0DADEBF8E6 /* metal.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = metal.png; sourceTree = "<group>"; };
 		70F335344E3D8429148C7E77 /* TitleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TitleView.swift; sourceTree = "<group>"; };
+		72FB8258CC41D09B49848820 /* sand.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = sand.png; sourceTree = "<group>"; };
+		7446DB8DC04A6D76F3191268 /* Art3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Art3D.swift; sourceTree = "<group>"; };
+		777F365089E0E0953BAB365D /* Overlay3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Overlay3D.swift; sourceTree = "<group>"; };
+		7F505B5A81A6320DBE81F617 /* CreditsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreditsView.swift; sourceTree = "<group>"; };
 		825F0316291F2E26D4B718FE /* NeonArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeonArt.swift; sourceTree = "<group>"; };
+		82FB677E64607424157EE53E /* zombie_death.pose */ = {isa = PBXFileReference; path = zombie_death.pose; sourceTree = "<group>"; };
+		8374D72703199335C9FF1667 /* skin_knight.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = skin_knight.png; sourceTree = "<group>"; };
+		92E5A9799C7C84188BD4C52A /* crate_wood.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = crate_wood.png; sourceTree = "<group>"; };
+		93DBD2FC893B98114B840C7A /* Game3DView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Game3DView.swift; sourceTree = "<group>"; };
+		9A3086BA58E70B10D3908682 /* asphalt.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = asphalt.png; sourceTree = "<group>"; };
 		A648151183B4919DCED7C5E4 /* Perspective.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Perspective.swift; sourceTree = "<group>"; };
+		AAE522E5DFA558854B7A4946 /* stone_wall.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = stone_wall.png; sourceTree = "<group>"; };
 		B675987224B4184F46E64C5E /* Audio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Audio.swift; sourceTree = "<group>"; };
+		B7FB44B203169D34C749B0CA /* zombie_walk.pose */ = {isa = PBXFileReference; path = zombie_walk.pose; sourceTree = "<group>"; };
 		BA0B28D5D755261E44110B8E /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		C18627040771D2493BFCF873 /* GameScene+Autoplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Autoplay.swift"; sourceTree = "<group>"; };
 		C2BA818FAF746E205BF4DC82 /* NeonSurge.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = NeonSurge.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C636516EC084A58485550080 /* skin_rocketeer.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = skin_rocketeer.png; sourceTree = "<group>"; };
 		C74F03F9C5011C6DF284A97E /* GameScene+Spawning.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Spawning.swift"; sourceTree = "<group>"; };
 		C9F3ED7387B7A151D816220F /* NeonSurgeTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = NeonSurgeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		D2B854A4FF39C10E6D78A3A2 /* ProgressStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressStore.swift; sourceTree = "<group>"; };
+		D328527FB0A98A0B87CAB9E2 /* brute_walk.pose */ = {isa = PBXFileReference; path = brute_walk.pose; sourceTree = "<group>"; };
 		DAFB073BB468A47B5D381534 /* Entities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Entities.swift; sourceTree = "<group>"; };
 		DB6CC7C01E1320E1A9F3F389 /* Upgrades.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Upgrades.swift; sourceTree = "<group>"; };
 		E177106B6C1A6EBF17071F29 /* GameSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameSession.swift; sourceTree = "<group>"; };
 		E77A36A660CA1A67B7D34534 /* LaunchOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchOptions.swift; sourceTree = "<group>"; };
+		ED5EF92BC8175B4C898A265B /* skin_ogre.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = skin_ogre.png; sourceTree = "<group>"; };
 		F0647BB906F4C3F682736751 /* Haptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Haptics.swift; sourceTree = "<group>"; };
+		F25157DEFA96B58AF6857903 /* stone.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = stone.png; sourceTree = "<group>"; };
 		F3775D236BC72125E1680365 /* ShopView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShopView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -94,9 +148,49 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		19EFF5C1129F8C7F124DB46B /* Rendering3D */ = {
+			isa = PBXGroup;
+			children = (
+				7446DB8DC04A6D76F3191268 /* Art3D.swift */,
+				777F365089E0E0953BAB365D /* Overlay3D.swift */,
+				335055972FB0F96D0EBD87E4 /* PoseLibrary.swift */,
+				2A8BDBBD0C4B66C28F6456B3 /* World3D.swift */,
+			);
+			path = Rendering3D;
+			sourceTree = "<group>";
+		};
+		2A6CCC3162B645044FDAA138 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				9A3086BA58E70B10D3908682 /* asphalt.png */,
+				D328527FB0A98A0B87CAB9E2 /* brute_walk.pose */,
+				1C5BA093716FE23066A8BAAF /* colossus_punch.pose */,
+				92E5A9799C7C84188BD4C52A /* crate_wood.png */,
+				5D117C194DA60028E8ECF76F /* dragon_fly.pose */,
+				6C0EBA6063AB7D0DADEBF8E6 /* metal.png */,
+				72FB8258CC41D09B49848820 /* sand.png */,
+				3CCF827D91BF150D74427084 /* skin_brute.png */,
+				18A47F8638E822D819F9DEE9 /* skin_colossus.png */,
+				8374D72703199335C9FF1667 /* skin_knight.png */,
+				ED5EF92BC8175B4C898A265B /* skin_ogre.png */,
+				C636516EC084A58485550080 /* skin_rocketeer.png */,
+				05117D7AD92A93BB777F3CC8 /* skin_soldier.png */,
+				5380CB7AAF6BBEDA92E8A12C /* skin_zombie.png */,
+				3C73437ACCEF18504D9C24C5 /* slime.pose */,
+				0FDC153BB3A6F8917AB6DADF /* soldier_run.pose */,
+				2E117F1FE8FCA1C9E89CE5D8 /* soldier_shoot.pose */,
+				AAE522E5DFA558854B7A4946 /* stone_wall.png */,
+				F25157DEFA96B58AF6857903 /* stone.png */,
+				82FB677E64607424157EE53E /* zombie_death.pose */,
+				B7FB44B203169D34C749B0CA /* zombie_walk.pose */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
 		2EA28FD40AA6743A5E171DE9 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				2A6CCC3162B645044FDAA138 /* Models */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -165,6 +259,7 @@
 				E177106B6C1A6EBF17071F29 /* GameSession.swift */,
 				A648151183B4919DCED7C5E4 /* Perspective.swift */,
 				7B5BAB1B32E07E7AB87AEBBA /* Rendering */,
+				19EFF5C1129F8C7F124DB46B /* Rendering3D */,
 			);
 			path = Game;
 			sourceTree = "<group>";
@@ -183,6 +278,8 @@
 		E54F89601D29D7B9522E68C7 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				7F505B5A81A6320DBE81F617 /* CreditsView.swift */,
+				93DBD2FC893B98114B840C7A /* Game3DView.swift */,
 				67DD28063AB46AC9BD6B7196 /* GameContainerView.swift */,
 				30F54DFE440FCD5FE03EBF49 /* LevelMapView.swift */,
 				0B4EEB3078C26A387E8B057E /* ResultsView.swift */,
@@ -211,6 +308,7 @@
 			buildConfigurationList = 56E310CA9F490381908BA6F8 /* Build configuration list for PBXNativeTarget "NeonSurge" */;
 			buildPhases = (
 				C17744DEFD60627CCF40025D /* Sources */,
+				8E641515D78173A4DBD9DFCA /* Resources */,
 			);
 			buildRules = (
 			);
@@ -279,6 +377,37 @@
 		};
 /* End PBXProject section */
 
+/* Begin PBXResourcesBuildPhase section */
+		8E641515D78173A4DBD9DFCA /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E6816D518B83E2CD21D827DF /* asphalt.png in Resources */,
+				1A7FCF226A676C53B539C514 /* brute_walk.pose in Resources */,
+				5F509F5557AF33AB944C6ABB /* colossus_punch.pose in Resources */,
+				3EE10692B90F45D039B1200E /* crate_wood.png in Resources */,
+				9DADFF2FDF97B434B9038F22 /* dragon_fly.pose in Resources */,
+				74B1104FABF1D65FDAF00AEE /* metal.png in Resources */,
+				B575B910E175C89A06000FA6 /* sand.png in Resources */,
+				1787C62152B5FAC524B82D38 /* skin_brute.png in Resources */,
+				535ED8CBFEA009B537B0C76D /* skin_colossus.png in Resources */,
+				1CFB030BBBB085398205EBA8 /* skin_knight.png in Resources */,
+				F651FCF143888D3F649C927A /* skin_ogre.png in Resources */,
+				80BA8968275136B41C283371 /* skin_rocketeer.png in Resources */,
+				84530F9393D865C586F6CCB7 /* skin_soldier.png in Resources */,
+				E3171ECD8EA07C38E7C5E853 /* skin_zombie.png in Resources */,
+				0F4D1E821663A496854082E7 /* slime.pose in Resources */,
+				D6C9ABD3FF4E1DDD209FB579 /* soldier_run.pose in Resources */,
+				C5C0EEEA92726669BFA52AEA /* soldier_shoot.pose in Resources */,
+				843CF7ED71C5A5C17FF34D0B /* stone.png in Resources */,
+				C582A5EE42670C0A486577B0 /* stone_wall.png in Resources */,
+				91F1DF234BC78A9ED3087916 /* zombie_death.pose in Resources */,
+				5314A533573DDEDAF02CCFB3 /* zombie_walk.pose in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		60C3F96C8C338F89B351D0F4 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -293,8 +422,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				215BF6ECEDFE69AD290BE3EE /* Art3D.swift in Sources */,
 				523B42EB1A99CD54CF576CD5 /* Audio.swift in Sources */,
+				E659D0C50283E2D621816305 /* CreditsView.swift in Sources */,
 				2E35E15923A2A2BDD0ED18ED /* Entities.swift in Sources */,
+				25E719BBC5D82C6795ECCF16 /* Game3DView.swift in Sources */,
 				EACC6EB336D625A8E02E7DD2 /* GameArt.swift in Sources */,
 				DA129655C2E11F7FC612F5F4 /* GameContainerView.swift in Sources */,
 				4AD281D9DAE6A78961216A74 /* GameScene+Autoplay.swift in Sources */,
@@ -311,7 +443,9 @@
 				90797CB831D879E16EFDA2A5 /* NeonArt.swift in Sources */,
 				0102E8F01043234F01932197 /* NeonEnvironment.swift in Sources */,
 				B8E65FB67EA3B0DCCD1B4D59 /* NeonSurgeApp.swift in Sources */,
+				72627889CEE797C574DFBD78 /* Overlay3D.swift in Sources */,
 				438FACB4C364EB4E65BFF54B /* Perspective.swift in Sources */,
+				CD6F0DC62021EF146A8FB6AE /* PoseLibrary.swift in Sources */,
 				A3B642F03AE746779FAE7F17 /* ProgressStore.swift in Sources */,
 				E188250AF23211C00D3B45C5 /* ResultsView.swift in Sources */,
 				462D3A6C231E1005646C0CAB /* RootView.swift in Sources */,
@@ -321,6 +455,7 @@
 				445F79144B9093CB31BBE0FE /* Theme.swift in Sources */,
 				AB578B0DBD29FC68D103ADBF /* TitleView.swift in Sources */,
 				2FED46DD94D3FCFC472D4CBB /* Upgrades.swift in Sources */,
+				E6D2A05404357591BDBFC7F5 /* World3D.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

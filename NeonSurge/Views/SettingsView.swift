@@ -4,6 +4,7 @@ struct SettingsView: View {
     @EnvironmentObject private var store: ProgressStore
     @EnvironmentObject private var router: AppRouter
     @Environment(\.dismiss) private var dismiss
+    @State private var showCredits = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -27,6 +28,12 @@ struct SettingsView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 4)
 
+                    Button { showCredits = true } label: {
+                        Label("Credits", systemImage: "heart.text.square")
+                    }
+                    .buttonStyle(NeonButtonStyle(color: .neonGold))
+                    .padding(.top, 8)
+
                     Button(role: .destructive) {
                         let progress = store
                         let backup = progress.resetProgress()
@@ -44,6 +51,7 @@ struct SettingsView: View {
             }
         }
         .background(Color.night.ignoresSafeArea())
+        .sheet(isPresented: $showCredits) { CreditsView() }
         .presentationDetents([.medium, .large])
         .presentationBackground(Color.night)
     }

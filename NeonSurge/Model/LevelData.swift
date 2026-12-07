@@ -5,10 +5,10 @@ enum BossKind: Int, CaseIterable, Codable {
 
     var displayName: String {
         switch self {
-        case .prismWarden: return "Prism Warden"
-        case .hiveMother: return "Hive Mother"
-        case .lancerArray: return "Lancer Array"
-        case .nullCore: return "Null Core"
+        case .prismWarden: return "Ogre Warlord"
+        case .hiveMother: return "Slime Queen"
+        case .lancerArray: return "Iron Colossus"
+        case .nullCore: return "Ash Dragon"
         }
     }
 }
@@ -22,6 +22,8 @@ enum SideItem: Equatable {
     case power(PowerUp)
     case weapon(Weapon)
     case coins(Int)
+    /// A wooden barricade with an HP plate: blocks shots aimed at the tiles behind it.
+    case barricade(Int)
 
     /// Tokens: "+5", "x2", "-6", "rapid", "pulse", "$40".
     init?(token: String) {
@@ -31,6 +33,7 @@ enum SideItem: Equatable {
         case "x": guard let n = Int(body) else { return nil }; self = .multiply(n)
         case "-": guard let n = Int(body) else { return nil }; self = .subtract(n)
         case "$": guard let n = Int(body) else { return nil }; self = .coins(n)
+        case "#": guard let n = Int(body) else { return nil }; self = .barricade(n)
         default:
             if let p = PowerUp(rawValue: token) { self = .power(p) }
             else if let w = Weapon(rawValue: token) { self = .weapon(w) }
@@ -53,6 +56,7 @@ enum SideItem: Equatable {
         case .multiply(let n): return "x\(n)"
         case .subtract(let n): return "-\(n)"
         case .coins(let n): return "+\(n)"
+        case .barricade(let hp): return "\(hp)"
         case .power, .weapon: return ""
         }
     }
@@ -87,26 +91,26 @@ enum LevelData {
     // swiftlint:disable line_length
     // n, enemies, hp, speed, duration, tankEvery, boss, bossHP, swaps, unit lane, power lane
     static let levels: [LevelDef] = [
-        L(1, 60, 1.5, 52, 30, 0, nil, 0, [11], "+3 +5 +3 +9", "rapid $20 overcharge"),
-        L(2, 70, 2.5, 54, 32, 14, nil, 0, [13], "+5 +3 +9 +5", "spread $25 pulse"),
-        L(3, 85, 3.0, 56, 34, 12, nil, 0, [10, 24], "+5 x2 +9 +3 +5", "rapid shield $30 rocket"),
-        L(4, 95, 3.6, 58, 36, 10, nil, 0, [12, 26], "+9 -5 +5 x2 +9", "overcharge arc $30 spread"),
-        L(5, 100, 4.0, 60, 32, 9, .prismWarden, 2500, [14], "+9 +5 x2 +9 +3", "rapid rocket shield $40 overcharge"),
-        L(6, 115, 5.0, 62, 38, 9, nil, 0, [10, 22, 32], "+9 -8 x2 +9 +5 +9", "spread pulse $40 overcharge"),
-        L(7, 125, 6.0, 64, 40, 8, nil, 0, [12, 28], "+9 x2 -10 +9 x2 +5", "rapid arc shield $45"),
-        L(8, 140, 7.0, 66, 42, 8, nil, 0, [9, 20, 33], "+9 -12 x2 +9 -8 +9", "overcharge rocket $50 spread"),
-        L(9, 155, 8.0, 68, 44, 7, nil, 0, [11, 24, 36], "+9 x2 -15 +9 x2 +9", "rapid shield pulse $55 overcharge"),
-        L(10, 160, 9.0, 70, 40, 7, .hiveMother, 8000, [10, 22], "+9 x2 +9 -15 x2 +9", "rapid rocket overcharge shield $60"),
-        L(11, 180, 10.5, 72, 46, 7, nil, 0, [8, 18, 30, 40], "+9 -20 x2 +9 -12 x2", "spread arc $60 overcharge rapid"),
-        L(12, 195, 12.0, 74, 48, 6, nil, 0, [10, 22, 34], "+9 x2 -20 +9 x2 -15 +9", "rapid rocket shield $65 overcharge"),
-        L(13, 210, 13.5, 76, 50, 6, nil, 0, [9, 19, 29, 41], "x2 +9 -25 x2 +9 -20 x2", "overcharge pulse spread $70 rapid"),
-        L(14, 225, 15.0, 78, 52, 6, nil, 0, [12, 24, 38], "+9 x2 -25 +99 -30 x2", "rapid arc shield $75 overcharge"),
-        L(15, 230, 16.5, 80, 48, 5, .lancerArray, 18000, [10, 22, 34], "+9 x2 -25 x2 +9 -30 x2", "rapid rocket overcharge shield $80 spread"),
-        L(16, 250, 18.5, 82, 54, 5, nil, 0, [8, 18, 28, 40, 48], "x2 -30 +9 x2 -35 +99", "overcharge arc rapid $85 shield"),
-        L(17, 265, 20.5, 84, 56, 5, nil, 0, [10, 21, 33, 45], "+9 x2 -35 x2 +9 -40 x2", "rapid pulse overcharge $90 spread"),
-        L(18, 280, 22.5, 86, 58, 5, nil, 0, [9, 19, 30, 41, 51], "x2 -40 +99 x2 -45 +9 x2", "overcharge rocket shield $95 rapid"),
-        L(19, 295, 25.0, 88, 60, 4, nil, 0, [8, 17, 27, 38, 49], "x2 -45 x2 +99 -50 x2 +9", "rapid arc overcharge $100 shield spread"),
-        L(20, 300, 27.0, 90, 56, 4, .nullCore, 36000, [8, 18, 28, 38, 48], "x2 +99 -50 x2 -55 +99 x2", "rapid rocket overcharge shield $120 arc spread"),
+        L(1, 60, 1.5, 52, 30, 0, nil, 0, [11], "+1*14 +3 +1*10 +5 +1*8", "#30 $9*4 rapid $9*3 $99 overcharge"),
+        L(2, 70, 2.5, 54, 32, 14, nil, 0, [13], "+1*14 +5 +1*12 +3 +1*10", "#45 $9*4 spread $9*3 pulse $99"),
+        L(3, 85, 3.0, 56, 34, 12, nil, 0, [10, 24], "+1*12 x2 +1*12 +5 +1*10", "#60 $9*3 rapid $9*3 shield $99 rocket"),
+        L(4, 95, 3.6, 58, 36, 10, nil, 0, [12, 26], "+1*12 -5 +1*10 x2 +1*10", "#80 $9*4 overcharge arc $9*3 $99 spread"),
+        L(5, 100, 4.0, 60, 32, 9, .prismWarden, 2500, [14], "+1*12 +5 x2 +1*12 +3 +1*8", "#100 $9*3 rapid rocket $9*3 shield $99 overcharge"),
+        L(6, 115, 5.0, 62, 38, 9, nil, 0, [10, 22, 32], "+1*10 -8 +1*10 x2 +1*10 +5", "#130 $9*4 spread pulse $9*3 $99 overcharge"),
+        L(7, 125, 6.0, 64, 40, 8, nil, 0, [12, 28], "+1*10 x2 -10 +1*12 x2 +1*8", "#160 $9*3 rapid arc $9*3 shield $99"),
+        L(8, 140, 7.0, 66, 42, 8, nil, 0, [9, 20, 33], "+1*10 -12 x2 +1*10 -8 +1*10", "#190 $9*3 overcharge rocket $9*3 $99 spread"),
+        L(9, 155, 8.0, 68, 44, 7, nil, 0, [11, 24, 36], "+1*10 x2 -15 +1*10 x2 +1*8", "#220 $9*3 rapid shield $9*3 pulse $99 overcharge"),
+        L(10, 160, 9.0, 70, 40, 7, .hiveMother, 8000, [10, 22], "+1*10 x2 +1*8 -15 x2 +1*10", "#250 $9*3 rapid rocket $9*3 overcharge shield $99"),
+        L(11, 180, 10.5, 72, 46, 7, nil, 0, [8, 18, 30, 40], "+1*10 -20 x2 +1*10 -12 x2 +1*6", "#290 $9*3 spread arc $9*3 $99 overcharge rapid"),
+        L(12, 195, 12.0, 74, 48, 6, nil, 0, [10, 22, 34], "+1*10 x2 -20 +1*10 x2 -15 +1*8", "#330 $9*3 rapid rocket $9*3 shield $99 overcharge"),
+        L(13, 210, 13.5, 76, 50, 6, nil, 0, [9, 19, 29, 41], "x2 +1*10 -25 x2 +1*10 -20 x2", "#370 $9*3 overcharge pulse $9*3 spread $99 rapid"),
+        L(14, 225, 15.0, 78, 52, 6, nil, 0, [12, 24, 38], "+1*10 x2 -25 +5*3 -30 x2 +1*8", "#410 $9*3 rapid arc $9*3 shield $99 overcharge"),
+        L(15, 230, 16.5, 80, 48, 5, .lancerArray, 18000, [10, 22, 34], "+1*10 x2 -25 x2 +1*10 -30 x2", "#450 $9*3 rapid rocket $9*3 overcharge shield $99 spread"),
+        L(16, 250, 18.5, 82, 54, 5, nil, 0, [8, 18, 28, 40, 48], "x2 -30 +1*12 x2 -35 +5*3", "#500 $9*3 overcharge arc $9*3 rapid $99 shield"),
+        L(17, 265, 20.5, 84, 56, 5, nil, 0, [10, 21, 33, 45], "+1*10 x2 -35 x2 +1*10 -40 x2", "#550 $9*3 rapid pulse $9*3 overcharge $99 spread"),
+        L(18, 280, 22.5, 86, 58, 5, nil, 0, [9, 19, 30, 41, 51], "x2 -40 +5*3 x2 -45 +1*10 x2", "#600 $9*3 overcharge rocket $9*3 shield $99 rapid"),
+        L(19, 295, 25.0, 88, 60, 4, nil, 0, [8, 17, 27, 38, 49], "x2 -45 x2 +5*3 -50 x2 +1*10", "#650 $9*3 rapid arc $9*3 overcharge $99 shield spread"),
+        L(20, 300, 27.0, 90, 56, 4, .nullCore, 36000, [8, 18, 28, 38, 48], "x2 +5*3 -50 x2 -55 +5*3 x2", "#700 $9*3 rapid rocket $9*3 overcharge shield $99 arc spread"),
     ]
     // swiftlint:enable line_length
 
@@ -122,10 +126,13 @@ enum LevelData {
                  unitLane: parse(unit), powerLane: parse(power))
     }
 
+    /// Space-separated tokens; "+1*12" repeats a tile 12 times (lanes are packed with tiles).
     static func parse(_ tokens: String) -> [SideItem] {
-        tokens.split(separator: " ").map { token in
-            guard let item = SideItem(token: String(token)) else { fatalError("Bad level token \(token)") }
-            return item
+        tokens.split(separator: " ").flatMap { raw -> [SideItem] in
+            let parts = raw.split(separator: "*")
+            let repeats = parts.count > 1 ? Int(parts[1]) ?? 1 : 1
+            guard let item = SideItem(token: String(parts[0])) else { fatalError("Bad level token \(raw)") }
+            return Array(repeating: item, count: repeats)
         }
     }
 }

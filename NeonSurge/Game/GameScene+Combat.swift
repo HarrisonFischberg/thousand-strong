@@ -71,6 +71,9 @@ extension GameScene {
         fireAccumulator += Double(shown) * perUnitRate * dt
         var firedThisFrame = 0
         let spread = (powerTimers[.spread] ?? 0) > 0
+        // In the middle lane the squad's volleys fan toward the front ranks; in a side lane
+        // they fly straight so they break the tiles and crates there.
+        let front = abs(squadX) < Perspective.laneEdge ? frontRanks() : []
         while fireAccumulator >= 1 {
             fireAccumulator -= 1
             guard firedThisFrame < 14, let b = bullets.spawn() else { fireAccumulator = 0; break }
@@ -81,6 +84,11 @@ extension GameScene {
             b.y = unit.position.y + 10
             b.vy = CGFloat(weapon.bulletSpeed)
             b.vx = spread ? CGFloat(fireIndex % 5 - 2) * 85 : CGFloat(fireIndex % 3 - 1) * 6
+            if !front.isEmpty {
+                let t = front[fireIndex % front.count]
+                let dy = max(t.y - b.y, 40)
+                b.vx += min(max((t.x - b.x) / dy, -0.7), 0.7) * b.vy
+            }
             b.damage = damage
             b.pierce = weapon.pierce
             b.splash = CGFloat(weapon.splashRadius)
@@ -92,6 +100,20 @@ extension GameScene {
             b.node.isHidden = false
         }
         if firedThisFrame > 0 { AudioManager.shared.play(.shot) }
+    }
+
+    /// Screen positions of up to 12 of the closest enemies ahead of the squad.
+    func frontRanks() -> [CGPoint] {
+        var best: [CGPoint] = []
+        best.reserveCapacity(12)
+        for e in enemies.active where e.isAlive && e.y > squadY + 20 {
+            if best.count < 12 {
+                best.append(CGPoint(x: p.x(e.wx, e.y), y: e.y))
+            } else if let i = best.indices.max(by: { best[$0].y < best[$1].y }), best[i].y > e.y {
+                best[i] = CGPoint(x: p.x(e.wx, e.y), y: e.y)
+            }
+        }
+        return best
     }
 
     // MARK: Bullets and collisions

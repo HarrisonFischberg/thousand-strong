@@ -3,6 +3,7 @@ import SpriteKit
 /// Effect plumbing: logic decides when and where, the art layer decides the look.
 extension GameScene {
     func emitSparks(at pt: CGPoint, count: Int, tone: Tone, speed: CGFloat) {
+        if art.emitBurst(at: pt, count: count, tone: tone, speed: speed) { return }
         for _ in 0..<count {
             guard let s = particles.spawn() else { return }
             let a = CGFloat.random(in: 0...(2 * .pi))
@@ -19,6 +20,7 @@ extension GameScene {
     }
 
     func emitSmoke(at pt: CGPoint) {
+        if art.emitSmoke(at: pt) { return }
         guard let s = particles.spawn() else { return }
         s.x = pt.x + .random(in: -2...2); s.y = pt.y
         s.vx = .random(in: -12...12); s.vy = -30
@@ -86,12 +88,16 @@ extension GameScene {
         }
         texts.compact()
 
+        var offset = CGPoint.zero
         if shake > 0.1 {
-            world.position = CGPoint(x: .random(in: -shake...shake), y: .random(in: -shake...shake))
+            offset = CGPoint(x: .random(in: -shake...shake), y: .random(in: -shake...shake))
             shake *= 0.85
-        } else if world.position != .zero {
+        } else {
             shake = 0
-            world.position = .zero
         }
+        if p.depthShrink > 0 {
+            world.position = offset          // 2D: shake the whole layer
+        }
+        environment.setCamera(squadX: p.x(squadX, squadY), shake: offset)
     }
 }

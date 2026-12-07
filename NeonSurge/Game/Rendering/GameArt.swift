@@ -24,6 +24,16 @@ enum ParticleKind {
 
 @MainActor
 protocol GameArt: AnyObject {
+    /// Lane-space projection. 2D art fakes depth here; 3D art returns `.flat` and projects itself.
+    func perspective(for size: CGSize) -> Perspective
+    /// True when the art draws the boss health bar in-world (the SwiftUI HUD then hides its own).
+    var drawsBossHealthBar: Bool { get }
+    /// Optional fast paths: return true if the art handled the effect itself
+    /// (e.g. with a GPU particle system) so logic skips its pooled particles.
+    func emitBurst(at point: CGPoint, count: Int, tone: Tone, speed: CGFloat) -> Bool
+    func emitSmoke(at point: CGPoint) -> Bool
+    /// Called when the squad's active weapon changes (so units can hold the right gun).
+    func setSquadWeapon(_ weapon: Weapon)
     func makeEnvironment() -> GameEnvironment
     func makeUnit() -> SKNode
     func makeEnemy() -> SKNode
@@ -52,6 +62,20 @@ protocol GameEnvironment: AnyObject {
     func setLaneRoles(unitSide: CGFloat, animated: Bool)
     func setSwapWarning(_ on: Bool, time: Double)
     func update(dt: CGFloat)
+    /// squadX is the squad's lane-space screen x; shake is the current camera shake offset.
+    func setCamera(squadX: CGFloat, shake: CGPoint)
+}
+
+extension GameArt {
+    func perspective(for size: CGSize) -> Perspective { Perspective(size: size) }
+    var drawsBossHealthBar: Bool { false }
+    func emitBurst(at point: CGPoint, count: Int, tone: Tone, speed: CGFloat) -> Bool { false }
+    func emitSmoke(at point: CGPoint) -> Bool { false }
+    func setSquadWeapon(_ weapon: Weapon) {}
+}
+
+extension GameEnvironment {
+    func setCamera(squadX: CGFloat, shake: CGPoint) {}
 }
 
 @MainActor
@@ -74,7 +98,7 @@ protocol BossVisual: AnyObject {
     var node: SKNode { get }
     /// Collision radius in points for a given display scale (logic uses it as an ellipse).
     func hitRadius(depthScale: CGFloat) -> CGFloat
-    func update(dt: CGFloat, time: Double, depthScale: CGFloat, hitFlash: Bool)
+    func update(dt: CGFloat, time: Double, depthScale: CGFloat, hitFlash: Bool, health: Double, maxHealth: Double)
 }
 
 enum BeamState { case off, warning, firing }

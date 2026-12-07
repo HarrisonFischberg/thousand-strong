@@ -11,12 +11,21 @@ final class HUDModel: ObservableObject {
 @MainActor
 final class GameSession: ObservableObject, GameSceneDelegate {
     let scene: GameScene
+    /// The 3D art set, or nil when running the 2D neon set (`-neon`).
+    let art3D: Art3D?
     let hud = HUDModel()
     @Published private(set) var isPaused = false
     var onFinish: ((RunResult) -> Void)?
 
     init(config: RunConfig) {
-        scene = GameScene(config: config)
+        if LaunchOptions.current.neon {
+            art3D = nil
+            scene = GameScene(config: config)
+        } else {
+            let art = Art3D(level: config.level)
+            art3D = art
+            scene = GameScene(config: config, art: art)
+        }
         scene.gameDelegate = self
     }
 
@@ -39,11 +48,13 @@ final class GameSession: ObservableObject, GameSceneDelegate {
         guard !isPaused else { return }
         isPaused = true
         scene.setPaused(true)
+        art3D?.scene.isPaused = true
     }
 
     func resume() {
         isPaused = false
         scene.setPaused(false)
+        art3D?.scene.isPaused = false
     }
 
     func scene(_ scene: GameScene, updated hud: HUDSnapshot) {

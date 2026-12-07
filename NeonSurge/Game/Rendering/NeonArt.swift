@@ -130,7 +130,7 @@ private final class NeonSideItem: SideItemVisual {
         case .add: accent = Palette.cyan
         case .multiply: accent = Palette.green
         case .subtract: accent = Palette.red
-        case .power, .coins: accent = Palette.gold
+        case .power, .coins, .barricade: accent = Palette.gold
         case .weapon: accent = Palette.orange
         }
         frame.color = accent
@@ -206,7 +206,7 @@ private final class NeonBoss: BossVisual {
 
     func hitRadius(depthScale: CGFloat) -> CGFloat { baseSize * depthScale * 0.4 }
 
-    func update(dt: CGFloat, time: Double, depthScale: CGFloat, hitFlash: Bool) {
+    func update(dt: CGFloat, time: Double, depthScale: CGFloat, hitFlash: Bool, health: Double, maxHealth: Double) {
         ring.zRotation += dt * (kind == .nullCore ? 1.2 : -0.6)
         if kind == .prismWarden { sprite.zRotation = sin(CGFloat(time) * 0.8) * 0.15 }
         sprite.colorBlendFactor = hitFlash ? 0.5 : 0

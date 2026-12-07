@@ -25,14 +25,19 @@ private struct GameRunView: View {
 
     var body: some View {
         ZStack {
-            SpriteView(scene: session.scene,
-                       preferredFramesPerSecond: 60,
-                       options: [.ignoresSiblingOrder],
-                       debugOptions: LaunchOptions.current.showStats ? [.showsFPS, .showsNodeCount, .showsDrawCount] : [])
-                .ignoresSafeArea()
-                .accessibilityLabel("Game field. Drag left or right to move the squad.")
+            if let art = session.art3D {
+                Game3DView(session: session, art: art)
+                    .ignoresSafeArea()
+            } else {
+                SpriteView(scene: session.scene,
+                           preferredFramesPerSecond: 60,
+                           options: [.ignoresSiblingOrder],
+                           debugOptions: LaunchOptions.current.showStats ? [.showsFPS, .showsNodeCount, .showsDrawCount] : [])
+                    .ignoresSafeArea()
+                    .accessibilityLabel("Game field. Drag left or right to move the squad.")
+            }
 
-            HUDView(hud: session.hud, level: LevelData.level(level)) { session.pause() }
+            HUDView(hud: session.hud, level: LevelData.level(level), showsBossBar: !session.scene.art.drawsBossHealthBar) { session.pause() }
                 .opacity(session.isPaused ? 0 : 1)
 
             if session.isPaused {
@@ -59,6 +64,7 @@ private struct GameRunView: View {
 private struct HUDView: View {
     @ObservedObject var hud: HUDModel
     let level: LevelDef
+    let showsBossBar: Bool
     let pause: () -> Void
 
     var body: some View {
@@ -79,7 +85,7 @@ private struct HUDView: View {
                 .frame(maxWidth: .infinity)
                 CoinBadge(coins: s.coins)
             }
-            if let name = s.bossName {
+            if showsBossBar, let name = s.bossName {
                 VStack(spacing: 3) {
                     Text(name.uppercased())
                         .font(.neon(.caption, weight: .heavy))
@@ -103,6 +109,8 @@ private struct HUDView: View {
                 ForEach(s.powers, id: \.self) { p in
                     Text(p)
                         .font(.neon(.caption2, weight: .bold))
+                        .lineLimit(1)
+                        .fixedSize()
                         .foregroundStyle(Color.night)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)

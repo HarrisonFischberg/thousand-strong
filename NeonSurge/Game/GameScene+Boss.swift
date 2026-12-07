@@ -78,7 +78,7 @@ extension GameScene {
         b.node.position = CGPoint(x: p.x(b.wx, b.y), y: b.y)
         b.node.setScale(sc)
         if b.flashTimer > 0 { b.flashTimer -= fdt }
-        b.visual.update(dt: fdt, time: b.time, depthScale: sc, hitFlash: b.flashTimer > 0)
+        b.visual.update(dt: fdt, time: b.time, depthScale: sc, hitFlash: b.flashTimer > 0, health: max(b.hp, 0), maxHealth: b.maxHP)
 
         b.damageTextTimer -= dt
         if b.pendingDamage > 0, b.damageTextTimer <= 0 {

@@ -17,9 +17,15 @@ extension GameScene {
         }
 
         if close < 6 {
+            // Squad tiles first (they grow the army), then power-ups.
             var best: SideEntity?
+            func better(_ s: SideEntity, than b: SideEntity?) -> Bool {
+                guard let b else { return true }
+                if s.item.isUnitItem != b.item.isUnitItem { return s.item.isUnitItem }
+                return s.y < b.y
+            }
             for s in sideItems.active where s.isAlive && !s.item.isHarmful {
-                if s.y > squadY + 40, s.y < squadY + 420, best == nil || s.y < best!.y { best = s }
+                if s.y > squadY + 20, s.y < squadY + 300, better(s, than: best) { best = s }
             }
             if let best { target = best.side * 0.8 }
         }

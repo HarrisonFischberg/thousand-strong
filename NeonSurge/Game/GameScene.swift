@@ -71,7 +71,6 @@ final class GameScene: SKScene {
     var spawnedEnemies = 0
     var kills = 0
     var coinsRaw = 0.0
-    var spawnAccumulator = 0.0
     var rng: SeededRNG
     var unitItemIndex = 0
     var powerItemIndex = 0
@@ -94,6 +93,11 @@ final class GameScene: SKScene {
     let binHeight: CGFloat = 28
     var lastTouchX: CGFloat?
     var autoTarget: CGFloat = 0
+    var nextRowTime = 0.0
+    var nextUnitItemTime = 0.4
+    var nextPowerItemTime = 0.4
+    var rowsSpawned = 0
+    var shownWeapon: Weapon?
     private var didSetup = false
 
     /// Pass a different `GameArt` to reskin the game; nil uses the placeholder neon set.
@@ -126,11 +130,27 @@ final class GameScene: SKScene {
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
     override func didMove(to view: SKView) {
+        view.isMultipleTouchEnabled = false
+        startIfNeeded()
+    }
+
+    /// Sets the scene up without an SKView (3D art drives `update` from its own render loop).
+    func startHeadless(size: CGSize) {
+        self.size = size
+        startIfNeeded()
+    }
+
+    private func startIfNeeded() {
         guard !didSetup else { return }
         didSetup = true
-        view.isMultipleTouchEnabled = false
         buildNodes()
         relayout()
+    }
+
+    /// Horizontal drag in screen points (used when touches come from SwiftUI, not SpriteKit).
+    func drag(by dx: CGFloat) {
+        autoplay = false
+        squadX = min(max(squadX + dx / p.halfWidth(squadY), -0.84), 0.84)
     }
 
     override func didChangeSize(_ oldSize: CGSize) {
@@ -176,7 +196,7 @@ final class GameScene: SKScene {
     }
 
     private func relayout() {
-        p = Perspective(size: size)
+        p = art.perspective(for: size)
         squadY = max(118, size.height * 0.15)
         environment.layout(size: size, perspective: p)
         environment.setLaneRoles(unitSide: unitSide, animated: false)
@@ -224,6 +244,7 @@ final class GameScene: SKScene {
         updateBossShots(fdt)
         updateEffects(fdt)
         updateTimers(dt)
+        syncWeaponVisual()
         checkEnd(dt)
 
         enemies.compact()
@@ -247,6 +268,14 @@ final class GameScene: SKScene {
     }
 
     var currentWeapon: Weapon { tempWeapon ?? config.weapon }
+
+    func syncWeaponVisual() {
+        let w = currentWeapon
+        if w != shownWeapon {
+            shownWeapon = w
+            art.setSquadWeapon(w)
+        }
+    }
 
     private func hudSnapshot() -> HUDSnapshot {
         let total = Double(config.level.enemyCount) + (config.level.isBossLevel ? Double(config.level.enemyCount) * 0.25 : 0)
@@ -291,6 +320,7 @@ final class GameScene: SKScene {
             finishAt = elapsed + 1.4
             AudioManager.shared.play(.lose)
             Haptics.shared.play(.lose)
+            showBanner(text: "DEFEAT", tone: .squad, arrows: false, duration: 1.4)
             bigExplosion(at: CGPoint(x: p.x(squadX, squadY), y: squadY), tone: .squad)
             return
         }
@@ -302,7 +332,7 @@ final class GameScene: SKScene {
             coinsRaw += Double(config.level.clearBonus + config.level.bossBonus)
             AudioManager.shared.play(.win)
             Haptics.shared.play(.win)
-            showBanner(text: "LEVEL CLEAR", tone: .squad, arrows: false, duration: 1.2)
+            showBanner(text: "VICTORY", tone: .reward, arrows: false, duration: 1.2)
         }
     }
 

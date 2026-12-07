@@ -57,6 +57,16 @@ final class LevelDataTests: XCTestCase {
         XCTAssertEqual(SideItem(token: "rocket"), .weapon(.rocket))
         XCTAssertEqual(SideItem(token: "shield"), .power(.shield))
         XCTAssertNil(SideItem(token: "bogus"))
+        XCTAssertEqual(SideItem(token: "#30"), .barricade(30))
+    }
+
+    func testTileRunsExpand() {
+        XCTAssertEqual(LevelData.parse("+1*3 x2 #5"), [.add(1), .add(1), .add(1), .multiply(2), .barricade(5)])
+    }
+
+    func testNeonFlagParsing() {
+        XCTAssertTrue(LaunchOptions(arguments: ["app", "-neon"]).neon)
+        XCTAssertFalse(LaunchOptions(arguments: ["app"]).neon)
     }
 
     func testLaunchOptionsParsing() {
