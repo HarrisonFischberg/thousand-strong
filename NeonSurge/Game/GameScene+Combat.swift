@@ -28,22 +28,18 @@ extension GameScene {
         }
         if squadCount != shownSquadCount {
             shownSquadCount = squadCount
-            squadLabel.text = "x\(squadCount)"
+            squadBadge.set(count: squadCount)
         }
         let ringRadius = unitSlots[max(shown - 1, 0)].x.magnitude * spread
-        squadLabel.position = CGPoint(x: cx, y: squadY + 30 + min(ringRadius, 60) * 0.55)
-        squadLabel.isHidden = squadCount <= 0
-
-        let shielded = (powerTimers[.shield] ?? 0) > 0
-        shieldNode.position = CGPoint(x: cx, y: squadY)
-        shieldNode.size = CGSize(width: 120 * spread, height: 70 * spread)
-        shieldNode.alpha = shielded ? 0.35 + 0.1 * sin(CGFloat(elapsed) * 6) : 0
+        squadBadge.node.position = CGPoint(x: cx, y: squadY + 30 + min(ringRadius, 60) * 0.55)
+        squadBadge.node.isHidden = squadCount <= 0
+        shield.update(active: (powerTimers[.shield] ?? 0) > 0, center: CGPoint(x: cx, y: squadY), spread: spread, time: elapsed)
     }
 
     func damageSquad(_ amount: Double, fromBoss: Bool) {
-        guard squadCount > 0, finishAt == nil else { return }
+        guard squadCount > 0, finishAt == nil, !config.stress else { return }
         if (powerTimers[.shield] ?? 0) > 0 {
-            emitSparks(at: CGPoint(x: p.x(squadX, squadY), y: squadY + 20), count: 3, color: Palette.cyan, speed: 100)
+            emitSparks(at: CGPoint(x: p.x(squadX, squadY), y: squadY + 20), count: 3, tone: .squad, speed: 100)
             return
         }
         squadDamage += amount
@@ -69,13 +65,12 @@ extension GameScene {
         let shown = renderedUnits
         let rapid = (powerTimers[.rapid] ?? 0) > 0 ? 1.6 : 1
         let over = (powerTimers[.overcharge] ?? 0) > 0 ? 1.5 : 1
-        let perUnitRate = 2.4 * config.fireRate * weapon.rateMultiplier * rapid
+        let perUnitRate = 2.8 * config.fireRate * weapon.rateMultiplier * rapid
         // Each rendered unit stands in for squadCount/shown real units.
         let damage = config.damage * weapon.damageMultiplier * over * Double(squadCount) / Double(shown)
         fireAccumulator += Double(shown) * perUnitRate * dt
         var firedThisFrame = 0
         let spread = (powerTimers[.spread] ?? 0) > 0
-        let tex = Textures.shared.bullets[weapon]!
         while fireAccumulator >= 1 {
             fireAccumulator -= 1
             guard firedThisFrame < 14, let b = bullets.spawn() else { fireAccumulator = 0; break }
@@ -91,8 +86,7 @@ extension GameScene {
             b.splash = CGFloat(weapon.splashRadius)
             b.weapon = weapon
             b.smokeTimer = 0
-            b.node.texture = tex
-            b.node.size = tex.size()
+            art.skinBullet(b.node, weapon: weapon)
             b.node.zRotation = -atan2(b.vx, b.vy)
             b.node.position = CGPoint(x: b.x, y: b.y)
             b.node.isHidden = false
@@ -144,7 +138,7 @@ extension GameScene {
         for s in sideItems.active where s.isAlive {
             if abs(s.y - b.y) < 22 * p.scale(s.y), abs(s.sx - b.x) < s.halfWidth {
                 damageSide(s, b.damage)
-                emitSparks(at: CGPoint(x: b.x, y: b.y), count: 1, color: s.node.color, speed: 80)
+                emitSparks(at: CGPoint(x: b.x, y: b.y), count: 1, tone: s.item.isHarmful ? .danger : .reward, speed: 80)
                 despawn(b)
                 return true
             }
@@ -158,7 +152,7 @@ extension GameScene {
         let dy = (b.y - boss.node.position.y) / (boss.hitRadius * 0.8)
         guard dx * dx + dy * dy < 1 else { return false }
         damageBoss(b.damage * Double(b.pierce > 1 ? 2 : 1), at: CGPoint(x: b.x, y: b.y))
-        if b.splash > 0 { emitSparks(at: CGPoint(x: b.x, y: b.y), count: 6, color: Palette.orange, speed: 160) }
+        if b.splash > 0 { emitSparks(at: CGPoint(x: b.x, y: b.y), count: 6, tone: .explosive, speed: 160) }
         despawn(b)
         return true
     }
@@ -192,7 +186,7 @@ extension GameScene {
     }
 
     private func explode(at pt: CGPoint, radius: CGFloat, damage: Double) {
-        emitSparks(at: pt, count: 8, color: Palette.orange, speed: 180)
+        emitSparks(at: pt, count: 8, tone: .explosive, speed: 180)
         let last = bins.count - 1
         let list = enemies.active
         let r0 = max(Int((pt.y - radius) / binHeight), 0), r1 = min(Int((pt.y + radius) / binHeight), last)

@@ -1,33 +1,10 @@
 import SpriteKit
 
-/// Perspective mapping shared by the road and every entity. Entities live in lane space
-/// (wx in -1...1 across the road, y in screen points) and are projected each frame.
-struct Perspective {
-    var width: CGFloat = 400
-    var horizonY: CGFloat = 700
-    var bottomHalf: CGFloat = 200
-    var topHalf: CGFloat = 80
-
-    init() {}
-
-    init(size: CGSize) {
-        width = size.width
-        horizonY = size.height * 0.84
-        bottomHalf = size.width * 0.5
-        topHalf = size.width * 0.19
-    }
-
-    func t(_ y: CGFloat) -> CGFloat { min(max(y / horizonY, 0), 1) }
-    func halfWidth(_ y: CGFloat) -> CGFloat { bottomHalf + (topHalf - bottomHalf) * t(y) }
-    func x(_ wx: CGFloat, _ y: CGFloat) -> CGFloat { width / 2 + wx * halfWidth(y) }
-    func scale(_ y: CGFloat) -> CGFloat { 1 - 0.48 * t(y) }
-    func wx(screenX: CGFloat, y: CGFloat) -> CGFloat { (screenX - width / 2) / halfWidth(y) }
-}
-
 /// Dark road, glowing edges, moving lane dashes and grid, drifting stars, tinted side lanes.
 @MainActor
-final class RoadNode: SKNode {
-    static let laneEdge: CGFloat = 0.6      // side lanes are |wx| > laneEdge
+final class NeonEnvironment: SKNode, GameEnvironment {
+    private static let laneEdge = Perspective.laneEdge
+    var node: SKNode { self }
 
     private var p = Perspective()
     private var size = CGSize.zero
@@ -134,8 +111,8 @@ final class RoadNode: SKNode {
             tag.alpha = 0.9
             addChild(tag)
         }
-        leftTag.position = CGPoint(x: p.x(-0.8, p.horizonY - 16), y: p.horizonY - 16)
-        rightTag.position = CGPoint(x: p.x(0.8, p.horizonY - 16), y: p.horizonY - 16)
+        leftTag.position = CGPoint(x: p.x(-0.8, p.horizonY), y: p.horizonY + 12)
+        rightTag.position = CGPoint(x: p.x(0.8, p.horizonY), y: p.horizonY + 12)
         update(dt: 0)
     }
 
@@ -159,8 +136,8 @@ final class RoadNode: SKNode {
     }
 
     /// Pulses the side lanes while a swap is pending.
-    func setWarning(_ on: Bool, phase: CGFloat) {
-        let a: CGFloat = on ? 0.16 + 0.3 * abs(sin(phase * 9)) : 0.16
+    func setSwapWarning(_ on: Bool, time: Double) {
+        let a: CGFloat = on ? 0.16 + 0.3 * abs(sin(CGFloat(time) * 9)) : 0.16
         leftFill.alpha = a
         rightFill.alpha = a
     }

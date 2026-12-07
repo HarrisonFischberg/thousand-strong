@@ -7,24 +7,25 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0102E8F01043234F01932197 /* NeonEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35EDC39CF34B903663E2B2FE /* NeonEnvironment.swift */; };
 		03107965E95F5E97B621614F /* GameScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68DC950B61EEB8F934C926CA /* GameScene.swift */; };
 		048F826F484A5BBF15A18E4B /* LaunchOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E77A36A660CA1A67B7D34534 /* LaunchOptions.swift */; };
 		0973EC9E9565055DC4D0109B /* LevelMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30F54DFE440FCD5FE03EBF49 /* LevelMapView.swift */; };
 		27E1B0722CD42E6F8C6AAF3C /* ProgressTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DC81A9BD518B3ED160E3647 /* ProgressTests.swift */; };
-		283F1753E4FDA7D285058A84 /* Textures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FBAACDA17AFCC3391D38665 /* Textures.swift */; };
 		2A16F212EF2BB7751F4D10CC /* GameScene+Combat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46E93E76FBD2EA32D4FFC202 /* GameScene+Combat.swift */; };
 		2E35E15923A2A2BDD0ED18ED /* Entities.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAFB073BB468A47B5D381534 /* Entities.swift */; };
 		2FED46DD94D3FCFC472D4CBB /* Upgrades.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6CC7C01E1320E1A9F3F389 /* Upgrades.swift */; };
 		30199DD3E72401424A16AB69 /* ShopView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3775D236BC72125E1680365 /* ShopView.swift */; };
 		385D1A4EBB365E85733D9C8E /* GameSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = E177106B6C1A6EBF17071F29 /* GameSession.swift */; };
+		438FACB4C364EB4E65BFF54B /* Perspective.swift in Sources */ = {isa = PBXBuildFile; fileRef = A648151183B4919DCED7C5E4 /* Perspective.swift */; };
 		445F79144B9093CB31BBE0FE /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA0B28D5D755261E44110B8E /* Theme.swift */; };
 		462D3A6C231E1005646C0CAB /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 349CCE7987E5EC9D9DC0E149 /* RootView.swift */; };
 		4AD281D9DAE6A78961216A74 /* GameScene+Autoplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = C18627040771D2493BFCF873 /* GameScene+Autoplay.swift */; };
 		519635492F058984D701AF8A /* GameScene+Boss.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11D5FCD3E9F357CFD4921F8E /* GameScene+Boss.swift */; };
 		523B42EB1A99CD54CF576CD5 /* Audio.swift in Sources */ = {isa = PBXBuildFile; fileRef = B675987224B4184F46E64C5E /* Audio.swift */; };
 		5C2E0838E5503644EDB77FC8 /* LevelDataTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47FF3D578561D030D1AB588B /* LevelDataTests.swift */; };
-		61A5C858BA6F161A229B6EB7 /* Road.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5F46E397ED086F4F73F6D40 /* Road.swift */; };
 		89F15A29B0A50860B7C70EA6 /* GameScene+Spawning.swift in Sources */ = {isa = PBXBuildFile; fileRef = C74F03F9C5011C6DF284A97E /* GameScene+Spawning.swift */; };
+		90797CB831D879E16EFDA2A5 /* NeonArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 825F0316291F2E26D4B718FE /* NeonArt.swift */; };
 		9786D87ADABCF2503EA62B1F /* Haptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0647BB906F4C3F682736751 /* Haptics.swift */; };
 		A221765161312B5FAF1A50F0 /* LevelData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 603AC8B6B34E51D63E15B13F /* LevelData.swift */; };
 		A3B642F03AE746779FAE7F17 /* ProgressStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2B854A4FF39C10E6D78A3A2 /* ProgressStore.swift */; };
@@ -34,6 +35,8 @@
 		DA129655C2E11F7FC612F5F4 /* GameContainerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67DD28063AB46AC9BD6B7196 /* GameContainerView.swift */; };
 		E188250AF23211C00D3B45C5 /* ResultsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B4EEB3078C26A387E8B057E /* ResultsView.swift */; };
 		EAA2B9E761A499FA9441E44C /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21D29558F5742CB2516FE1D7 /* SettingsView.swift */; };
+		EACC6EB336D625A8E02E7DD2 /* GameArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EB59E0969DFF17CE973951C /* GameArt.swift */; };
+		F0450C01ED3C57A7098B4DAD /* Textures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FD7210C0A6A40503D399E5F /* Textures.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -54,15 +57,18 @@
 		21D29558F5742CB2516FE1D7 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		30F54DFE440FCD5FE03EBF49 /* LevelMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelMapView.swift; sourceTree = "<group>"; };
 		349CCE7987E5EC9D9DC0E149 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		35EDC39CF34B903663E2B2FE /* NeonEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeonEnvironment.swift; sourceTree = "<group>"; };
+		3EB59E0969DFF17CE973951C /* GameArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameArt.swift; sourceTree = "<group>"; };
 		46E93E76FBD2EA32D4FFC202 /* GameScene+Combat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Combat.swift"; sourceTree = "<group>"; };
 		47FF3D578561D030D1AB588B /* LevelDataTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelDataTests.swift; sourceTree = "<group>"; };
-		5FBAACDA17AFCC3391D38665 /* Textures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Textures.swift; sourceTree = "<group>"; };
+		5FD7210C0A6A40503D399E5F /* Textures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Textures.swift; sourceTree = "<group>"; };
 		603AC8B6B34E51D63E15B13F /* LevelData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelData.swift; sourceTree = "<group>"; };
 		623598E5A3778E3805D88BB9 /* NeonSurgeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeonSurgeApp.swift; sourceTree = "<group>"; };
 		67DD28063AB46AC9BD6B7196 /* GameContainerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameContainerView.swift; sourceTree = "<group>"; };
 		68DC950B61EEB8F934C926CA /* GameScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameScene.swift; sourceTree = "<group>"; };
 		70F335344E3D8429148C7E77 /* TitleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TitleView.swift; sourceTree = "<group>"; };
-		B5F46E397ED086F4F73F6D40 /* Road.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Road.swift; sourceTree = "<group>"; };
+		825F0316291F2E26D4B718FE /* NeonArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeonArt.swift; sourceTree = "<group>"; };
+		A648151183B4919DCED7C5E4 /* Perspective.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Perspective.swift; sourceTree = "<group>"; };
 		B675987224B4184F46E64C5E /* Audio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Audio.swift; sourceTree = "<group>"; };
 		BA0B28D5D755261E44110B8E /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		C18627040771D2493BFCF873 /* GameScene+Autoplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Autoplay.swift"; sourceTree = "<group>"; };
@@ -135,6 +141,17 @@
 			path = NeonSurgeTests;
 			sourceTree = "<group>";
 		};
+		7B5BAB1B32E07E7AB87AEBBA /* Rendering */ = {
+			isa = PBXGroup;
+			children = (
+				3EB59E0969DFF17CE973951C /* GameArt.swift */,
+				825F0316291F2E26D4B718FE /* NeonArt.swift */,
+				35EDC39CF34B903663E2B2FE /* NeonEnvironment.swift */,
+				5FD7210C0A6A40503D399E5F /* Textures.swift */,
+			);
+			path = Rendering;
+			sourceTree = "<group>";
+		};
 		7D98FF80873C61816EF25A37 /* Game */ = {
 			isa = PBXGroup;
 			children = (
@@ -146,8 +163,8 @@
 				04B25890F77B395F2D538B6D /* GameScene+Effects.swift */,
 				C74F03F9C5011C6DF284A97E /* GameScene+Spawning.swift */,
 				E177106B6C1A6EBF17071F29 /* GameSession.swift */,
-				B5F46E397ED086F4F73F6D40 /* Road.swift */,
-				5FBAACDA17AFCC3391D38665 /* Textures.swift */,
+				A648151183B4919DCED7C5E4 /* Perspective.swift */,
+				7B5BAB1B32E07E7AB87AEBBA /* Rendering */,
 			);
 			path = Game;
 			sourceTree = "<group>";
@@ -278,6 +295,7 @@
 			files = (
 				523B42EB1A99CD54CF576CD5 /* Audio.swift in Sources */,
 				2E35E15923A2A2BDD0ED18ED /* Entities.swift in Sources */,
+				EACC6EB336D625A8E02E7DD2 /* GameArt.swift in Sources */,
 				DA129655C2E11F7FC612F5F4 /* GameContainerView.swift in Sources */,
 				4AD281D9DAE6A78961216A74 /* GameScene+Autoplay.swift in Sources */,
 				519635492F058984D701AF8A /* GameScene+Boss.swift in Sources */,
@@ -290,14 +308,16 @@
 				048F826F484A5BBF15A18E4B /* LaunchOptions.swift in Sources */,
 				A221765161312B5FAF1A50F0 /* LevelData.swift in Sources */,
 				0973EC9E9565055DC4D0109B /* LevelMapView.swift in Sources */,
+				90797CB831D879E16EFDA2A5 /* NeonArt.swift in Sources */,
+				0102E8F01043234F01932197 /* NeonEnvironment.swift in Sources */,
 				B8E65FB67EA3B0DCCD1B4D59 /* NeonSurgeApp.swift in Sources */,
+				438FACB4C364EB4E65BFF54B /* Perspective.swift in Sources */,
 				A3B642F03AE746779FAE7F17 /* ProgressStore.swift in Sources */,
 				E188250AF23211C00D3B45C5 /* ResultsView.swift in Sources */,
-				61A5C858BA6F161A229B6EB7 /* Road.swift in Sources */,
 				462D3A6C231E1005646C0CAB /* RootView.swift in Sources */,
 				EAA2B9E761A499FA9441E44C /* SettingsView.swift in Sources */,
 				30199DD3E72401424A16AB69 /* ShopView.swift in Sources */,
-				283F1753E4FDA7D285058A84 /* Textures.swift in Sources */,
+				F0450C01ED3C57A7098B4DAD /* Textures.swift in Sources */,
 				445F79144B9093CB31BBE0FE /* Theme.swift in Sources */,
 				AB578B0DBD29FC68D103ADBF /* TitleView.swift in Sources */,
 				2FED46DD94D3FCFC472D4CBB /* Upgrades.swift in Sources */,

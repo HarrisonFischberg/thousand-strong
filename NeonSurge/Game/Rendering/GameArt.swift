@@ -1,0 +1,113 @@
+import SpriteKit
+
+// The rendering layer. Game logic only creates nodes through `GameArt`, then moves,
+// scales, shows/hides and z-sorts them. Everything about how a thing looks (textures,
+// models, sizes, colors, child decorations, animations) lives behind these protocols,
+// so a new art set (pre-rendered 3D sprites, SK3DNode models, a textured environment)
+// is one new `GameArt` conformance passed to `GameScene(config:art:)`.
+//
+// Contract for nodes returned here:
+//  - Logic sets `position`, `zPosition`, `isHidden`, `alpha` (particles/text only),
+//    `zRotation` (bullets) and uniform scale via `setScale(depthScale)`.
+//  - Art should size nodes for depth scale 1 (bottom of the road); logic applies perspective.
+//  - Nodes are created once and reused by pools: `skin*` calls may happen many times per node.
+
+/// Semantic color roles. Logic says what an effect means; the art set picks the look.
+enum Tone {
+    case squad, enemy, armored, reward, danger, explosive, weapon, alert
+}
+
+enum ParticleKind {
+    case spark(Tone)
+    case smoke
+}
+
+@MainActor
+protocol GameArt: AnyObject {
+    func makeEnvironment() -> GameEnvironment
+    func makeUnit() -> SKNode
+    func makeEnemy() -> SKNode
+    func skinEnemy(_ node: SKNode, kind: EnemyKind)
+    func makeBullet() -> SKNode
+    func skinBullet(_ node: SKNode, weapon: Weapon)
+    func makeBossShot() -> SKNode
+    func makeParticle() -> SKNode
+    func skinParticle(_ node: SKNode, kind: ParticleKind)
+    func makeFloatText() -> FloatTextVisual
+    func makeSideItem() -> SideItemVisual
+    func makeBoss(_ kind: BossKind) -> BossVisual
+    func makeBeam() -> BeamVisual
+    func makeShield() -> ShieldVisual
+    func makeSquadBadge() -> SquadBadgeVisual
+    func makeBanner() -> BannerVisual
+    func makeHitFlash() -> HitFlashVisual
+}
+
+/// Road, sky, lane markings and the lane-role indicators.
+@MainActor
+protocol GameEnvironment: AnyObject {
+    var node: SKNode { get }
+    func layout(size: CGSize, perspective: Perspective)
+    /// unitSide is -1 when the unit lane is on the left, +1 when on the right.
+    func setLaneRoles(unitSide: CGFloat, animated: Bool)
+    func setSwapWarning(_ on: Bool, time: Double)
+    func update(dt: CGFloat)
+}
+
+@MainActor
+protocol FloatTextVisual: AnyObject {
+    var node: SKNode { get }
+    func set(text: String, tone: Tone, size: CGFloat)
+}
+
+/// A gate (unit lane) or crate (power lane).
+@MainActor
+protocol SideItemVisual: AnyObject {
+    var node: SKNode { get }
+    func configure(item: SideItem)
+    /// Called every frame; laneWidth is the lane's screen width at the item's depth.
+    func update(hp: Double, maxHP: Double, laneWidth: CGFloat, depthScale: CGFloat)
+}
+
+@MainActor
+protocol BossVisual: AnyObject {
+    var node: SKNode { get }
+    /// Collision radius in points for a given display scale (logic uses it as an ellipse).
+    func hitRadius(depthScale: CGFloat) -> CGFloat
+    func update(dt: CGFloat, time: Double, depthScale: CGFloat, hitFlash: Bool)
+}
+
+enum BeamState { case off, warning, firing }
+
+@MainActor
+protocol BeamVisual: AnyObject {
+    var node: SKNode { get }
+    /// Beam runs from y = 0 up to `height` at screen x.
+    func update(state: BeamState, x: CGFloat, height: CGFloat, time: Double)
+}
+
+@MainActor
+protocol ShieldVisual: AnyObject {
+    var node: SKNode { get }
+    func update(active: Bool, center: CGPoint, spread: CGFloat, time: Double)
+}
+
+@MainActor
+protocol SquadBadgeVisual: AnyObject {
+    var node: SKNode { get }
+    func set(count: Int)
+}
+
+@MainActor
+protocol BannerVisual: AnyObject {
+    var node: SKNode { get }
+    func layout(size: CGSize)
+    func show(text: String, subtitle: String, tone: Tone, arrows: Bool, duration: Double, reduceMotion: Bool)
+}
+
+@MainActor
+protocol HitFlashVisual: AnyObject {
+    var node: SKNode { get }
+    func layout(size: CGSize)
+    func flash()
+}

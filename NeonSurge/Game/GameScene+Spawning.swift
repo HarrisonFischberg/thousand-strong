@@ -6,9 +6,10 @@ extension GameScene {
     func updateSpawning(_ dt: Double) {
         let level = config.level
         if spawnedEnemies < level.enemyCount {
-            spawnAccumulator += Double(level.enemyCount) / level.spawnDuration * dt
+            let duration = config.stress ? 3 : level.spawnDuration
+            spawnAccumulator += Double(level.enemyCount) / duration * dt
             // Front-load a little so the road is never empty in the first seconds.
-            if elapsed < 1 { spawnAccumulator = max(spawnAccumulator, 3) }
+            if spawnedEnemies == 0 { spawnAccumulator = max(spawnAccumulator, 3) }
             while spawnAccumulator >= 1, spawnedEnemies < level.enemyCount, enemies.hasFree {
                 spawnAccumulator -= 1
                 spawnedEnemies += 1
@@ -30,7 +31,6 @@ extension GameScene {
     @discardableResult
     func spawnEnemy(kind: EnemyKind, wx: CGFloat, y: CGFloat) -> Enemy? {
         guard let e = enemies.spawn() else { return nil }
-        let tex = Textures.shared
         let hp = config.level.enemyHP
         e.kind = kind
         e.wx = wx
@@ -38,15 +38,13 @@ extension GameScene {
         e.phase = CGFloat.random(in: 0...6.28)
         switch kind {
         case .grunt:
-            e.node.texture = tex.grunt; e.node.size = CGSize(width: 26, height: 26)
             e.hp = hp; e.speed = CGFloat(config.level.enemySpeed); e.radius = 11; e.damage = 1
         case .tank:
-            e.node.texture = tex.tank; e.node.size = CGSize(width: 38, height: 38)
             e.hp = hp * 5; e.speed = CGFloat(config.level.enemySpeed) * 0.7; e.radius = 16; e.damage = 4
         case .runner:
-            e.node.texture = tex.runner; e.node.size = CGSize(width: 20, height: 20)
             e.hp = hp * 0.6; e.speed = CGFloat(config.level.enemySpeed) * 1.5; e.radius = 9; e.damage = 1
         }
+        art.skinEnemy(e.node, kind: kind)
         e.node.isHidden = false
         return e
     }
@@ -68,7 +66,7 @@ extension GameScene {
             e.node.zPosition = 10 + (1 - p.t(e.y)) * 2
             if e.y <= squadY + 8 {
                 damageSquad(e.damage, fromBoss: false)
-                emitSparks(at: e.node.position, count: 4, color: Palette.red, speed: 120)
+                emitSparks(at: e.node.position, count: 4, tone: .danger, speed: 120)
                 killEnemy(e, reward: false)
             }
         }
@@ -82,7 +80,7 @@ extension GameScene {
             kills += 1
             coinsRaw += e.kind == .tank ? 3 : 1
             emitSparks(at: e.node.position, count: e.kind == .tank ? 10 : 4,
-                       color: e.kind == .tank ? Palette.purple : Palette.magenta, speed: 140)
+                       tone: e.kind == .tank ? .armored : .enemy, speed: 140)
         }
     }
 
@@ -109,84 +107,32 @@ extension GameScene {
 
     private func spawnSide(_ item: SideItem, side: CGFloat) {
         guard let s = sideItems.spawn() else { return }
-        let tex = Textures.shared
         let n = Double(config.level.number)
         s.item = item
         s.side = side
         s.y = p.horizonY + 20
         s.pendingDamage = 0
-        s.shownHP = -1
-        let color: UIColor
         switch item {
-        case .add(let k):
-            s.maxHP = (4 + Double(k) * 0.8) * (1 + n * 0.35)
-            color = Palette.cyan
-        case .multiply(let k):
-            s.maxHP = 25 * Double(k) * (1 + n * 0.4)
-            color = Palette.green
-        case .subtract:
-            s.maxHP = 6 * (1 + n * 0.3)
-            color = Palette.red
-        case .power:
-            s.maxHP = 12 * (1 + n * 0.4)
-            color = Palette.gold
-        case .weapon:
-            s.maxHP = 18 * (1 + n * 0.4)
-            color = Palette.orange
-        case .coins:
-            s.maxHP = 10 * (1 + n * 0.35)
-            color = Palette.gold
+        case .add(let k): s.maxHP = (4 + Double(k) * 0.8) * (1 + n * 0.35)
+        case .multiply(let k): s.maxHP = 25 * Double(k) * (1 + n * 0.4)
+        case .subtract: s.maxHP = 6 * (1 + n * 0.3)
+        case .power: s.maxHP = 12 * (1 + n * 0.4)
+        case .weapon: s.maxHP = 18 * (1 + n * 0.4)
+        case .coins: s.maxHP = 10 * (1 + n * 0.35)
         }
         s.hp = s.maxHP
-        s.node.color = color
-        s.label.fontColor = .white
-        s.bar.color = color
-        if item.isUnitItem {
-            s.node.texture = tex.gate
-            s.label.text = item.label
-            s.icon.isHidden = true
-            s.bar.isHidden = false
-        } else {
-            s.node.texture = tex.crate
-            s.icon.isHidden = false
-            s.icon.color = color
-            s.bar.isHidden = true
-            switch item {
-            case .power(let pw): s.icon.texture = tex.symbol(pw.symbol)
-            case .weapon(let w): s.icon.texture = tex.symbol(w.symbol)
-            default: s.icon.texture = tex.symbol("dollarsign.circle.fill")
-            }
-        }
+        s.visual.configure(item: item)
         s.node.isHidden = false
         layoutSide(s)
     }
 
     func layoutSide(_ s: SideEntity) {
-        let sc = p.scale(s.y)
-        let laneW = p.halfWidth(s.y) * (1 - RoadNode.laneEdge)
-        s.sx = p.x(s.side * (1 + RoadNode.laneEdge) / 2, s.y)
+        let laneW = p.laneWidth(s.y)
+        s.sx = p.x(s.side * (1 + Perspective.laneEdge) / 2, s.y)
         s.halfWidth = laneW * 0.46
         s.node.position = CGPoint(x: s.sx, y: s.y)
         s.node.zPosition = 14 + (1 - p.t(s.y))
-        if s.item.isUnitItem {
-            s.node.size = CGSize(width: laneW * 0.95, height: laneW * 0.56)
-            s.label.fontSize = 22 * sc
-            s.label.position = CGPoint(x: 0, y: 2 * sc)
-            let w = laneW * 0.7
-            s.bar.position = CGPoint(x: -w / 2, y: -s.node.size.height * 0.32)
-            s.bar.size = CGSize(width: w * CGFloat(max(s.hp, 0) / s.maxHP), height: 3 * sc)
-        } else {
-            s.node.size = CGSize(width: laneW * 0.85, height: laneW * 0.88)
-            s.icon.size = CGSize(width: 26 * sc, height: 26 * sc)
-            s.icon.position = CGPoint(x: 0, y: 8 * sc)
-            s.label.fontSize = 16 * sc
-            s.label.position = CGPoint(x: 0, y: -14 * sc)
-            let shown = Int(max(s.hp, 0).rounded(.up))
-            if shown != s.shownHP {
-                s.shownHP = shown
-                if case .coins(let c) = s.item { s.label.text = "+\(c)" } else { s.label.text = "\(shown)" }
-            }
-        }
+        s.visual.update(hp: s.hp, maxHP: s.maxHP, laneWidth: laneW, depthScale: p.scale(s.y))
     }
 
     func updateSideItems(_ dt: CGFloat) {
@@ -196,7 +142,7 @@ extension GameScene {
             layoutSide(s)
             s.damageTextTimer -= dt
             if s.pendingDamage > 0, s.damageTextTimer <= 0 {
-                floatText("-\(Int(s.pendingDamage.rounded(.up)))", at: CGPoint(x: s.sx, y: s.y + 26), color: .white, size: 14)
+                floatText("-\(Int(s.pendingDamage.rounded(.up)))", at: CGPoint(x: s.sx, y: s.y + 26), tone: .reward, size: 14)
                 s.pendingDamage = 0
                 s.damageTextTimer = 0.18
             }
@@ -218,7 +164,7 @@ extension GameScene {
         guard s.isAlive else { return }
         let pos = CGPoint(x: s.sx, y: s.y)
         let squadPos = CGPoint(x: p.x(squadX, squadY), y: squadY + 40)
-        emitSparks(at: pos, count: 18, color: s.item.isHarmful ? Palette.red : Palette.gold, speed: 220)
+        emitSparks(at: pos, count: 18, tone: s.item.isHarmful ? .danger : .reward, speed: 220)
         AudioManager.shared.play(.gateBreak)
         Haptics.shared.play(.gateBreak)
         switch s.item {
@@ -228,21 +174,21 @@ extension GameScene {
             changeSquad(by: squadCount * (k - 1), at: squadPos, prefix: "x\(k) ")
         case .subtract(let n):
             if byShooting {
-                floatText("CLEARED", at: pos, color: Palette.gold, size: 14)
+                floatText("CLEARED", at: pos, tone: .reward, size: 14)
             } else {
                 changeSquad(by: -n, at: squadPos)
                 flashScreen()
             }
         case .power(let pw):
             powerTimers[pw] = config.powerDuration
-            floatText(pw.title.uppercased(), at: squadPos, color: Palette.gold, size: 18)
+            floatText(pw.title.uppercased(), at: squadPos, tone: .reward, size: 18)
         case .weapon(let w):
             tempWeapon = w
             tempWeaponTimer = config.powerDuration
-            floatText(w.title.uppercased(), at: squadPos, color: Palette.orange, size: 18)
+            floatText(w.title.uppercased(), at: squadPos, tone: .weapon, size: 18)
         case .coins(let c):
             coinsRaw += Double(c)
-            floatText("+\(c) COINS", at: pos, color: Palette.gold, size: 16)
+            floatText("+\(c) COINS", at: pos, tone: .reward, size: 16)
         }
         removeSide(s)
     }
@@ -258,7 +204,7 @@ extension GameScene {
         peakSquad = max(peakSquad, squadCount)
         let d = squadCount - before
         guard d != 0 else { return }
-        floatText(prefix + (d > 0 ? "+\(d)" : "\(d)"), at: pos, color: d > 0 ? Palette.cyan : Palette.red, size: 22)
+        floatText(prefix + (d > 0 ? "+\(d)" : "\(d)"), at: pos, tone: d > 0 ? .squad : .danger, size: 22)
     }
 
     // MARK: Lane swap
@@ -271,15 +217,15 @@ extension GameScene {
         if swapWarningUntil == nil, elapsed >= at - warnLead {
             swapWarningUntil = at
             AudioManager.shared.play(.warning)
-            showBanner(text: "LANE SWAP", color: Palette.magenta, arrows: true, duration: warnLead)
+            showBanner(text: "LANE SWAP", subtitle: "UNITS AND POWER-UPS TRADE SIDES", tone: .alert, arrows: true, duration: warnLead)
         }
         if swapWarningUntil != nil {
-            road.setWarning(!config.reduceMotion, phase: CGFloat(elapsed))
+            environment.setSwapWarning(!config.reduceMotion, time: elapsed)
         }
         if elapsed >= at {
             unitSide = -unitSide
-            road.setWarning(false, phase: 0)
-            road.setLaneRoles(unitSide: unitSide, animated: true)
+            environment.setSwapWarning(false, time: elapsed)
+            environment.setLaneRoles(unitSide: unitSide, animated: true)
             swapWarningUntil = nil
             nextSwapIndex += 1
         }

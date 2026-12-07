@@ -1,18 +1,20 @@
 import SpriteKit
 
+@MainActor
 final class BossBeam {
-    let warn = SKSpriteNode()
-    let ray = SKSpriteNode()
+    let visual: BeamVisual
     var x: CGFloat = 0
     var timer = 0.0
-    var phase = 0          // 0 idle, 1 warning, 2 firing
+    var state = BeamState.off
     var tick = 0.0
+    init(visual: BeamVisual) { self.visual = visual }
 }
 
+@MainActor
 final class BossState {
     let kind: BossKind
-    let node: SKSpriteNode
-    let ring: SKSpriteNode
+    let visual: BossVisual
+    var node: SKNode { visual.node }
     var hp: Double
     let maxHP: Double
     var wx: CGFloat = 0
@@ -30,12 +32,11 @@ final class BossState {
     var beams: [BossBeam] = []
     var entered: Bool { y <= targetY + 1 }
 
-    init(kind: BossKind, hp: Double, node: SKSpriteNode, ring: SKSpriteNode, y: CGFloat, targetY: CGFloat, minY: CGFloat) {
+    init(kind: BossKind, hp: Double, visual: BossVisual, y: CGFloat, targetY: CGFloat, minY: CGFloat) {
         self.kind = kind
         self.hp = hp
         self.maxHP = hp
-        self.node = node
-        self.ring = ring
+        self.visual = visual
         self.y = y
         self.targetY = targetY
         self.minY = minY
@@ -44,45 +45,20 @@ final class BossState {
 
 extension GameScene {
     func spawnBoss(_ kind: BossKind) {
-        let tex = Textures.shared
-        let node = SKSpriteNode(texture: tex.bosses[kind])
-        node.zPosition = 25
-        let halo = SKSpriteNode(texture: tex.glow)
-        halo.size = CGSize(width: 300, height: 300)
-        halo.color = kind == .hiveMother ? Palette.green : (kind == .lancerArray ? Palette.orange : Palette.magenta)
-        halo.colorBlendFactor = 1
-        halo.alpha = 0.45
-        halo.blendMode = .add
-        halo.zPosition = -1
-        node.addChild(halo)
-        let ring = SKSpriteNode(texture: tex.bossRing)
-        ring.size = CGSize(width: 260, height: 260)
-        ring.blendMode = .add
-        ring.isHidden = !(kind == .nullCore || kind == .prismWarden)
-        node.addChild(ring)
-        world.addChild(node)
-
-        let b = BossState(kind: kind, hp: config.level.bossHP, node: node, ring: ring,
+        let visual = art.makeBoss(kind)
+        visual.node.zPosition = 25
+        world.addChild(visual.node)
+        let b = BossState(kind: kind, hp: config.level.bossHP, visual: visual,
                           y: p.horizonY + 140, targetY: size.height * 0.64, minY: size.height * 0.5)
         for _ in 0..<3 {
-            let beam = BossBeam()
-            for (n, color, alpha) in [(beam.warn, Palette.red, CGFloat(0.35)), (beam.ray, UIColor.white, CGFloat(1))] {
-                n.texture = tex.beam
-                n.color = color
-                n.colorBlendFactor = color == .white ? 0 : 1
-                n.blendMode = .add
-                n.anchorPoint = CGPoint(x: 0.5, y: 0)
-                n.alpha = alpha
-                n.isHidden = true
-                n.zPosition = 44
-                world.addChild(n)
-            }
-            beam.ray.color = Palette.orange
-            beam.ray.colorBlendFactor = 0.5
+            let beam = BossBeam(visual: art.makeBeam())
+            beam.visual.node.zPosition = 44
+            beam.visual.update(state: .off, x: 0, height: 0, time: 0)
+            world.addChild(beam.visual.node)
             b.beams.append(beam)
         }
         boss = b
-        showBanner(text: kind.displayName.uppercased(), color: Palette.red, arrows: false, duration: 2.0)
+        showBanner(text: kind.displayName.uppercased(), tone: .danger, arrows: false, duration: 2.0)
         AudioManager.shared.play(.warning)
     }
 
@@ -98,23 +74,17 @@ extension GameScene {
         }
         b.wx = sin(CGFloat(b.time) * 0.45) * 0.38
         let sc = p.scale(b.y)
-        let display = 300 * sc
-        b.node.size = CGSize(width: display, height: display)
-        b.hitRadius = display * 0.4
+        b.hitRadius = b.visual.hitRadius(depthScale: sc)
         b.node.position = CGPoint(x: p.x(b.wx, b.y), y: b.y)
-        b.ring.size = CGSize(width: 260 / 220 * display / 1.0 * 0.85, height: 260 / 220 * display * 0.85)
-        b.ring.zRotation += fdt * (b.kind == .nullCore ? 1.2 : -0.6)
-        if b.kind == .prismWarden { b.node.zRotation = sin(CGFloat(b.time) * 0.8) * 0.15 }
+        b.node.setScale(sc)
+        if b.flashTimer > 0 { b.flashTimer -= fdt }
+        b.visual.update(dt: fdt, time: b.time, depthScale: sc, hitFlash: b.flashTimer > 0)
 
-        if b.flashTimer > 0 {
-            b.flashTimer -= fdt
-            b.node.colorBlendFactor = b.flashTimer > 0 ? 0.5 : 0
-        }
         b.damageTextTimer -= dt
         if b.pendingDamage > 0, b.damageTextTimer <= 0 {
             floatText("-\(Int(b.pendingDamage.rounded()))",
                       at: CGPoint(x: b.node.position.x + .random(in: -40...40), y: b.y + b.hitRadius * 0.6),
-                      color: Palette.gold, size: 17)
+                      tone: .reward, size: 17)
             b.pendingDamage = 0
             b.damageTextTimer = 0.2
         }
@@ -160,18 +130,18 @@ extension GameScene {
         b.hp -= amount
         b.pendingDamage += amount
         b.flashTimer = 0.06
-        if Int.random(in: 0..<3) == 0 { emitSparks(at: pt, count: 1, color: Palette.gold, speed: 120) }
+        if Int.random(in: 0..<3) == 0 { emitSparks(at: pt, count: 1, tone: .reward, speed: 120) }
         if b.hp <= 0 { killBoss(b) }
     }
 
     private func killBoss(_ b: BossState) {
-        bigExplosion(at: b.node.position, color: Palette.magenta)
-        bigExplosion(at: b.node.position, color: Palette.gold)
+        bigExplosion(at: b.node.position, tone: .enemy)
+        bigExplosion(at: b.node.position, tone: .reward)
         addShake(16)
         AudioManager.shared.play(.bossHit)
         Haptics.shared.play(.bossHit)
         b.node.removeFromParent()
-        for beam in b.beams { beam.warn.removeFromParent(); beam.ray.removeFromParent() }
+        for beam in b.beams { beam.visual.node.removeFromParent() }
         for s in shots.active { s.isAlive = false; s.node.isHidden = true }
         shots.compact()
         kills += 1
@@ -215,7 +185,7 @@ extension GameScene {
             let dx = s.x - sq.x, dy = s.y - sq.y
             if dx * dx + dy * dy < reach * reach {
                 damageSquad(dmg, fromBoss: true)
-                emitSparks(at: CGPoint(x: s.x, y: s.y), count: 6, color: Palette.red, speed: 150)
+                emitSparks(at: CGPoint(x: s.x, y: s.y), count: 6, tone: .danger, speed: 150)
                 s.isAlive = false
                 s.node.isHidden = true
             } else if s.y < -20 || s.x < -30 || s.x > size.width + 30 {
@@ -229,46 +199,36 @@ extension GameScene {
     // MARK: Beams
 
     private func startBeam(_ b: BossState, x: CGFloat) {
-        guard let beam = b.beams.first(where: { $0.phase == 0 }) else { return }
-        beam.phase = 1
+        guard let beam = b.beams.first(where: { $0.state == .off }) else { return }
+        beam.state = .warning
         beam.timer = 1.1
         beam.x = x
-        beam.warn.isHidden = false
     }
 
     private func updateBeams(_ b: BossState, _ dt: Double) {
         let top = b.y - b.hitRadius * 0.5
         let sqX = p.x(squadX, squadY)
-        for beam in b.beams where beam.phase != 0 {
+        for beam in b.beams where beam.state != .off {
             beam.timer -= dt
-            beam.warn.position = CGPoint(x: beam.x, y: 0)
-            beam.warn.size = CGSize(width: 34, height: top)
-            beam.warn.alpha = 0.2 + 0.25 * CGFloat(abs(sin(b.time * 14)))
-            beam.ray.position = CGPoint(x: beam.x, y: 0)
-            beam.ray.size = CGSize(width: 40 + 8 * CGFloat(sin(b.time * 40)), height: top)
-            if beam.phase == 1, beam.timer <= 0 {
-                beam.phase = 2
+            if beam.state == .warning, beam.timer <= 0 {
+                beam.state = .firing
                 beam.timer = 0.5
-                beam.warn.isHidden = true
-                beam.ray.isHidden = false
                 addShake(4)
-            } else if beam.phase == 2 {
+            } else if beam.state == .firing {
                 beam.tick -= dt
                 if beam.tick <= 0, abs(sqX - beam.x) < 34 {
                     beam.tick = 0.2
                     damageSquad(2 + Double(config.level.number) * 0.2, fromBoss: true)
                 }
-                if beam.timer <= 0 {
-                    beam.phase = 0
-                    beam.ray.isHidden = true
-                }
+                if beam.timer <= 0 { beam.state = .off }
             }
+            beam.visual.update(state: beam.state, x: beam.x, height: top, time: b.time)
         }
     }
 
     /// Screen x positions the autoplay pilot should avoid.
     var dangerXs: [CGFloat] {
         guard let b = boss else { return [] }
-        return b.beams.filter { $0.phase != 0 }.map(\.x)
+        return b.beams.filter { $0.state != .off }.map(\.x)
     }
 }

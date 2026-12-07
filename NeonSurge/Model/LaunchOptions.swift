@@ -7,6 +7,8 @@ import Foundation
 ///  -showStats        SpriteKit FPS / node count / draw count overlay
 ///  -screen NAME      open on title | map | shop | results | settings
 ///  -resetProgress    start from a clean save
+///  -maxUpgrades      max every shop upgrade and unlock all weapons
+///  -stress           whole horde enters in ~3s and the squad can't die (perf checks)
 struct LaunchOptions {
     let unlockAll: Bool
     let level: Int?
@@ -14,6 +16,8 @@ struct LaunchOptions {
     let showStats: Bool
     let screen: String?
     let resetProgress: Bool
+    let maxUpgrades: Bool
+    let stress: Bool
 
     static let current = LaunchOptions(arguments: ProcessInfo.processInfo.arguments)
 
@@ -26,6 +30,8 @@ struct LaunchOptions {
         autoplay = arguments.contains("-autoplay")
         showStats = arguments.contains("-showStats")
         resetProgress = arguments.contains("-resetProgress")
+        maxUpgrades = arguments.contains("-maxUpgrades")
+        stress = arguments.contains("-stress")
         level = value(after: "-level").flatMap { Int($0) }.map { min(max($0, 1), LevelData.count) }
         screen = value(after: "-screen")
     }

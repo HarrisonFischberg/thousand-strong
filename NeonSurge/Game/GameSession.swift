@@ -31,7 +31,8 @@ final class GameSession: ObservableObject, GameSceneDelegate {
             coinBonus: UpgradeEffects.coinBonus(store.level(of: .coinBonus)),
             powerDuration: UpgradeEffects.powerDuration(store.level(of: .powerDuration)),
             autoplay: autoplay,
-            reduceMotion: UIAccessibility.isReduceMotionEnabled)
+            reduceMotion: UIAccessibility.isReduceMotionEnabled,
+            stress: LaunchOptions.current.stress)
     }
 
     func pause() {

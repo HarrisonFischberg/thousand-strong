@@ -11,6 +11,7 @@ struct RunConfig {
     let powerDuration: Double
     let autoplay: Bool
     let reduceMotion: Bool
+    var stress = false
 }
 
 struct HUDSnapshot: Equatable {
@@ -34,13 +35,14 @@ final class GameScene: SKScene {
     static let squadCap = 999
 
     let config: RunConfig
+    let art: GameArt
     weak var gameDelegate: GameSceneDelegate?
 
     var p = Perspective()
     let world = SKNode()
-    let road = RoadNode()
-    let banner = SKNode()
-    let flash = SKSpriteNode(color: Palette.red, size: .zero)
+    let environment: GameEnvironment
+    let banner: BannerVisual
+    let hitFlash: HitFlashVisual
 
     let enemies: Pool<Enemy>
     let bullets: Pool<Bullet>
@@ -55,10 +57,10 @@ final class GameScene: SKScene {
     var squadX: CGFloat = 0
     var squadY: CGFloat = 130
     var squadDamage = 0.0
-    var unitNodes: [SKSpriteNode] = []
+    var unitNodes: [SKNode] = []
     var unitSlots: [CGPoint] = []
-    let squadLabel = SKLabelNode(fontNamed: "AvenirNext-Heavy")
-    let shieldNode = SKSpriteNode()
+    let squadBadge: SquadBadgeVisual
+    let shield: ShieldVisual
     var shownSquadCount = -1
 
     // Run state
@@ -94,24 +96,31 @@ final class GameScene: SKScene {
     var autoTarget: CGFloat = 0
     private var didSetup = false
 
-    init(config: RunConfig) {
+    /// Pass a different `GameArt` to reskin the game; nil uses the placeholder neon set.
+    @MainActor
+    init(config: RunConfig, art: GameArt? = nil) {
+        let art = art ?? NeonArt()
         self.config = config
+        self.art = art
         squadCount = config.startSquad
         peakSquad = config.startSquad
         autoplay = config.autoplay
         rng = SeededRNG(seed: UInt64(config.level.number * 7919))
-        let tex = Textures.shared
-        enemies = Pool(capacity: 320) { Enemy() }
-        bullets = Pool(capacity: 360) { Bullet() }
-        particles = Pool(capacity: 700) { Particle() }
-        texts = Pool(capacity: 32) { FloatText() }
-        shots = Pool(capacity: 140) { BossShot() }
-        sideItems = Pool(capacity: 16) { SideEntity() }
-        _ = tex
+        environment = art.makeEnvironment()
+        banner = art.makeBanner()
+        hitFlash = art.makeHitFlash()
+        squadBadge = art.makeSquadBadge()
+        shield = art.makeShield()
+        enemies = Pool(capacity: 320) { Enemy(node: art.makeEnemy()) }
+        bullets = Pool(capacity: 360) { Bullet(node: art.makeBullet()) }
+        particles = Pool(capacity: 700) { Particle(node: art.makeParticle()) }
+        texts = Pool(capacity: 32) { FloatText(visual: art.makeFloatText()) }
+        shots = Pool(capacity: 140) { BossShot(node: art.makeBossShot()) }
+        sideItems = Pool(capacity: 16) { SideEntity(visual: art.makeSideItem()) }
         super.init(size: CGSize(width: 402, height: 874))
         scaleMode = .resizeFill
         anchorPoint = .zero
-        backgroundColor = Palette.night
+        backgroundColor = .black
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
@@ -132,102 +141,49 @@ final class GameScene: SKScene {
     // MARK: Setup
 
     private func buildNodes() {
-        let tex = Textures.shared
         addChild(world)
-        world.addChild(road)
+        world.addChild(environment.node)
 
-        for e in enemies.activeAndFree { e.node.isHidden = true; world.addChild(e.node) }
-        for b in bullets.activeAndFree {
-            b.node.isHidden = true
-            b.node.blendMode = .add
-            b.node.zPosition = 20
-            world.addChild(b.node)
+        // Layer order: side items 15, bullets 20, units 30, particles 40, boss shots 45, text 60.
+        func adopt(_ node: SKNode, z: CGFloat) {
+            node.isHidden = true
+            node.zPosition = z
+            world.addChild(node)
         }
-        for pt in particles.activeAndFree {
-            pt.node.isHidden = true
-            pt.node.zPosition = 40
-            world.addChild(pt.node)
-        }
-        for s in shots.activeAndFree {
-            s.node.texture = tex.orb
-            s.node.size = CGSize(width: 22, height: 22)
-            s.node.blendMode = .add
-            s.node.zPosition = 45
-            s.node.isHidden = true
-            world.addChild(s.node)
-        }
-        for t in texts.activeAndFree {
-            t.node.isHidden = true
-            t.node.fontSize = 18
-            t.node.zPosition = 60
-            t.node.verticalAlignmentMode = .center
-            world.addChild(t.node)
-        }
-        for s in sideItems.activeAndFree {
-            s.node.isHidden = true
-            s.node.blendMode = .add
-            s.node.colorBlendFactor = 1
-            s.node.zPosition = 15
-            s.label.verticalAlignmentMode = .center
-            s.label.zPosition = 2
-            s.icon.zPosition = 1
-            s.icon.blendMode = .add
-            s.icon.colorBlendFactor = 1
-            s.bar.texture = tex.pixel
-            s.bar.anchorPoint = CGPoint(x: 0, y: 0.5)
-            s.bar.zPosition = 2
-            s.bar.colorBlendFactor = 1
-            s.node.addChild(s.label)
-            s.node.addChild(s.icon)
-            s.node.addChild(s.bar)
-            world.addChild(s.node)
-        }
-
+        for e in enemies.activeAndFree { adopt(e.node, z: 10) }
+        for b in bullets.activeAndFree { adopt(b.node, z: 20) }
+        for pt in particles.activeAndFree { adopt(pt.node, z: 40) }
+        for s in shots.activeAndFree { adopt(s.node, z: 45) }
+        for t in texts.activeAndFree { adopt(t.node, z: 60) }
+        for s in sideItems.activeAndFree { adopt(s.node, z: 15) }
         for _ in 0..<Self.renderCap {
-            let n = SKSpriteNode(texture: tex.unit, size: CGSize(width: 24, height: 24))
-            n.zPosition = 30
-            n.isHidden = true
-            world.addChild(n)
+            let n = art.makeUnit()
+            adopt(n, z: 30)
             unitNodes.append(n)
         }
         unitSlots = Self.formationSlots(count: Self.renderCap, spacing: 15)
 
-        shieldNode.texture = tex.glow
-        shieldNode.color = Palette.cyan
-        shieldNode.colorBlendFactor = 1
-        shieldNode.blendMode = .add
-        shieldNode.alpha = 0
-        shieldNode.zPosition = 29
-        world.addChild(shieldNode)
+        shield.node.zPosition = 29
+        world.addChild(shield.node)
+        squadBadge.node.zPosition = 50
+        world.addChild(squadBadge.node)
+        hitFlash.node.zPosition = 200
+        addChild(hitFlash.node)
+        banner.node.zPosition = 150
+        addChild(banner.node)
 
-        squadLabel.fontSize = 17
-        squadLabel.fontColor = .white
-        squadLabel.zPosition = 50
-        squadLabel.verticalAlignmentMode = .center
-        world.addChild(squadLabel)
-
-        flash.anchorPoint = .zero
-        flash.alpha = 0
-        flash.zPosition = 200
-        flash.blendMode = .add
-        addChild(flash)
-
-        banner.zPosition = 150
-        banner.isHidden = true
-        addChild(banner)
-
-        road.setLaneRoles(unitSide: unitSide, animated: false)
+        environment.setLaneRoles(unitSide: unitSide, animated: false)
     }
 
     private func relayout() {
         p = Perspective(size: size)
         squadY = max(118, size.height * 0.15)
-        road.layout(size: size, perspective: p)
-        road.setLaneRoles(unitSide: unitSide, animated: false)
-        flash.size = size
+        environment.layout(size: size, perspective: p)
+        environment.setLaneRoles(unitSide: unitSide, animated: false)
+        hitFlash.layout(size: size)
+        banner.layout(size: size)
         bins = Array(repeating: [], count: Int(size.height / binHeight) + 3)
         for i in bins.indices { bins[i].reserveCapacity(64) }
-        buildBanner()
     }
 
     /// Hexagonal rings around the squad center, squashed vertically for the road tilt.
@@ -254,7 +210,7 @@ final class GameScene: SKScene {
         let fdt = CGFloat(dt)
         elapsed += dt
 
-        road.update(dt: fdt)
+        environment.update(dt: fdt)
         updateSpawning(dt)
         updateSwap(dt)
         if autoplay { updateAutoplay(fdt) }
@@ -276,6 +232,10 @@ final class GameScene: SKScene {
 
         hudTimer -= dt
         if hudTimer <= 0 {
+            if config.stress, Int(elapsed * 10) % 10 == 0 {
+                print(String(format: "[stress] t=%.1f enemies=%d bullets=%d particles=%d fps=%.0f",
+                             elapsed, enemies.active.count, bullets.active.count, particles.active.count, 1 / dt))
+            }
             hudTimer = 0.1
             gameDelegate?.scene(self, updated: hudSnapshot())
         }
@@ -331,7 +291,7 @@ final class GameScene: SKScene {
             finishAt = elapsed + 1.4
             AudioManager.shared.play(.lose)
             Haptics.shared.play(.lose)
-            bigExplosion(at: CGPoint(x: p.x(squadX, squadY), y: squadY), color: Palette.cyan)
+            bigExplosion(at: CGPoint(x: p.x(squadX, squadY), y: squadY), tone: .squad)
             return
         }
         let hordeDone = spawnedEnemies >= config.level.enemyCount && enemies.active.isEmpty
@@ -342,7 +302,7 @@ final class GameScene: SKScene {
             coinsRaw += Double(config.level.clearBonus + config.level.bossBonus)
             AudioManager.shared.play(.win)
             Haptics.shared.play(.win)
-            showBanner(text: "LEVEL CLEAR", color: Palette.cyan, arrows: false, duration: 1.2)
+            showBanner(text: "LEVEL CLEAR", tone: .squad, arrows: false, duration: 1.2)
         }
     }
 

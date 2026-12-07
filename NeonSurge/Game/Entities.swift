@@ -1,11 +1,13 @@
 import SpriteKit
 
+@MainActor
 protocol Poolable: AnyObject {
     var isAlive: Bool { get set }
 }
 
 /// Fixed-size object pool. Nodes are created once and only hidden/shown afterwards,
 /// so the frame loop never allocates. Mark entities dead during iteration, then `compact()`.
+@MainActor
 final class Pool<T: Poolable> {
     private(set) var active: [T] = []
     private var free: [T] = []
@@ -44,7 +46,7 @@ enum EnemyKind {
 }
 
 final class Enemy: Poolable {
-    let node = SKSpriteNode()
+    let node: SKNode
     var isAlive = false
     var kind = EnemyKind.grunt
     var wx: CGFloat = 0          // lane-space x in -1...1
@@ -55,10 +57,11 @@ final class Enemy: Poolable {
     var radius: CGFloat = 10
     var damage: Double = 1
     var phase: CGFloat = 0
+    init(node: SKNode) { self.node = node }
 }
 
 final class Bullet: Poolable {
-    let node = SKSpriteNode()
+    let node: SKNode
     var isAlive = false
     var x: CGFloat = 0
     var y: CGFloat = 0
@@ -69,10 +72,11 @@ final class Bullet: Poolable {
     var splash: CGFloat = 0
     var smokeTimer: CGFloat = 0
     var weapon = Weapon.blaster
+    init(node: SKNode) { self.node = node }
 }
 
 final class Particle: Poolable {
-    let node = SKSpriteNode()
+    let node: SKNode
     var isAlive = false
     var x: CGFloat = 0
     var y: CGFloat = 0
@@ -82,29 +86,33 @@ final class Particle: Poolable {
     var maxLife: CGFloat = 1
     var startScale: CGFloat = 1
     var endScale: CGFloat = 0
+    init(node: SKNode) { self.node = node }
 }
 
+@MainActor
 final class FloatText: Poolable {
-    let node = SKLabelNode(fontNamed: "AvenirNext-Heavy")
+    let visual: FloatTextVisual
+    var node: SKNode { visual.node }
     var isAlive = false
     var life: CGFloat = 0
+    init(visual: FloatTextVisual) { self.visual = visual }
 }
 
 final class BossShot: Poolable {
-    let node = SKSpriteNode()
+    let node: SKNode
     var isAlive = false
     var x: CGFloat = 0
     var y: CGFloat = 0
     var vx: CGFloat = 0
     var vy: CGFloat = 0
+    init(node: SKNode) { self.node = node }
 }
 
 /// A gate (unit lane) or crate (power lane) rolling down a side lane.
+@MainActor
 final class SideEntity: Poolable {
-    let node = SKSpriteNode()
-    let label = SKLabelNode(fontNamed: "AvenirNext-Heavy")
-    let icon = SKSpriteNode()
-    let bar = SKSpriteNode()
+    let visual: SideItemVisual
+    var node: SKNode { visual.node }
     var isAlive = false
     var item = SideItem.add(1)
     var side: CGFloat = -1       // -1 left lane, +1 right lane
@@ -113,9 +121,9 @@ final class SideEntity: Poolable {
     var halfWidth: CGFloat = 30
     var hp: Double = 1
     var maxHP: Double = 1
-    var shownHP = -1
     var pendingDamage: Double = 0
     var damageTextTimer: CGFloat = 0
+    init(visual: SideItemVisual) { self.visual = visual }
 }
 
 /// Deterministic RNG so each level's horde layout is curated and repeatable.

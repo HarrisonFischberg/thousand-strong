@@ -119,6 +119,14 @@ final class ProgressStore: ObservableObject {
 
     func restore(_ backup: SaveData) { data = backup }
 
+    /// Debug: max every upgrade and unlock every weapon.
+    func maxUpgrades() {
+        var d = data
+        for kind in UpgradeKind.allCases { d.upgrades[kind.rawValue] = UpgradeKind.maxLevel }
+        d.unlockedWeapons = Weapon.allCases
+        data = d
+    }
+
     func unlockAll() {
         var d = data
         d.highestUnlocked = LevelData.count
