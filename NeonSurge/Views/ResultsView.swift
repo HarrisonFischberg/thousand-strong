@@ -1,0 +1,102 @@
+import SwiftUI
+
+struct ResultsView: View {
+    @EnvironmentObject private var store: ProgressStore
+    @EnvironmentObject private var router: AppRouter
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let result: RunResult
+    @State private var shownStars = 0
+
+    private var isLastLevel: Bool { result.level >= LevelData.count }
+
+    var body: some View {
+        ZStack {
+            NeonBackdrop().opacity(0.5)
+            VStack(spacing: 18) {
+                Spacer()
+                Text("LEVEL \(result.level)")
+                    .font(.neon(.headline, weight: .bold))
+                    .tracking(3)
+                    .foregroundStyle(.white.opacity(0.7))
+                GlowTitle(text: result.won ? "SECTOR CLEAR" : "SQUAD LOST",
+                          color: result.won ? .neonCyan : .neonRed, size: 42)
+                    .accessibilityAddTraits(.isHeader)
+
+                if result.won {
+                    HStack(spacing: 14) {
+                        ForEach(0..<3, id: \.self) { i in
+                            Image(systemName: i < shownStars ? "star.fill" : "star")
+                                .font(.system(size: 46, weight: .bold))
+                                .foregroundStyle(i < shownStars ? Color.neonGold : Color.white.opacity(0.2))
+                                .shadow(color: i < shownStars ? .neonGold : .clear, radius: 10)
+                                .scaleEffect(i < shownStars ? 1 : 0.8)
+                        }
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(result.stars) of 3 stars")
+                }
+
+                VStack(spacing: 10) {
+                    statRow("Coins earned", "+\(result.coins)", .neonGold)
+                    statRow("Aliens destroyed", "\(result.kills)", .neonMagenta)
+                    statRow("Squad remaining", "\(result.squadLeft)", .neonCyan)
+                }
+                .padding(16)
+                .background(RoundedRectangle(cornerRadius: 16).fill(Color.panel.opacity(0.92)))
+                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.neonPurple.opacity(0.5)))
+
+                Spacer()
+                VStack(spacing: 12) {
+                    if result.won {
+                        Button {
+                            AudioManager.shared.play(.uiTap)
+                            router.go(.shop(next: isLastLevel ? nil : result.level + 1))
+                        } label: { Label(isLastLevel ? "Upgrade Bay" : "Continue", systemImage: "arrow.right") }
+                        .buttonStyle(NeonButtonStyle(color: .neonCyan, filled: true))
+                        Button {
+                            AudioManager.shared.play(.uiTap)
+                            router.play(result.level)
+                        } label: { Label("Replay", systemImage: "arrow.counterclockwise") }
+                        .buttonStyle(NeonButtonStyle(color: .neonMagenta))
+                    } else {
+                        Button {
+                            AudioManager.shared.play(.uiTap)
+                            router.play(result.level)
+                        } label: { Label("Retry", systemImage: "arrow.counterclockwise") }
+                        .buttonStyle(NeonButtonStyle(color: .neonCyan, filled: true))
+                        Button {
+                            AudioManager.shared.play(.uiTap)
+                            router.go(.shop(next: result.level))
+                        } label: { Label("Upgrade Squad", systemImage: "cart.fill") }
+                        .buttonStyle(NeonButtonStyle(color: .neonGold))
+                    }
+                    Button {
+                        AudioManager.shared.play(.uiTap)
+                        router.go(.map)
+                    } label: { Label("Level Map", systemImage: "map.fill") }
+                    .buttonStyle(NeonButtonStyle(color: .neonPurple))
+                }
+            }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 12)
+        }
+        .task {
+            guard result.won else { return }
+            if reduceMotion { shownStars = result.stars; return }
+            for i in 1...max(result.stars, 1) where i <= result.stars {
+                try? await Task.sleep(for: .milliseconds(300))
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) { shownStars = i }
+                AudioManager.shared.play(.gateBreak)
+            }
+        }
+    }
+
+    private func statRow(_ title: String, _ value: String, _ color: Color) -> some View {
+        HStack {
+            Text(title).font(.neon(.body, weight: .semibold)).foregroundStyle(.white.opacity(0.8))
+            Spacer()
+            Text(value).font(.neon(.title3)).monospacedDigit().foregroundStyle(color)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}

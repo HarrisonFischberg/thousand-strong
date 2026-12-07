@@ -1,0 +1,68 @@
+import SwiftUI
+
+struct SettingsView: View {
+    @EnvironmentObject private var store: ProgressStore
+    @EnvironmentObject private var router: AppRouter
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                GlowTitle(text: "SETTINGS", color: .neonCyan, size: 26, style: .title2)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                IconButton(symbol: "xmark", label: "Close settings") { dismiss() }
+            }
+            .padding(20)
+
+            ScrollView {
+                VStack(spacing: 12) {
+                    toggle("Sound Effects", "speaker.wave.2.fill", binding(\.sound))
+                    toggle("Music", "music.note", binding(\.music))
+                    toggle("Haptics", "iphone.radiowaves.left.and.right", binding(\.haptics))
+
+                    Text("Shake and flash effects follow the system Reduce Motion setting.")
+                        .font(.neon(.footnote, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.6))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 4)
+
+                    Button(role: .destructive) {
+                        let progress = store
+                        let backup = progress.resetProgress()
+                        dismiss()
+                        router.go(.title)
+                        router.showToast("Progress reset", actionTitle: "Undo") { progress.restore(backup) }
+                    } label: {
+                        Label("Reset Progress", systemImage: "arrow.counterclockwise")
+                    }
+                    .buttonStyle(NeonButtonStyle(color: .neonRed))
+                    .padding(.top, 20)
+                    .accessibilityHint("Clears levels, stars, coins and upgrades. You can undo for a few seconds.")
+                }
+                .padding(.horizontal, 20)
+            }
+        }
+        .background(Color.night.ignoresSafeArea())
+        .presentationDetents([.medium, .large])
+        .presentationBackground(Color.night)
+    }
+
+    private func binding(_ key: WritableKeyPath<GameSettings, Bool>) -> Binding<Bool> {
+        Binding(get: { store.data.settings[keyPath: key] },
+                set: { value in store.updateSettings { $0[keyPath: key] = value } })
+    }
+
+    private func toggle(_ title: String, _ symbol: String, _ value: Binding<Bool>) -> some View {
+        Toggle(isOn: value) {
+            Label(title, systemImage: symbol)
+                .font(.neon(.headline, weight: .semibold))
+                .foregroundStyle(.white)
+        }
+        .tint(Color.neonCyan)
+        .padding(.horizontal, 16)
+        .frame(minHeight: 56)
+        .background(RoundedRectangle(cornerRadius: 14).fill(Color.panel))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.neonPurple.opacity(0.4)))
+    }
+}

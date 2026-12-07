@@ -1,0 +1,560 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		03107965E95F5E97B621614F /* GameScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68DC950B61EEB8F934C926CA /* GameScene.swift */; };
+		048F826F484A5BBF15A18E4B /* LaunchOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E77A36A660CA1A67B7D34534 /* LaunchOptions.swift */; };
+		0973EC9E9565055DC4D0109B /* LevelMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30F54DFE440FCD5FE03EBF49 /* LevelMapView.swift */; };
+		27E1B0722CD42E6F8C6AAF3C /* ProgressTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DC81A9BD518B3ED160E3647 /* ProgressTests.swift */; };
+		283F1753E4FDA7D285058A84 /* Textures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FBAACDA17AFCC3391D38665 /* Textures.swift */; };
+		2A16F212EF2BB7751F4D10CC /* GameScene+Combat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46E93E76FBD2EA32D4FFC202 /* GameScene+Combat.swift */; };
+		2E35E15923A2A2BDD0ED18ED /* Entities.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAFB073BB468A47B5D381534 /* Entities.swift */; };
+		2FED46DD94D3FCFC472D4CBB /* Upgrades.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6CC7C01E1320E1A9F3F389 /* Upgrades.swift */; };
+		30199DD3E72401424A16AB69 /* ShopView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3775D236BC72125E1680365 /* ShopView.swift */; };
+		385D1A4EBB365E85733D9C8E /* GameSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = E177106B6C1A6EBF17071F29 /* GameSession.swift */; };
+		445F79144B9093CB31BBE0FE /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA0B28D5D755261E44110B8E /* Theme.swift */; };
+		462D3A6C231E1005646C0CAB /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 349CCE7987E5EC9D9DC0E149 /* RootView.swift */; };
+		4AD281D9DAE6A78961216A74 /* GameScene+Autoplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = C18627040771D2493BFCF873 /* GameScene+Autoplay.swift */; };
+		519635492F058984D701AF8A /* GameScene+Boss.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11D5FCD3E9F357CFD4921F8E /* GameScene+Boss.swift */; };
+		523B42EB1A99CD54CF576CD5 /* Audio.swift in Sources */ = {isa = PBXBuildFile; fileRef = B675987224B4184F46E64C5E /* Audio.swift */; };
+		5C2E0838E5503644EDB77FC8 /* LevelDataTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47FF3D578561D030D1AB588B /* LevelDataTests.swift */; };
+		61A5C858BA6F161A229B6EB7 /* Road.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5F46E397ED086F4F73F6D40 /* Road.swift */; };
+		89F15A29B0A50860B7C70EA6 /* GameScene+Spawning.swift in Sources */ = {isa = PBXBuildFile; fileRef = C74F03F9C5011C6DF284A97E /* GameScene+Spawning.swift */; };
+		9786D87ADABCF2503EA62B1F /* Haptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0647BB906F4C3F682736751 /* Haptics.swift */; };
+		A221765161312B5FAF1A50F0 /* LevelData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 603AC8B6B34E51D63E15B13F /* LevelData.swift */; };
+		A3B642F03AE746779FAE7F17 /* ProgressStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2B854A4FF39C10E6D78A3A2 /* ProgressStore.swift */; };
+		AB578B0DBD29FC68D103ADBF /* TitleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70F335344E3D8429148C7E77 /* TitleView.swift */; };
+		B8E65FB67EA3B0DCCD1B4D59 /* NeonSurgeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 623598E5A3778E3805D88BB9 /* NeonSurgeApp.swift */; };
+		C5E8FCD9081A8A4805AAC688 /* GameScene+Effects.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04B25890F77B395F2D538B6D /* GameScene+Effects.swift */; };
+		DA129655C2E11F7FC612F5F4 /* GameContainerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67DD28063AB46AC9BD6B7196 /* GameContainerView.swift */; };
+		E188250AF23211C00D3B45C5 /* ResultsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B4EEB3078C26A387E8B057E /* ResultsView.swift */; };
+		EAA2B9E761A499FA9441E44C /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21D29558F5742CB2516FE1D7 /* SettingsView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A1A553F8D89A0897C02982F8 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 348BDC11F452630B2269B2C9 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 429C1701B9C82AA2D647D27A;
+			remoteInfo = NeonSurge;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		04B25890F77B395F2D538B6D /* GameScene+Effects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Effects.swift"; sourceTree = "<group>"; };
+		0B4EEB3078C26A387E8B057E /* ResultsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultsView.swift; sourceTree = "<group>"; };
+		0DC81A9BD518B3ED160E3647 /* ProgressTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressTests.swift; sourceTree = "<group>"; };
+		11D5FCD3E9F357CFD4921F8E /* GameScene+Boss.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Boss.swift"; sourceTree = "<group>"; };
+		21D29558F5742CB2516FE1D7 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		30F54DFE440FCD5FE03EBF49 /* LevelMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelMapView.swift; sourceTree = "<group>"; };
+		349CCE7987E5EC9D9DC0E149 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		46E93E76FBD2EA32D4FFC202 /* GameScene+Combat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Combat.swift"; sourceTree = "<group>"; };
+		47FF3D578561D030D1AB588B /* LevelDataTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelDataTests.swift; sourceTree = "<group>"; };
+		5FBAACDA17AFCC3391D38665 /* Textures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Textures.swift; sourceTree = "<group>"; };
+		603AC8B6B34E51D63E15B13F /* LevelData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelData.swift; sourceTree = "<group>"; };
+		623598E5A3778E3805D88BB9 /* NeonSurgeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeonSurgeApp.swift; sourceTree = "<group>"; };
+		67DD28063AB46AC9BD6B7196 /* GameContainerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameContainerView.swift; sourceTree = "<group>"; };
+		68DC950B61EEB8F934C926CA /* GameScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameScene.swift; sourceTree = "<group>"; };
+		70F335344E3D8429148C7E77 /* TitleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TitleView.swift; sourceTree = "<group>"; };
+		B5F46E397ED086F4F73F6D40 /* Road.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Road.swift; sourceTree = "<group>"; };
+		B675987224B4184F46E64C5E /* Audio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Audio.swift; sourceTree = "<group>"; };
+		BA0B28D5D755261E44110B8E /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		C18627040771D2493BFCF873 /* GameScene+Autoplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Autoplay.swift"; sourceTree = "<group>"; };
+		C2BA818FAF746E205BF4DC82 /* NeonSurge.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = NeonSurge.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C74F03F9C5011C6DF284A97E /* GameScene+Spawning.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Spawning.swift"; sourceTree = "<group>"; };
+		C9F3ED7387B7A151D816220F /* NeonSurgeTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = NeonSurgeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D2B854A4FF39C10E6D78A3A2 /* ProgressStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressStore.swift; sourceTree = "<group>"; };
+		DAFB073BB468A47B5D381534 /* Entities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Entities.swift; sourceTree = "<group>"; };
+		DB6CC7C01E1320E1A9F3F389 /* Upgrades.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Upgrades.swift; sourceTree = "<group>"; };
+		E177106B6C1A6EBF17071F29 /* GameSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameSession.swift; sourceTree = "<group>"; };
+		E77A36A660CA1A67B7D34534 /* LaunchOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchOptions.swift; sourceTree = "<group>"; };
+		F0647BB906F4C3F682736751 /* Haptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Haptics.swift; sourceTree = "<group>"; };
+		F3775D236BC72125E1680365 /* ShopView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShopView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		140D3E0DFB719697BC77084B /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C2BA818FAF746E205BF4DC82 /* NeonSurge.app */,
+				C9F3ED7387B7A151D816220F /* NeonSurgeTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		2EA28FD40AA6743A5E171DE9 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		47EE9491FD908E6DDEC4252E /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				B675987224B4184F46E64C5E /* Audio.swift */,
+				F0647BB906F4C3F682736751 /* Haptics.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		5226C602CEE54CEBE9660F61 /* NeonSurge */ = {
+			isa = PBXGroup;
+			children = (
+				F2A9D2EE1E36A60C2E85B846 /* App */,
+				7D98FF80873C61816EF25A37 /* Game */,
+				88B43EA498B82EED43010BEB /* Model */,
+				2EA28FD40AA6743A5E171DE9 /* Resources */,
+				47EE9491FD908E6DDEC4252E /* Services */,
+				E54F89601D29D7B9522E68C7 /* Views */,
+			);
+			path = NeonSurge;
+			sourceTree = "<group>";
+		};
+		6629D375D09EC4000451AF89 = {
+			isa = PBXGroup;
+			children = (
+				5226C602CEE54CEBE9660F61 /* NeonSurge */,
+				6AFCCB9EFF147C3143CD5386 /* NeonSurgeTests */,
+				140D3E0DFB719697BC77084B /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		6AFCCB9EFF147C3143CD5386 /* NeonSurgeTests */ = {
+			isa = PBXGroup;
+			children = (
+				47FF3D578561D030D1AB588B /* LevelDataTests.swift */,
+				0DC81A9BD518B3ED160E3647 /* ProgressTests.swift */,
+			);
+			path = NeonSurgeTests;
+			sourceTree = "<group>";
+		};
+		7D98FF80873C61816EF25A37 /* Game */ = {
+			isa = PBXGroup;
+			children = (
+				DAFB073BB468A47B5D381534 /* Entities.swift */,
+				68DC950B61EEB8F934C926CA /* GameScene.swift */,
+				C18627040771D2493BFCF873 /* GameScene+Autoplay.swift */,
+				11D5FCD3E9F357CFD4921F8E /* GameScene+Boss.swift */,
+				46E93E76FBD2EA32D4FFC202 /* GameScene+Combat.swift */,
+				04B25890F77B395F2D538B6D /* GameScene+Effects.swift */,
+				C74F03F9C5011C6DF284A97E /* GameScene+Spawning.swift */,
+				E177106B6C1A6EBF17071F29 /* GameSession.swift */,
+				B5F46E397ED086F4F73F6D40 /* Road.swift */,
+				5FBAACDA17AFCC3391D38665 /* Textures.swift */,
+			);
+			path = Game;
+			sourceTree = "<group>";
+		};
+		88B43EA498B82EED43010BEB /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				E77A36A660CA1A67B7D34534 /* LaunchOptions.swift */,
+				603AC8B6B34E51D63E15B13F /* LevelData.swift */,
+				D2B854A4FF39C10E6D78A3A2 /* ProgressStore.swift */,
+				DB6CC7C01E1320E1A9F3F389 /* Upgrades.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		E54F89601D29D7B9522E68C7 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				67DD28063AB46AC9BD6B7196 /* GameContainerView.swift */,
+				30F54DFE440FCD5FE03EBF49 /* LevelMapView.swift */,
+				0B4EEB3078C26A387E8B057E /* ResultsView.swift */,
+				21D29558F5742CB2516FE1D7 /* SettingsView.swift */,
+				F3775D236BC72125E1680365 /* ShopView.swift */,
+				BA0B28D5D755261E44110B8E /* Theme.swift */,
+				70F335344E3D8429148C7E77 /* TitleView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		F2A9D2EE1E36A60C2E85B846 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				623598E5A3778E3805D88BB9 /* NeonSurgeApp.swift */,
+				349CCE7987E5EC9D9DC0E149 /* RootView.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		429C1701B9C82AA2D647D27A /* NeonSurge */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 56E310CA9F490381908BA6F8 /* Build configuration list for PBXNativeTarget "NeonSurge" */;
+			buildPhases = (
+				C17744DEFD60627CCF40025D /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = NeonSurge;
+			packageProductDependencies = (
+			);
+			productName = NeonSurge;
+			productReference = C2BA818FAF746E205BF4DC82 /* NeonSurge.app */;
+			productType = "com.apple.product-type.application";
+		};
+		970D23DD20A40C419E52F73F /* NeonSurgeTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 645FBDE937D6513E582655D9 /* Build configuration list for PBXNativeTarget "NeonSurgeTests" */;
+			buildPhases = (
+				60C3F96C8C338F89B351D0F4 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7ABE1FFCC7565AC7C2319D74 /* PBXTargetDependency */,
+			);
+			name = NeonSurgeTests;
+			packageProductDependencies = (
+			);
+			productName = NeonSurgeTests;
+			productReference = C9F3ED7387B7A151D816220F /* NeonSurgeTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		348BDC11F452630B2269B2C9 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					429C1701B9C82AA2D647D27A = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					970D23DD20A40C419E52F73F = {
+						DevelopmentTeam = "";
+					};
+				};
+			};
+			buildConfigurationList = 3F87AB08D743EA009650D493 /* Build configuration list for PBXProject "Neon Surge" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 6629D375D09EC4000451AF89;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 140D3E0DFB719697BC77084B /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				429C1701B9C82AA2D647D27A /* NeonSurge */,
+				970D23DD20A40C419E52F73F /* NeonSurgeTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		60C3F96C8C338F89B351D0F4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5C2E0838E5503644EDB77FC8 /* LevelDataTests.swift in Sources */,
+				27E1B0722CD42E6F8C6AAF3C /* ProgressTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C17744DEFD60627CCF40025D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				523B42EB1A99CD54CF576CD5 /* Audio.swift in Sources */,
+				2E35E15923A2A2BDD0ED18ED /* Entities.swift in Sources */,
+				DA129655C2E11F7FC612F5F4 /* GameContainerView.swift in Sources */,
+				4AD281D9DAE6A78961216A74 /* GameScene+Autoplay.swift in Sources */,
+				519635492F058984D701AF8A /* GameScene+Boss.swift in Sources */,
+				2A16F212EF2BB7751F4D10CC /* GameScene+Combat.swift in Sources */,
+				C5E8FCD9081A8A4805AAC688 /* GameScene+Effects.swift in Sources */,
+				89F15A29B0A50860B7C70EA6 /* GameScene+Spawning.swift in Sources */,
+				03107965E95F5E97B621614F /* GameScene.swift in Sources */,
+				385D1A4EBB365E85733D9C8E /* GameSession.swift in Sources */,
+				9786D87ADABCF2503EA62B1F /* Haptics.swift in Sources */,
+				048F826F484A5BBF15A18E4B /* LaunchOptions.swift in Sources */,
+				A221765161312B5FAF1A50F0 /* LevelData.swift in Sources */,
+				0973EC9E9565055DC4D0109B /* LevelMapView.swift in Sources */,
+				B8E65FB67EA3B0DCCD1B4D59 /* NeonSurgeApp.swift in Sources */,
+				A3B642F03AE746779FAE7F17 /* ProgressStore.swift in Sources */,
+				E188250AF23211C00D3B45C5 /* ResultsView.swift in Sources */,
+				61A5C858BA6F161A229B6EB7 /* Road.swift in Sources */,
+				462D3A6C231E1005646C0CAB /* RootView.swift in Sources */,
+				EAA2B9E761A499FA9441E44C /* SettingsView.swift in Sources */,
+				30199DD3E72401424A16AB69 /* ShopView.swift in Sources */,
+				283F1753E4FDA7D285058A84 /* Textures.swift in Sources */,
+				445F79144B9093CB31BBE0FE /* Theme.swift in Sources */,
+				AB578B0DBD29FC68D103ADBF /* TitleView.swift in Sources */,
+				2FED46DD94D3FCFC472D4CBB /* Upgrades.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		7ABE1FFCC7565AC7C2319D74 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 429C1701B9C82AA2D647D27A /* NeonSurge */;
+			targetProxy = A1A553F8D89A0897C02982F8 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		4DE05C2FA6AD6D860E79D6BF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Neon Surge";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.action-games";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIRequiresFullScreen = YES;
+				INFOPLIST_KEY_UIStatusBarHidden = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.rarecreatures.neonsurge;
+				PRODUCT_NAME = NeonSurge;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		64FBB5927F94E011326F22C4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Neon Surge";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.action-games";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIRequiresFullScreen = YES;
+				INFOPLIST_KEY_UIStatusBarHidden = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.rarecreatures.neonsurge;
+				PRODUCT_NAME = NeonSurge;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		C12D1B0C6DC686D0B426E1AE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.rarecreatures.neonsurge.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NeonSurge.app/NeonSurge";
+			};
+			name = Release;
+		};
+		DE6BC714EF5A92086211D030 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.rarecreatures.neonsurge.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NeonSurge.app/NeonSurge";
+			};
+			name = Debug;
+		};
+		E408DFDFF5F45AAF69739568 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		F5D3EC0738B173785141842D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3F87AB08D743EA009650D493 /* Build configuration list for PBXProject "Neon Surge" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E408DFDFF5F45AAF69739568 /* Debug */,
+				F5D3EC0738B173785141842D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		56E310CA9F490381908BA6F8 /* Build configuration list for PBXNativeTarget "NeonSurge" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4DE05C2FA6AD6D860E79D6BF /* Debug */,
+				64FBB5927F94E011326F22C4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		645FBDE937D6513E582655D9 /* Build configuration list for PBXNativeTarget "NeonSurgeTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DE6BC714EF5A92086211D030 /* Debug */,
+				C12D1B0C6DC686D0B426E1AE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 348BDC11F452630B2269B2C9 /* Project object */;
+}

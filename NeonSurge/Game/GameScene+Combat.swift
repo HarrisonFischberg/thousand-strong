@@ -1,0 +1,213 @@
+import SpriteKit
+
+extension GameScene {
+    var renderedUnits: Int { min(squadCount, Self.renderCap) }
+
+    // MARK: Squad
+
+    func updateSquad(_ dt: CGFloat) {
+        let cx = p.x(squadX, squadY)
+        let shown = renderedUnits
+        // Spread the formation a bit as it grows so big squads read as big.
+        let spread: CGFloat = 1 + min(CGFloat(squadCount) / 150, 0.5)
+        for (i, n) in unitNodes.enumerated() {
+            if i < shown {
+                let slot = unitSlots[i]
+                let target = CGPoint(x: cx + slot.x * spread, y: squadY + slot.y * spread + sin(CGFloat(elapsed) * 8 + CGFloat(i)) * 1.2)
+                if n.isHidden {
+                    n.isHidden = false
+                    n.position = CGPoint(x: cx, y: squadY)
+                }
+                let k = min(1, dt * 14)
+                n.position = CGPoint(x: n.position.x + (target.x - n.position.x) * k,
+                                     y: n.position.y + (target.y - n.position.y) * k)
+                n.zPosition = 30 - slot.y * 0.01
+            } else if !n.isHidden {
+                n.isHidden = true
+            }
+        }
+        if squadCount != shownSquadCount {
+            shownSquadCount = squadCount
+            squadLabel.text = "x\(squadCount)"
+        }
+        let ringRadius = unitSlots[max(shown - 1, 0)].x.magnitude * spread
+        squadLabel.position = CGPoint(x: cx, y: squadY + 30 + min(ringRadius, 60) * 0.55)
+        squadLabel.isHidden = squadCount <= 0
+
+        let shielded = (powerTimers[.shield] ?? 0) > 0
+        shieldNode.position = CGPoint(x: cx, y: squadY)
+        shieldNode.size = CGSize(width: 120 * spread, height: 70 * spread)
+        shieldNode.alpha = shielded ? 0.35 + 0.1 * sin(CGFloat(elapsed) * 6) : 0
+    }
+
+    func damageSquad(_ amount: Double, fromBoss: Bool) {
+        guard squadCount > 0, finishAt == nil else { return }
+        if (powerTimers[.shield] ?? 0) > 0 {
+            emitSparks(at: CGPoint(x: p.x(squadX, squadY), y: squadY + 20), count: 3, color: Palette.cyan, speed: 100)
+            return
+        }
+        squadDamage += amount
+        let lost = Int(squadDamage / config.unitHP)
+        if lost > 0 {
+            squadDamage -= Double(lost) * config.unitHP
+            changeSquad(by: -lost, at: CGPoint(x: p.x(squadX, squadY) + 30, y: squadY + 20))
+        }
+        if fromBoss, elapsed - lastBossHitFX > 0.25 {
+            lastBossHitFX = elapsed
+            flashScreen()
+            addShake(9)
+            AudioManager.shared.play(.bossHit)
+            Haptics.shared.play(.bossHit)
+        }
+    }
+
+    // MARK: Firing
+
+    func updateFiring(_ dt: Double) {
+        guard squadCount > 0, finishAt == nil else { return }
+        let weapon = currentWeapon
+        let shown = renderedUnits
+        let rapid = (powerTimers[.rapid] ?? 0) > 0 ? 1.6 : 1
+        let over = (powerTimers[.overcharge] ?? 0) > 0 ? 1.5 : 1
+        let perUnitRate = 2.4 * config.fireRate * weapon.rateMultiplier * rapid
+        // Each rendered unit stands in for squadCount/shown real units.
+        let damage = config.damage * weapon.damageMultiplier * over * Double(squadCount) / Double(shown)
+        fireAccumulator += Double(shown) * perUnitRate * dt
+        var firedThisFrame = 0
+        let spread = (powerTimers[.spread] ?? 0) > 0
+        let tex = Textures.shared.bullets[weapon]!
+        while fireAccumulator >= 1 {
+            fireAccumulator -= 1
+            guard firedThisFrame < 14, let b = bullets.spawn() else { fireAccumulator = 0; break }
+            firedThisFrame += 1
+            fireIndex += 1
+            let unit = unitNodes[fireIndex % shown]
+            b.x = unit.position.x
+            b.y = unit.position.y + 10
+            b.vy = CGFloat(weapon.bulletSpeed)
+            b.vx = spread ? CGFloat(fireIndex % 5 - 2) * 85 : CGFloat(fireIndex % 3 - 1) * 6
+            b.damage = damage
+            b.pierce = weapon.pierce
+            b.splash = CGFloat(weapon.splashRadius)
+            b.weapon = weapon
+            b.smokeTimer = 0
+            b.node.texture = tex
+            b.node.size = tex.size()
+            b.node.zRotation = -atan2(b.vx, b.vy)
+            b.node.position = CGPoint(x: b.x, y: b.y)
+            b.node.isHidden = false
+        }
+        if firedThisFrame > 0 { AudioManager.shared.play(.shot) }
+    }
+
+    // MARK: Bullets and collisions
+
+    func rebuildBins() {
+        for i in bins.indices { bins[i].removeAll(keepingCapacity: true) }
+        let last = bins.count - 1
+        for (i, e) in enemies.active.enumerated() where e.isAlive {
+            e.sx = p.x(e.wx, e.y)
+            let row = min(max(Int(e.y / binHeight), 0), last)
+            bins[row].append(i)
+        }
+    }
+
+    func updateBullets(_ dt: CGFloat) {
+        let top = p.horizonY + 30
+        for b in bullets.active where b.isAlive {
+            b.x += b.vx * dt
+            b.y += b.vy * dt
+            b.node.position = CGPoint(x: b.x, y: b.y)
+            b.node.setScale(p.scale(b.y))
+            if b.weapon == .rocket {
+                b.smokeTimer += dt
+                if b.smokeTimer > 0.03 {
+                    b.smokeTimer = 0
+                    emitSmoke(at: CGPoint(x: b.x, y: b.y - 10))
+                }
+            }
+            if b.y > top || b.x < -20 || b.x > size.width + 20 {
+                despawn(b)
+                continue
+            }
+            if hitSideItem(b) || hitBoss(b) { continue }
+            hitEnemies(b)
+        }
+    }
+
+    private func despawn(_ b: Bullet) {
+        b.isAlive = false
+        b.node.isHidden = true
+    }
+
+    private func hitSideItem(_ b: Bullet) -> Bool {
+        for s in sideItems.active where s.isAlive {
+            if abs(s.y - b.y) < 22 * p.scale(s.y), abs(s.sx - b.x) < s.halfWidth {
+                damageSide(s, b.damage)
+                emitSparks(at: CGPoint(x: b.x, y: b.y), count: 1, color: s.node.color, speed: 80)
+                despawn(b)
+                return true
+            }
+        }
+        return false
+    }
+
+    private func hitBoss(_ b: Bullet) -> Bool {
+        guard let boss, boss.hp > 0 else { return false }
+        let dx = (b.x - boss.node.position.x) / boss.hitRadius
+        let dy = (b.y - boss.node.position.y) / (boss.hitRadius * 0.8)
+        guard dx * dx + dy * dy < 1 else { return false }
+        damageBoss(b.damage * Double(b.pierce > 1 ? 2 : 1), at: CGPoint(x: b.x, y: b.y))
+        if b.splash > 0 { emitSparks(at: CGPoint(x: b.x, y: b.y), count: 6, color: Palette.orange, speed: 160) }
+        despawn(b)
+        return true
+    }
+
+    private func hitEnemies(_ b: Bullet) {
+        let row = Int(b.y / binHeight)
+        let list = enemies.active
+        for r in max(row - 1, 0)...min(row + 1, bins.count - 1) {
+            for idx in bins[r] {
+                let e = list[idx]
+                guard e.isAlive else { continue }
+                let rad = e.radius * p.scale(e.y)
+                guard abs(e.sx - b.x) < rad + 4, abs(e.y - b.y) < rad + 10 else { continue }
+                if b.splash > 0 {
+                    explode(at: CGPoint(x: b.x, y: b.y), radius: b.splash, damage: b.damage)
+                    despawn(b)
+                    return
+                }
+                e.hp -= b.damage
+                if e.hp <= 0 {
+                    killEnemy(e, reward: true)
+                    AudioManager.shared.play(.hit)
+                }
+                b.pierce -= 1
+                if b.pierce <= 0 {
+                    despawn(b)
+                    return
+                }
+            }
+        }
+    }
+
+    private func explode(at pt: CGPoint, radius: CGFloat, damage: Double) {
+        emitSparks(at: pt, count: 8, color: Palette.orange, speed: 180)
+        let last = bins.count - 1
+        let list = enemies.active
+        let r0 = max(Int((pt.y - radius) / binHeight), 0), r1 = min(Int((pt.y + radius) / binHeight), last)
+        guard r0 <= r1 else { return }
+        for r in r0...r1 {
+            for idx in bins[r] {
+                let e = list[idx]
+                guard e.isAlive else { continue }
+                let dx = e.sx - pt.x, dy = e.y - pt.y
+                if dx * dx + dy * dy < radius * radius {
+                    e.hp -= damage
+                    if e.hp <= 0 { killEnemy(e, reward: true) }
+                }
+            }
+        }
+        AudioManager.shared.play(.hit)
+    }
+}

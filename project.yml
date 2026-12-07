@@ -1,0 +1,58 @@
+name: Neon Surge
+options:
+  bundleIdPrefix: com.rarecreatures
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""
+targets:
+  NeonSurge:
+    type: application
+    platform: iOS
+    sources:
+      - path: NeonSurge
+        excludes:
+          - "Resources/Audio/README.md"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.rarecreatures.neonsurge
+        PRODUCT_NAME: NeonSurge
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Neon Surge
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_UIRequiresFullScreen: YES
+        INFOPLIST_KEY_UIStatusBarHidden: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.action-games
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+  NeonSurgeTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: NeonSurgeTests
+    dependencies:
+      - target: NeonSurge
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.rarecreatures.neonsurge.tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  NeonSurge:
+    build:
+      targets:
+        NeonSurge: all
+        NeonSurgeTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: false
+      targets:
+        - NeonSurgeTests
