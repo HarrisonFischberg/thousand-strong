@@ -42,7 +42,7 @@ final class SideLaneTests: XCTestCase {
         var t = 1.0
         scene.update(t)
         for _ in 0..<300 { t += 1.0 / 30; scene.update(t) }
-        XCTAssertEqual(scene.gates.count, 2)
+        XCTAssertEqual(scene.gates.count, 3, "side panels plus the middle gate")
         let side = -scene.unitSide
         guard let wall = scene.standingWall(side: side) else { return XCTFail("power lane wall missing") }
         let behind = scene.sideItems.active.filter { $0.isAlive && $0.side == side && $0.y >= scene.wallY }

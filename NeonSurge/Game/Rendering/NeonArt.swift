@@ -333,7 +333,7 @@ private final class NeonBanner: BannerVisual {
         root.position = CGPoint(x: size.width / 2, y: size.height * 0.55)
     }
 
-    func show(text: String, subtitle: String, tone: Tone, arrows showArrows: Bool, duration: Double, reduceMotion: Bool) {
+    func show(text: String, subtitle: String, tone: Tone, arrows showArrows: Bool, emblem: BannerEmblem, duration: Double, reduceMotion: Bool) {
         let color = NeonArt.color(tone)
         root.removeAllActions()
         bar.color = color.blended(with: .black, amount: 0.55)
@@ -385,7 +385,7 @@ extension NeonArt {
     func makeGate() -> GateVisual { NeonGate() }
 }
 
-/// 2D wall panel: a glowing bar across a side lane with its HP above it.
+/// 2D wall segment: a glowing bar across a side lane (or the middle) with its HP above it.
 @MainActor
 private final class NeonGate: GateVisual {
     let root = SKNode()
@@ -405,7 +405,8 @@ private final class NeonGate: GateVisual {
     func update(y: CGFloat, side: CGFloat, hp: Double, maxHP: Double, perspective p: Perspective) {
         root.position = CGPoint(x: p.x(side * (1 + Perspective.laneEdge) / 2, y), y: y)
         root.setScale(p.scale(y))
-        bar.size.width = p.laneWidth(y) / max(p.scale(y), 0.01)
+        let width = side == 0 ? p.halfWidth(y) * 2 * Perspective.laneEdge : p.laneWidth(y)
+        bar.size.width = width / max(p.scale(y), 0.01)
         label.text = "\(Int(max(hp, 0).rounded(.up)))"
     }
 

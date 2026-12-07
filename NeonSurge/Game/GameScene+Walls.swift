@@ -1,9 +1,12 @@
 import SpriteKit
 
-/// A wooden wall panel across one side lane, standing at a fixed depth on the bridge. While it
-/// stands it holds that lane's tile column back and soaks up every shot fired up the lane; the
-/// squad shoots it down to let the tiles through. A broken panel is rebuilt a while later,
-/// tougher each time. The middle of the wall line stays open for the horde.
+/// One segment of the wooden wall that runs across the whole bridge at a fixed depth, like the
+/// reference's gate. `side` is -1 / +1 for the panels across the side lanes and 0 for the gate
+/// across the middle. While a segment stands it soaks up every shot fired through it:
+///  - a side panel holds that lane's tile column back and is rebuilt a while after it breaks,
+///    tougher each time;
+///  - the middle gate holds the horde (and the boss) back. It carries the big number plate and
+///    stays down once the squad has shot it open, so the horde then advances.
 @MainActor
 final class Gate {
     let visual: GateVisual
@@ -18,38 +21,54 @@ final class Gate {
         self.visual = visual
         self.side = side
     }
+
+    var isMiddle: Bool { side == 0 }
 }
 
 extension GameScene {
-    /// Where the wall line stands: a little below the middle of the screen, like the reference.
-    var wallY: CGFloat { squadY + (p.horizonY - squadY) * 0.36 }
-    /// Lane-space gap between a panel and the first tile queued behind it.
+    /// Where the wall line stands: a little below the middle of the road, like the reference.
+    var wallY: CGFloat { squadY + (p.horizonY - squadY) * 0.32 }
+    /// Lane-space gap between a panel and the first tile (or horde rank) queued behind it.
     static let wallGap: CGFloat = 22
     static let wallRebuildDelay = 9.0
 
     /// The unit lane's panel is flimsy (the reference's "1"); the power lane's holds the +99s
-    /// and big pickups, so it carries the level's full gate HP.
+    /// and big pickups, so it carries the level's full gate HP. The middle gate has its own HP.
     func wallHP(side: CGFloat, builds: Int) -> Double {
+        if side == 0 { return config.level.hordeWallHP }
         let base = Double(config.level.gateHP) * (side == unitSide ? 0.08 : 1)
         return max(1, (base * pow(1.35, Double(builds))).rounded())
     }
 
+    /// Lane-space line the horde's front rank (and anything marching with it) waits at while the
+    /// middle gate stands; nil once it is down or on levels without one.
+    var hordeHoldY: CGFloat? {
+        standingWall(side: 0) != nil ? wallY + Self.wallGap : nil
+    }
+
     func updateWalls(_ dt: Double) {
         guard config.level.gateHP > 0 else { return }
-        if gates.isEmpty {
-            for side: CGFloat in [-1, 1] {
-                let g = Gate(visual: art.makeGate(), side: side)
-                g.visual.node.zPosition = 12
-                world.addChild(g.visual.node)
-                gates.append(g)
-                buildWall(g)
-            }
-        }
+        if gates.isEmpty { buildWallLine() }
         for g in gates {
             if !g.alive, let at = g.rebuildAt, elapsed >= at, !laneItemNearWall(side: g.side) {
                 buildWall(g)
             }
-            g.visual.update(y: wallY, side: g.side, hp: g.hp, maxHP: g.maxHP, perspective: p)
+            g.visual.update(y: wallY, side: g.side, hp: Double(config.level.displayHP(g.hp)),
+                            maxHP: Double(config.level.displayHP(g.maxHP)), perspective: p)
+        }
+    }
+
+    /// Raises the wall across the whole bridge: side panels plus the middle gate.
+    func buildWallLine() {
+        guard gates.isEmpty, config.level.gateHP > 0 else { return }
+        var sides: [CGFloat] = [-1, 1]
+        if config.level.hordeWallHP > 0 { sides.insert(0, at: 1) }
+        for side in sides {
+            let g = Gate(visual: art.makeGate(), side: side)
+            g.visual.node.zPosition = 12
+            world.addChild(g.visual.node)
+            gates.append(g)
+            buildWall(g)
         }
     }
 
@@ -72,14 +91,15 @@ extension GameScene {
         gates.first { $0.alive && $0.side == side }
     }
 
-    /// Resolves a bullet fired up a side lane against that lane's panel. Swept: a bullet that
-    /// crossed the wall line since the last frame (`prevY` up to `b.y`) hits it.
+    /// Resolves a bullet against the wall line. Swept: a bullet that crossed the line since the
+    /// last frame (`prevY` up to `b.y`) hits the segment it crossed.
     func hitGate(_ b: Bullet, prevY: CGFloat) -> Bool {
         guard !gates.isEmpty else { return false }
         let y = wallY
         guard prevY <= y + 6, b.y >= y - 6 else { return false }
         let wx = p.wx(screenX: b.x, y: b.y)
-        guard abs(wx) > Perspective.laneEdge - 0.02, let g = standingWall(side: wx < 0 ? -1 : 1) else { return false }
+        let side: CGFloat = abs(wx) > Perspective.laneEdge - 0.02 ? (wx < 0 ? -1 : 1) : 0
+        guard let g = standingWall(side: side) else { return false }
         g.hp -= b.damage * (b.splash > 0 ? 2 : 1)
         if Int.random(in: 0..<2) == 0 {
             emitSparks(at: CGPoint(x: b.x, y: y), count: 3, tone: .reward, speed: 130)
@@ -92,11 +112,13 @@ extension GameScene {
         guard g.alive else { return }
         g.alive = false
         g.hp = 0
-        g.rebuildAt = elapsed + Self.wallRebuildDelay
+        // The middle gate stays down: the horde is through.
+        g.rebuildAt = g.isMiddle ? nil : elapsed + Self.wallRebuildDelay
         g.visual.shatter()
-        coinsRaw += 5
-        addShake(5)
-        floatText("OPEN!", at: CGPoint(x: p.x(g.side * (1 + Perspective.laneEdge) / 2, wallY), y: wallY + 30), tone: .reward, size: 20)
+        coinsRaw += g.isMiddle ? 15 : 5
+        addShake(g.isMiddle ? 9 : 5)
+        floatText("OPEN!", at: CGPoint(x: p.x(g.side * (1 + Perspective.laneEdge) / 2, wallY), y: wallY + 30),
+                  tone: .reward, size: g.isMiddle ? 26 : 20)
         AudioManager.shared.play(.gateBreak)
         Haptics.shared.play(.gateBreak)
     }

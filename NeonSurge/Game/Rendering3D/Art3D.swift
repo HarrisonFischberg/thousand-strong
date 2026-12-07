@@ -83,14 +83,25 @@ final class Art3D: GameArt {
 
     // MARK: GameArt
 
-    func perspective(for size: CGSize) -> Perspective { .flat(size: size) }
+    func perspective(for size: CGSize) -> Perspective {
+        projector.fallbackViewport = size
+        return .flat(size: size)
+    }
 
     var drawsBossHealthBar: Bool { true }
+
+    func dragScale(atLaneY y: CGFloat) -> CGFloat {
+        let m = mapper
+        guard let a = projector.overlayPoint(m.world(CGPoint(x: m.centerX - 50, y: y))),
+              let b = projector.overlayPoint(m.world(CGPoint(x: m.centerX + 50, y: y))) else { return 1 }
+        return max(0.2, (b.x - a.x) / 100 * CGFloat(1 - World3D.cameraFollow))
+    }
 
     func makeEnvironment() -> GameEnvironment {
         let w = World3D(scene: scene, mapper: mapper, theme: theme, speed: speed)
         w.onTick = { [weak self] dt in self?.tick(dt) }
         world = w
+        projector.camera = w.cameraNode
         return w
     }
 
@@ -119,7 +130,7 @@ final class Art3D: GameArt {
     func makeHordeBlock() -> HordeVisual { HordeBlock3D(art: self) }
     func makeGate() -> GateVisual { Gate3D(art: self) }
 
-    var bossDepth: (target: CGFloat, closest: CGFloat) { (0.4, 0.33) }
+    var bossDepth: (target: CGFloat, closest: CGFloat) { (0.3, 0.24) }
 
     func playDefeat(at point: CGPoint) {
         world?.showDefeatCrack(at: mapper.world(point))
@@ -184,7 +195,9 @@ final class Art3D: GameArt {
     /// Rockets carry their own smoke trail emitter.
     func emitSmoke(at point: CGPoint) -> Bool { true }
 
-    func makeFloatText() -> FloatTextVisual { FloatText3D(overlay: overlay, mapper: mapper, projector: projector) }
+    let textLayout = TextLayout()
+
+    func makeFloatText() -> FloatTextVisual { FloatText3D(overlay: overlay, mapper: mapper, projector: projector, layout: textLayout) }
     func makeSideItem() -> SideItemVisual { SideItem3D(art: self) }
 
     func makeBoss(_ kind: BossKind) -> BossVisual {
@@ -195,8 +208,17 @@ final class Art3D: GameArt {
 
     func makeBeam() -> BeamVisual { Beam3D(art: self) }
     func makeShield() -> ShieldVisual { Shield3D(art: self) }
-    func makeSquadBadge() -> SquadBadgeVisual { SquadBadge3D(overlay: overlay, mapper: mapper, projector: projector) }
-    func makeBanner() -> BannerVisual { Banner3D(overlay: overlay) }
+    func makeSquadBadge() -> SquadBadgeVisual {
+        let b = SquadBadge3D(overlay: overlay, mapper: mapper, projector: projector)
+        textLayout.addObstacle(b.label)
+        return b
+    }
+
+    func makeBanner() -> BannerVisual {
+        let b = Banner3D(overlay: overlay)
+        textLayout.addObstacle(b.root)
+        return b
+    }
     func makeHitFlash() -> HitFlashVisual { HitFlash3D(overlay: overlay) }
 }
 
@@ -502,7 +524,7 @@ final class Unit3D {
     private let gun = SCNNode(geometry: Geo.gun)
     private let tube = SCNNode(geometry: Geo.tube)
     private var rocketeer = false
-    static let height: Float = 3.0
+    static let height: Float = 2.5
     private static var tinted = false
 
     /// The reference's squad reads blue from the high camera; the knight skin alone reads grey.
@@ -778,6 +800,21 @@ final class SideItem3D: SideItemVisual {
         // Struck tiles bob a little so hits read even without numbers.
         let hurt = Float(1 - max(hp, 0) / max(maxHP, 1))
         content.position.y = -hurt * 0.08
+        if isNumberTile {
+            // Each slab tips back to face the camera, so in a packed column the numeral on its
+            // upper face still clears the slab in front, near and far (the camera looks along the
+            // far bridge at a shallow angle and down on the near one).
+            let cam = World3D.cameraPosition
+            let elevation = atan2(cam.y - 1.2, cam.z - root.position.z)
+            lean.eulerAngles.x = -min(elevation, 1.1)
+        }
+    }
+
+    private var isNumberTile: Bool {
+        switch item {
+        case .add, .multiply, .subtract, .coins: return true
+        default: return false
+        }
     }
 
     private var hasPlate: Bool {
@@ -820,26 +857,27 @@ final class SideItem3D: SideItemVisual {
             let tw = w * 1.02
             let h = Tiles.tileHeight(width: tw)
             content.addChildNode(Tiles.tile(width: tw, depth: depth, color: color))
-            lean.eulerAngles.x = -0.62
             lean.position.z = 0.6
             label.eulerAngles.x = 0
-            label.position = SCNVector3(0, h * 0.5, depth / 2 + 0.05)
-            setText(label, labelMat, item.label, height: h * 0.72, fill: .white)
+            // The numeral sits high on the face: that part shows over the slab in front.
+            label.position = SCNVector3(0, h * 0.62, depth / 2 + 0.05)
+            setText(label, labelMat, item.label, height: h * 0.66, fill: .white)
         case .power(let p):
             // Pickups are scaled up to read at the same size as the number tiles around them.
             content.scale = SCNVector3(2, 2, 2)
             content.addChildNode(Tiles.rocketPickup())
             label.position = SCNVector3(0, 0.4, 1.6)
             setText(label, labelMat, p.title.uppercased(), height: 0.8, fill: UIColor(red: 0.7, green: 1, blue: 0.6, alpha: 1))
-            hpHeight = 1.5
-            hpPlate.position = SCNVector3(0, 4.4, 0)
+            // HP just over the pickup's top: any higher and the low camera lays it over the tile in front.
+            hpHeight = 1.2
+            hpPlate.position = SCNVector3(0, 3.9, 0)
         case .weapon(let wpn):
             content.scale = SCNVector3(2, 2, 2)
             content.addChildNode(Tiles.barrel(icon: wpn))
             label.position = SCNVector3(0, 0.4, 1.8)
             setText(label, labelMat, wpn.title.uppercased(), height: 0.8, fill: UIColor(red: 1, green: 0.85, blue: 0.4, alpha: 1))
-            hpHeight = 1.5
-            hpPlate.position = SCNVector3(0, 4.5, 0)
+            hpHeight = 1.2
+            hpPlate.position = SCNVector3(0, 3.4, 0)
         }
     }
 }
@@ -856,7 +894,7 @@ enum Tiles {
         return n.clone()
     }
 
-    static func tileHeight(width: Float) -> Float { width * 0.68 }
+    static func tileHeight(width: Float) -> Float { width * 0.6 }
 
     static func tile(width: Float, depth: Float, color: UIColor) -> SCNNode {
         cached("tile-\(width)-\(depth)-\(color.description)") {
@@ -1060,8 +1098,8 @@ enum WeaponIcon {
 
 // MARK: - Gates
 
-/// Wooden wall panel across one side lane with a dark plate carrying its HP in big numerals,
-/// like the reference's "300" walls.
+/// One segment of the wooden wall across the bridge (a side lane, or the middle gate that holds
+/// the horde) with a dark plate carrying its HP in big numerals, like the reference's "300" wall.
 @MainActor
 final class Gate3D: GateVisual {
     private let dummy = SKNode()
@@ -1072,6 +1110,8 @@ final class Gate3D: GateVisual {
     private let numberMat = SCNMaterial()
     private weak var art: Art3D?
     private var builtWidth: Float = 0
+    private var plateWidth: Float = 1
+    private var plateHeight: Float = 1
     private var shownHP = -1
     private var lastText = 0.0
 
@@ -1092,21 +1132,25 @@ final class Gate3D: GateVisual {
     func update(y: CGFloat, side: CGFloat, hp: Double, maxHP: Double, perspective: Perspective) {
         guard let art else { return }
         let m = art.mapper
-        let laneW = m.roadHalf - m.laneEdge
-        let width = laneW + 0.5
+        let middle = side == 0
+        // Side panels and the middle gate overlap by a post's width, so the segments read as one
+        // wall across the whole bridge.
+        let span = middle ? m.laneEdge * 2 : m.roadHalf - m.laneEdge
+        let width = middle ? span - 0.5 : span + 0.5
+        plateWidth = middle ? min(4.6, span * 0.5) : span * 0.92
+        plateHeight = middle ? 2.0 : 1.7
         if width != builtWidth {
             builtWidth = width
             content.childNodes.filter { $0 !== number }.forEach { $0.removeFromParentNode() }
             let wall = Tiles.barricade(width: width)
-            wall.scale = SCNVector3(1, 1.05, 1)
             content.addChildNode(wall)
-            // A dark wooden board tipped toward the high camera so the numerals read big, like "300".
-            let plate = Tiles.board(width: laneW * 0.92, height: 2.1)
-            plate.position = SCNVector3(0, 1.45, 0.5)
-            plate.eulerAngles.x = -0.7
+            // A dark wooden board tipped toward the camera so the numerals read big, like "300".
+            let plate = Tiles.board(width: plateWidth, height: plateHeight)
+            plate.position = SCNVector3(0, 1.35, 0.5)
+            plate.eulerAngles.x = -0.55
             content.addChildNode(plate)
-            number.position = SCNVector3(0, 1.5, 0.62)
-            number.eulerAngles.x = -0.7
+            number.position = SCNVector3(0, 1.38, 0.62)
+            number.eulerAngles.x = -0.55
             shownHP = -1
         }
         var pos = m.world(CGPoint(x: m.centerX, y: y))
@@ -1121,8 +1165,7 @@ final class Gate3D: GateVisual {
             let img = OutlinedText.image("\(v)", size: 64, fill: .white)
             numberMat.diffuse.contents = img
             let plane = number.geometry as! SCNPlane
-            plane.height = 2.1
-            plane.width = min(2.1 * img.size.width / img.size.height, CGFloat(laneW) * 0.9)
+            plane.width = min(CGFloat(plateHeight) * 0.85 * img.size.width / img.size.height, CGFloat(plateWidth) * 0.9)
             plane.height = plane.width * img.size.height / img.size.width
         }
     }
@@ -1131,7 +1174,7 @@ final class Gate3D: GateVisual {
         guard let art else { return }
         let p = root.position
         for dx: Float in [-0.3, 0, 0.3] {
-            art.addParticles(Particles.splinters(), at: SCNVector3(p.x + dx * (art.mapper.roadHalf - art.mapper.laneEdge), 0.9, p.z))
+            art.addParticles(Particles.splinters(), at: SCNVector3(p.x + dx * builtWidth, 0.9, p.z))
         }
         root.isHidden = true
     }
@@ -1164,20 +1207,25 @@ final class Boss3D: BossVisual {
     private var shownHP = -1
     private weak var art: Art3D?
     private let size: Float
+    private let hitSize: Float
+    private static let modelScale: Float = 0.74
 
     init(kind: BossKind, art: Art3D) {
         self.kind = kind
         self.art = art
         let spec: (String, String?, Float) = {
             switch kind {
-            // Towering over the squad like the reference ogre (about a third of the bridge wide).
+            // About three soldiers tall and a third of the bridge wide, like the reference ogre.
             case .prismWarden: return ("brute_walk", "skin_ogre", 11.5)
             case .hiveMother: return ("slime", nil, 7.5)
             case .lancerArray: return ("colossus_punch", "skin_colossus", 12.0)
             case .nullCore: return ("dragon_fly", nil, 9.0)
             }
         }()
-        size = spec.2
+        // Models are drawn at `modelScale` of the size the hit area was tuned for: the lower camera
+        // makes them loom larger, and the reference boss stands mid-screen, not under the HUD.
+        hitSize = spec.2
+        size = spec.2 * Self.modelScale
         if let base = Art3D.poses(spec.0, skin: spec.1) {
             // Own copy of the materials so hit flashes don't tint other bosses.
             let mats = base.frames[0].materials.map { $0.copy() as! SCNMaterial }
@@ -1229,8 +1277,9 @@ final class Boss3D: BossVisual {
         barLabel.verticalAlignmentMode = .center
         barLabel.position = CGPoint(x: 0, y: 0)
         bar.addChild(barLabel)
-        bar.zPosition = 45
+        bar.zPosition = 55      // over floating text, which may drift under it as the boss moves
         art.overlay.addChild(bar)
+        art.textLayout.addObstacle(bar)
 
         let mapper = art.mapper
         mirror.onPosition = { [root] p in root.position = mapper.world(p) }
@@ -1278,7 +1327,43 @@ final class Boss3D: BossVisual {
             SCNVector3(0, size * 0.47, z + size * 0.125))
     }
 
-    func hitRadius(depthScale: CGFloat) -> CGFloat { CGFloat(size) * 9 * depthScale }
+    func hitRadius(depthScale: CGFloat) -> CGFloat { CGFloat(hitSize) * 9 * depthScale }
+
+    /// Shockwave from a ground slam: a hot ring that bursts out across the deck and fades, plus
+    /// a puff of dust and sparks at the feet.
+    func slam() {
+        guard let art else { return }
+        let plane = SCNPlane(width: 2, height: 2)
+        let m = SCNMaterial()
+        m.diffuse.contents = Self.ringImage
+        m.lightingModel = .constant
+        m.blendMode = .add
+        m.writesToDepthBuffer = false
+        m.isDoubleSided = true
+        plane.materials = [m]
+        let ring = SCNNode(geometry: plane)
+        ring.eulerAngles.x = -.pi / 2
+        ring.position = SCNVector3(root.position.x, 0.15, root.position.z + 0.5)
+        ring.renderingOrder = 6
+        ring.scale = SCNVector3(0.6, 0.6, 0.6)
+        art.scene.rootNode.addChildNode(ring)
+        let reach = size * 0.8
+        let grow = SCNAction.scale(to: CGFloat(reach), duration: 0.5)
+        grow.timingMode = .easeOut
+        ring.runAction(.sequence([.group([grow, .sequence([.wait(duration: 0.18), .fadeOut(duration: 0.32)])]), .removeFromParentNode()]))
+        art.addParticles(Particles.burst(tone: .explosive, count: 24), at: SCNVector3(root.position.x, 0.4, root.position.z + 1))
+    }
+
+    /// Orange-gold shockwave ring with a bright leading edge.
+    private static let ringImage: UIImage = UIGraphicsImageRenderer(size: CGSize(width: 256, height: 256)).image { ctx in
+        let c = CGPoint(x: 128, y: 128)
+        let colors = [UIColor(red: 1, green: 0.5, blue: 0.1, alpha: 0).cgColor,
+                      UIColor(red: 1, green: 0.45, blue: 0.08, alpha: 0.35).cgColor,
+                      UIColor(red: 1, green: 0.9, blue: 0.55, alpha: 1).cgColor,
+                      UIColor(red: 1, green: 0.6, blue: 0.15, alpha: 0).cgColor] as CFArray
+        let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0.55, 0.8, 0.9, 1])!
+        ctx.cgContext.drawRadialGradient(g, startCenter: c, startRadius: 0, endCenter: c, endRadius: 128, options: [])
+    }
 
     func update(dt: CGFloat, time: Double, depthScale: CGFloat, hitFlash: Bool, health: Double, maxHealth: Double) {
         guard let art else { return }
@@ -1301,9 +1386,11 @@ final class Boss3D: BossVisual {
             barFill.size.width = barWidth * CGFloat(max(0, min(1, health / max(maxHealth, 1))))
         }
         let top = SCNVector3(root.position.x, root.position.y + size * (kind == .nullCore ? 1.5 : 1.12), root.position.z)
-        // Keep the bar below the HUD row (pause, progress, coins, power pills).
+        // Keep the bar below the HUD row (pause, progress, coins, power pills) and on screen.
         if let p = art.projector.overlayPoint(top) {
-            bar.position = CGPoint(x: p.x, y: min(p.y, art.overlay.size.height - 170))
+            let w = art.overlay.size.width, half = (barWidth + 6) / 2 + 4
+            bar.position = CGPoint(x: min(max(p.x, half), w - half),
+                                   y: min(p.y, art.overlay.size.height - TextLayout.topReserve - 14))
         }
     }
 }

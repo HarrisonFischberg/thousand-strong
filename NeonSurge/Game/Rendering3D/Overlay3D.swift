@@ -77,17 +77,99 @@ final class OverlayScene: SKScene {
     required init?(coder: NSCoder) { fatalError() }
 }
 
-/// Projects world points into overlay coordinates through the SCNView's camera.
+/// Projects world points into overlay coordinates (bottom-left origin) through the game camera,
+/// and back onto the deck. Pure matrix math, so it works headless (tests, logic) with the same
+/// result as `SCNView.projectPoint` once the view is up.
 @MainActor
 final class Projector {
     weak var view: SCNView?
+    weak var camera: SCNNode?
+    /// Used when there is no view yet (headless runs); the view's bounds win once it exists.
+    var fallbackViewport = CGSize(width: 402, height: 874)
+
+    var viewport: CGSize {
+        if let v = view, v.bounds.width > 0 { return v.bounds.size }
+        return fallbackViewport
+    }
+
+    private var viewProjection: simd_float4x4? {
+        guard let node = camera, let cam = node.camera else { return nil }
+        let proj = simd_float4x4(cam.projectionTransform(withViewportSize: viewport))
+        return proj * node.simdWorldTransform.inverse
+    }
 
     func overlayPoint(_ v: SCNVector3) -> CGPoint? {
-        guard let view else { return nil }
-        let p = view.projectPoint(v)
-        guard p.z > 0, p.z < 1 else { return nil }
-        // projectPoint returns view coordinates with a top-left origin; the overlay is bottom-left.
-        return CGPoint(x: CGFloat(p.x), y: view.bounds.height - CGFloat(p.y))
+        guard let vp = viewProjection else { return nil }
+        let c = vp * SIMD4<Float>(v.x, v.y, v.z, 1)
+        guard c.w > 0.001 else { return nil }
+        let size = viewport
+        return CGPoint(x: CGFloat((c.x / c.w + 1) / 2) * size.width, y: CGFloat((c.y / c.w + 1) / 2) * size.height)
+    }
+
+    /// The world point at `height` above the deck that shows at this overlay point.
+    func worldPoint(overlay p: CGPoint, height: Float = 0) -> SCNVector3? {
+        guard let vp = viewProjection else { return nil }
+        let size = viewport
+        let inv = vp.inverse
+        let nx = Float(p.x / size.width) * 2 - 1, ny = Float(p.y / size.height) * 2 - 1
+        func at(_ z: Float) -> SIMD3<Float> {
+            let w = inv * SIMD4<Float>(nx, ny, z, 1)
+            return SIMD3(w.x, w.y, w.z) / w.w
+        }
+        let a = at(0.2), b = at(0.8)
+        let dy = b.y - a.y
+        guard abs(dy) > 1e-6 else { return nil }
+        let t = (height - a.y) / dy
+        let hit = a + (b - a) * t
+        return SCNVector3(hit.x, hit.y, hit.z)
+    }
+}
+
+/// Keeps floating labels from piling on each other: a new label takes the nearest free slot
+/// (straight up or down by whole label heights from where it spawned), clear of the labels
+/// already up, the squad count, the boss HP bar and the banner, and below the HUD row.
+@MainActor
+final class TextLayout {
+    private(set) var labels: [FloatText3D] = []
+    /// Other overlay nodes floating text must not cover (skipped while hidden or detached).
+    var obstacles: [SKNode] = []
+    /// Overlay points kept clear at the top for the SwiftUI HUD row.
+    static let topReserve: CGFloat = 150
+
+    func register(_ t: FloatText3D) { labels.append(t) }
+
+    func addObstacle(_ n: SKNode) {
+        obstacles.removeAll { $0.parent == nil }
+        obstacles.append(n)
+    }
+
+    private static func visible(_ n: SKNode) -> Bool {
+        var node: SKNode? = n
+        while let c = node {
+            if c.isHidden { return false }
+            node = c.parent
+        }
+        return n.scene != nil
+    }
+
+    /// Offset that moves `frame` into the first free slot (zero if it is already clear).
+    func freeOffset(for frame: CGRect, ignoring me: FloatText3D?, in size: CGSize) -> CGPoint {
+        var taken = labels.filter { $0 !== me && Self.visible($0.label) }.map { $0.label.calculateAccumulatedFrame() }
+        taken += obstacles.filter(Self.visible).map { $0.calculateAccumulatedFrame() }
+        taken = taken.map { $0.insetBy(dx: -3, dy: -2) }
+        var dx: CGFloat = 0
+        if frame.minX < 6 { dx = 6 - frame.minX } else if frame.maxX > size.width - 6 { dx = size.width - 6 - frame.maxX }
+        let step = frame.height * 0.9
+        let top = size.height - Self.topReserve
+        var firstInBounds: CGPoint?
+        for k: CGFloat in [0, 1, -1, 2, -2, 3, 4, -3, 5, 6] {
+            let r = frame.offsetBy(dx: dx, dy: k * step)
+            guard r.maxY <= top, r.minY >= 4 else { continue }
+            if firstInBounds == nil { firstInBounds = CGPoint(x: dx, y: k * step) }
+            if !taken.contains(where: { $0.intersects(r) }) { return CGPoint(x: dx, y: k * step) }
+        }
+        // Spawned under the HUD: drop it just below the reserve.
+        return firstInBounds ?? CGPoint(x: dx, y: min(0, top - frame.maxY))
     }
 }
 
@@ -96,21 +178,37 @@ final class FloatText3D: FloatTextVisual {
     let mirror = MirrorNode()
     let label = SKLabelNode()
     var node: SKNode { mirror }
+    private var anchor = CGPoint.zero
+    private var offset = CGPoint.zero
 
-    init(overlay: SKScene, mapper: WorldMapper, projector: Projector) {
+    init(overlay: SKScene, mapper: WorldMapper, projector: Projector, layout: TextLayout) {
         label.isHidden = true
         label.verticalAlignmentMode = .center
         label.zPosition = 50
         overlay.addChild(label)
-        mirror.onHidden = { [label] h in label.isHidden = h }
+        layout.register(self)
+        mirror.onHidden = { [weak self, weak layout] h in
+            guard let self else { return }
+            if h {
+                self.offset = .zero
+            } else if let layout, let scene = self.label.scene {
+                // Placed once, when it pops up; afterwards it rises with its slot.
+                self.label.position = self.anchor
+                self.offset = layout.freeOffset(for: self.label.calculateAccumulatedFrame(), ignoring: self, in: scene.size)
+                self.label.position = CGPoint(x: self.anchor.x + self.offset.x, y: self.anchor.y + self.offset.y)
+            }
+            self.label.isHidden = h
+        }
         mirror.onAlpha = { [label] a in label.alpha = a }
-        mirror.onPosition = { [label, mapper, projector] p in
-            if let s = projector.overlayPoint(mapper.world(p, height: 1.6)) { label.position = s }
+        mirror.onPosition = { [weak self, mapper, projector] p in
+            guard let self, let s = projector.overlayPoint(mapper.world(p, height: 1.6)) else { return }
+            self.anchor = s
+            self.label.position = CGPoint(x: s.x + self.offset.x, y: s.y + self.offset.y)
         }
     }
 
     func set(text: String, tone: Tone, size: CGFloat) {
-        label.attributedText = OutlinedText.attributed(text, size: size * 1.45, fill: Art3D.color(tone, forText: true))
+        label.attributedText = OutlinedText.attributed(text, size: size * 1.15, fill: Art3D.color(tone, forText: true))
     }
 }
 
@@ -184,10 +282,17 @@ final class Banner3D: BannerVisual {
     private var width: CGFloat = 400
     var node: SKNode { dummy }
 
+    private let defeatCrest = Banner3D.makeDefeatCrest()
+    private let victoryCrown = Banner3D.makeVictoryCrown()
+
     init(overlay: SKScene) {
         root.isHidden = true
         root.zPosition = 90
         overlay.addChild(root)
+        for crest in [defeatCrest, victoryCrown] {
+            crest.isHidden = true
+            root.addChild(crest)
+        }
         for t in tails { root.addChild(t) }
         root.addChild(ribbon)
         title.verticalAlignmentMode = .center
@@ -228,7 +333,9 @@ final class Banner3D: BannerVisual {
         root.position = CGPoint(x: size.width / 2, y: size.height * 0.56)
     }
 
-    func show(text: String, subtitle: String, tone: Tone, arrows showArrows: Bool, duration: Double, reduceMotion: Bool) {
+    func show(text: String, subtitle: String, tone: Tone, arrows showArrows: Bool, emblem: BannerEmblem, duration: Double, reduceMotion: Bool) {
+        defeatCrest.isHidden = emblem != .defeat
+        victoryCrown.isHidden = emblem != .victory
         let base: UIColor
         switch tone {
         case .danger: base = UIColor(red: 0.78, green: 0.12, blue: 0.14, alpha: 1)
@@ -255,6 +362,15 @@ final class Banner3D: BannerVisual {
                 a.run(.repeatForever(.sequence([.moveTo(x: x + d, duration: 0.22), .moveTo(x: x, duration: 0.22)])))
             }
         }
+        for crest in [defeatCrest, victoryCrown] where !crest.isHidden {
+            crest.removeAllActions()
+            crest.setScale(1)
+            if !reduceMotion {
+                crest.setScale(0.2)
+                let pop = SKAction.sequence([.wait(forDuration: 0.12), .scale(to: 1.12, duration: 0.18), .scale(to: 1, duration: 0.1)])
+                crest.run(pop)
+            }
+        }
         root.removeAllActions()
         root.isHidden = false
         root.alpha = 0
@@ -262,5 +378,109 @@ final class Banner3D: BannerVisual {
         let pop = SKAction.group([.fadeIn(withDuration: 0.15), .scale(to: 1, duration: 0.22)])
         pop.timingMode = .easeOut
         root.run(.sequence([pop, .wait(forDuration: max(0.2, duration - 0.5)), .fadeOut(withDuration: 0.3), .hide()]))
+    }
+}
+
+// MARK: - End-of-level crests
+
+extension Banner3D {
+    private static func shape(_ path: CGPath, fill: UIColor, stroke: UIColor, width: CGFloat = 3) -> SKShapeNode {
+        let n = SKShapeNode(path: path)
+        n.fillColor = fill
+        n.strokeColor = stroke
+        n.lineWidth = width
+        n.lineJoin = .round
+        return n
+    }
+
+    /// Crossed battle axes behind a dark red shield with ogre horns, rising above the ribbon:
+    /// the reference's defeat crest in flat shapes.
+    static func makeDefeatCrest() -> SKNode {
+        let root = SKNode()
+        root.position = CGPoint(x: 0, y: 58)
+        let outline = UIColor(white: 0.08, alpha: 1)
+        let steel = UIColor(red: 0.72, green: 0.76, blue: 0.82, alpha: 1)
+        let wood = UIColor(red: 0.45, green: 0.27, blue: 0.13, alpha: 1)
+        for side: CGFloat in [-1, 1] {
+            let axe = SKNode()
+            axe.zRotation = side * 0.62
+            axe.addChild(shape(CGPath(roundedRect: CGRect(x: -6, y: -88, width: 12, height: 168), cornerWidth: 5, cornerHeight: 5, transform: nil),
+                               fill: wood, stroke: outline))
+            // Crescent axe head at the top of the handle, blade facing outward.
+            let head = CGMutablePath()
+            head.move(to: CGPoint(x: 4, y: 76))
+            head.addQuadCurve(to: CGPoint(x: 46 * side, y: 92), control: CGPoint(x: 26 * side, y: 70))
+            head.addQuadCurve(to: CGPoint(x: 46 * side, y: 34), control: CGPoint(x: 64 * side, y: 63))
+            head.addQuadCurve(to: CGPoint(x: 4, y: 48), control: CGPoint(x: 26 * side, y: 52))
+            head.closeSubpath()
+            axe.addChild(shape(head, fill: steel, stroke: outline))
+            root.addChild(axe)
+        }
+        // Horns curling up from behind the shield.
+        for side: CGFloat in [-1, 1] {
+            let horn = CGMutablePath()
+            horn.move(to: CGPoint(x: 30 * side, y: 22))
+            horn.addQuadCurve(to: CGPoint(x: 70 * side, y: 66), control: CGPoint(x: 72 * side, y: 22))
+            horn.addQuadCurve(to: CGPoint(x: 26 * side, y: 40), control: CGPoint(x: 52 * side, y: 36))
+            horn.closeSubpath()
+            root.addChild(shape(horn, fill: UIColor(red: 0.96, green: 0.9, blue: 0.76, alpha: 1), stroke: outline))
+        }
+        let shield = CGMutablePath()
+        shield.move(to: CGPoint(x: -44, y: 40))
+        shield.addLine(to: CGPoint(x: 44, y: 40))
+        shield.addLine(to: CGPoint(x: 44, y: -4))
+        shield.addQuadCurve(to: CGPoint(x: 0, y: -50), control: CGPoint(x: 40, y: -36))
+        shield.addQuadCurve(to: CGPoint(x: -44, y: -4), control: CGPoint(x: -40, y: -36))
+        shield.closeSubpath()
+        root.addChild(shape(shield, fill: UIColor(red: 0.72, green: 0.1, blue: 0.1, alpha: 1), stroke: UIColor(red: 1, green: 0.8, blue: 0.3, alpha: 1), width: 4))
+        // A cracked skull mark on the shield.
+        let skull = SKShapeNode(circleOfRadius: 15)
+        skull.fillColor = UIColor(white: 0.95, alpha: 1)
+        skull.strokeColor = outline
+        skull.lineWidth = 2
+        skull.position = CGPoint(x: 0, y: 8)
+        root.addChild(skull)
+        for side: CGFloat in [-1, 1] {
+            let eye = SKShapeNode(circleOfRadius: 4)
+            eye.fillColor = outline
+            eye.strokeColor = .clear
+            eye.position = CGPoint(x: 6 * side, y: 9)
+            root.addChild(eye)
+        }
+        return root
+    }
+
+    /// Gold crown with jewels over the victory ribbon.
+    static func makeVictoryCrown() -> SKNode {
+        let root = SKNode()
+        root.position = CGPoint(x: 0, y: 56)
+        let crown = CGMutablePath()
+        crown.move(to: CGPoint(x: -52, y: -18))
+        crown.addLine(to: CGPoint(x: -58, y: 30))
+        crown.addLine(to: CGPoint(x: -28, y: 6))
+        crown.addLine(to: CGPoint(x: 0, y: 40))
+        crown.addLine(to: CGPoint(x: 28, y: 6))
+        crown.addLine(to: CGPoint(x: 58, y: 30))
+        crown.addLine(to: CGPoint(x: 52, y: -18))
+        crown.closeSubpath()
+        root.addChild(shape(crown, fill: UIColor(red: 1, green: 0.78, blue: 0.16, alpha: 1), stroke: UIColor(white: 0.08, alpha: 1)))
+        for (x, y) in [(CGFloat(-58), CGFloat(30)), (0, 40), (58, 30)] {
+            let orb = SKShapeNode(circleOfRadius: 6)
+            orb.fillColor = UIColor(red: 1, green: 0.92, blue: 0.5, alpha: 1)
+            orb.strokeColor = UIColor(white: 0.08, alpha: 1)
+            orb.lineWidth = 2
+            orb.position = CGPoint(x: x, y: y)
+            root.addChild(orb)
+        }
+        for (x, c) in [(CGFloat(-26), UIColor(red: 0.2, green: 0.5, blue: 1, alpha: 1)), (0, UIColor(red: 0.9, green: 0.15, blue: 0.2, alpha: 1)),
+                       (26, UIColor(red: 0.2, green: 0.5, blue: 1, alpha: 1))] {
+            let gem = SKShapeNode(circleOfRadius: 6)
+            gem.fillColor = c
+            gem.strokeColor = UIColor(white: 0.08, alpha: 1)
+            gem.lineWidth = 2
+            gem.position = CGPoint(x: x, y: -4)
+            root.addChild(gem)
+        }
+        return root
     }
 }

@@ -56,8 +56,8 @@ extension GameScene {
         shake = max(shake, amount)
     }
 
-    func showBanner(text: String, subtitle: String = "", tone: Tone, arrows: Bool, duration: Double) {
-        banner.show(text: text, subtitle: subtitle, tone: tone, arrows: arrows, duration: duration,
+    func showBanner(text: String, subtitle: String = "", tone: Tone, arrows: Bool, emblem: BannerEmblem = .none, duration: Double) {
+        banner.show(text: text, subtitle: subtitle, tone: tone, arrows: arrows, emblem: emblem, duration: duration,
                     reduceMotion: config.reduceMotion)
     }
 

@@ -7,8 +7,10 @@ final class WorldMapper {
     /// World units per lane-space point across the road.
     let k: Float = 1.0 / 20.0
     /// World units per lane-space point along the road. Depth is stretched so the bridge
-    /// recedes far into the distance like the reference, while lanes keep their width.
-    let kz: Float = 1.0 / 11.0
+    /// recedes far into the distance like the reference, while lanes keep their width; with the
+    /// low camera this puts the lane-space horizon (where tiles and the horde enter) at the top
+    /// edge of the screen.
+    let kz: Float = 1.0 / 10.0
     var centerX: CGFloat = 201
     var squadY: CGFloat = 130
     var halfWidth: CGFloat = 201
@@ -20,6 +22,11 @@ final class WorldMapper {
     var roadHalf: Float { Float(halfWidth) * k }
     var laneEdge: Float { roadHalf * Float(Perspective.laneEdge) }
     func worldX(laneX: CGFloat) -> Float { Float(laneX - centerX) * k }
+
+    /// Inverse of `world` for a point on (or projected onto) the deck.
+    func lane(_ v: SCNVector3) -> CGPoint {
+        CGPoint(x: CGFloat(v.x / k) + centerX, y: squadY - CGFloat(v.z / kz))
+    }
 }
 
 enum WorldTheme {
@@ -106,11 +113,15 @@ final class World3D: GameEnvironment {
 
     // MARK: Camera and light
 
+    /// Share of the squad's sideways move the camera follows. The reference keeps its squad near
+    /// the middle of the screen and lets the bridge slide; the rest of the move shows on screen.
+    static let cameraFollow: Float = 0.55
+
     private func setupCamera() {
         let cam = SCNCamera()
-        // Portrait screen: fix the horizontal angle so both side lanes always fit.
+        // Portrait screen: fix the horizontal angle so the road's width is the same on every phone.
         cam.projectionDirection = .horizontal
-        cam.fieldOfView = 22
+        cam.fieldOfView = Self.fieldOfView
         cam.zNear = 0.5
         cam.zFar = 260
         cam.wantsHDR = true
@@ -120,10 +131,11 @@ final class World3D: GameEnvironment {
         cam.exposureOffset = 0
         cam.wantsExposureAdaptation = false
         cameraNode.camera = cam
-        // High, steep and long-lensed like the reference: the bridge runs off the top of the
-        // screen with little convergence, the squad sits in the lower quarter.
-        cameraNode.position = SCNVector3(0, 55, 14)
-        cameraNode.look(at: SCNVector3(0, 0, -12.8))
+        // Lower, closer and wider than a top-down view, like clip3: the deck fills the screen at
+        // the squad (lower third), the lanes converge to under half that width at the top edge,
+        // and the dark void shows either side of the far bridge.
+        cameraNode.position = Self.cameraPosition
+        cameraNode.look(at: Self.cameraTarget)
         cameraRig.addChildNode(cameraNode)
         scene.rootNode.addChildNode(cameraRig)
     }
@@ -157,10 +169,15 @@ final class World3D: GameEnvironment {
         scene.rootNode.addChildNode(ambNode)
     }
 
+    static let fieldOfView: CGFloat = 38
+    static let cameraPosition = SCNVector3(0, 28, 7)
+    static let cameraTarget = SCNVector3(0, 0, -11)
+
     static let voidGradient: UIImage = UIGraphicsImageRenderer(size: CGSize(width: 4, height: 256)).image { ctx in
-        let colors = [UIColor(red: 0.12, green: 0.17, blue: 0.24, alpha: 1).cgColor,
-                      UIColor(red: 0.05, green: 0.07, blue: 0.11, alpha: 1).cgColor,
-                      UIColor(red: 0.02, green: 0.03, blue: 0.05, alpha: 1).cgColor] as CFArray
+        // Night water far below: a faint blue haze at the horizon falling to near black.
+        let colors = [UIColor(red: 0.08, green: 0.11, blue: 0.16, alpha: 1).cgColor,
+                      UIColor(red: 0.035, green: 0.05, blue: 0.08, alpha: 1).cgColor,
+                      UIColor(red: 0.01, green: 0.015, blue: 0.03, alpha: 1).cgColor] as CFArray
         let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 0.45, 1])!
         ctx.cgContext.drawLinearGradient(g, start: .zero, end: CGPoint(x: 0, y: 256), options: [])
     }
@@ -186,9 +203,9 @@ final class World3D: GameEnvironment {
     private func buildBridge() {
         // Dark water-blue void: lighter toward the far end, near black under the bridge.
         scene.background.contents = Self.voidGradient
-        scene.fogColor = UIColor(red: 0.09, green: 0.13, blue: 0.19, alpha: 1)
-        scene.fogStartDistance = 85
-        scene.fogEndDistance = 150
+        scene.fogColor = UIColor(red: 0.06, green: 0.09, blue: 0.13, alpha: 1)
+        scene.fogStartDistance = 70
+        scene.fogEndDistance = 130
         let half = mapper.roadHalf
         let zMid = -length / 2 + 20
         // Deck: blue-grey cobbles, then a deep stone body that falls away into darkness.
@@ -368,8 +385,8 @@ final class World3D: GameEnvironment {
     }
 
     func setCamera(squadX: CGFloat, shake: CGPoint) {
-        // Follow the squad partway so both side lanes stay readable.
-        let target = mapper.worldX(laneX: squadX) * 0.2
+        // Follow the squad most of the way, like the reference's camera.
+        let target = mapper.worldX(laneX: squadX) * Self.cameraFollow
         cameraX += (target - cameraX) * 0.08
         let k = mapper.k
         cameraRig.position = SCNVector3(cameraX + Float(shake.x) * k, Float(shake.y) * k, 0)

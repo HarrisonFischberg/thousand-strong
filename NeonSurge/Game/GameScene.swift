@@ -166,7 +166,8 @@ final class GameScene: SKScene {
     /// Horizontal drag in screen points (used when touches come from SwiftUI, not SpriteKit).
     func drag(by dx: CGFloat) {
         autoplay = false
-        squadX = min(max(squadX + dx / p.halfWidth(squadY), -0.84), 0.84)
+        // The squad tracks the finger 1:1 on screen, whatever the camera's projection and follow.
+        squadX = min(max(squadX + dx / (p.halfWidth(squadY) * art.dragScale(atLaneY: squadY)), -0.84), 0.84)
     }
 
     override func didChangeSize(_ oldSize: CGSize) {
@@ -197,7 +198,7 @@ final class GameScene: SKScene {
             adopt(n, z: 30)
             unitNodes.append(n)
         }
-        unitSlots = Self.formationSlots(count: Self.renderCap, spacing: 19)
+        unitSlots = Self.formationSlots(count: Self.renderCap, spacing: 11)
 
         shield.node.zPosition = 29
         world.addChild(shield.node)
@@ -343,7 +344,7 @@ final class GameScene: SKScene {
             AudioManager.shared.play(.lose)
             Haptics.shared.play(.lose)
             art.playDefeat(at: CGPoint(x: p.x(squadX, squadY), y: squadY))
-            showBanner(text: "DEFEAT", tone: .squad, arrows: false, duration: 1.4)
+            showBanner(text: "DEFEAT", tone: .squad, arrows: false, emblem: .defeat, duration: 1.4)
             bigExplosion(at: CGPoint(x: p.x(squadX, squadY), y: squadY), tone: .squad)
             return
         }
@@ -355,7 +356,7 @@ final class GameScene: SKScene {
             coinsRaw += Double(config.level.clearBonus + config.level.bossBonus)
             AudioManager.shared.play(.win)
             Haptics.shared.play(.win)
-            showBanner(text: "VICTORY", tone: .reward, arrows: false, duration: 1.2)
+            showBanner(text: "VICTORY", tone: .reward, arrows: false, emblem: .victory, duration: 1.2)
         }
     }
 
@@ -363,7 +364,7 @@ final class GameScene: SKScene {
         let ratio = Double(squadCount) / Double(max(peakSquad, 1))
         let stars = won ? (ratio >= 0.6 ? 3 : ratio >= 0.3 ? 2 : 1) : 0
         let result = RunResult(level: config.level.number, won: won, stars: stars,
-                               coins: Int(coinsRaw * config.coinBonus), squadLeft: squadCount, kills: kills)
+                               coins: Int(coinsRaw * config.coinBonus), squadLeft: won ? squadCount : 0, kills: kills)
         gameDelegate?.scene(self, finished: result)
     }
 

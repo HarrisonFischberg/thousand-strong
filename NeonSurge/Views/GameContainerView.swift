@@ -74,16 +74,22 @@ private struct HUDView: View {
         VStack(spacing: 8) {
             HStack(alignment: .center, spacing: 12) {
                 IconButton(symbol: "pause.fill", label: "Pause", action: pause)
-                VStack(spacing: 4) {
+                // Level and progress sit on their own dark plate so the bar never reads as
+                // cutting through the horde behind it.
+                VStack(spacing: 5) {
                     Text("LEVEL \(level.number)")
                         .font(.neon(.caption, weight: .heavy))
                         .tracking(2)
                         .foregroundStyle(.white)
                     ProgressView(value: s.progress)
                         .tint(.neonCyan)
-                        .frame(maxWidth: 140)
+                        .frame(width: 120)
                         .accessibilityLabel("Level progress")
                 }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 7)
+                .background(Capsule().fill(Color.black.opacity(0.62)))
+                .overlay(Capsule().stroke(Color.white.opacity(0.14), lineWidth: 1))
                 .frame(maxWidth: .infinity)
                 CoinBadge(coins: s.coins)
             }
@@ -125,6 +131,16 @@ private struct HUDView: View {
         }
         .padding(.horizontal, 14)
         .padding(.top, 4)
+        // A dark scrim under the status bar and HUD row: the 3D scene fades into the night sky
+        // there instead of the horde running under the controls.
+        .background(alignment: .top) {
+            LinearGradient(colors: [Color.black.opacity(0.78), Color.black.opacity(0.45), .clear],
+                           startPoint: .top, endPoint: .bottom)
+                .frame(height: 150)
+                .ignoresSafeArea(edges: .top)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 }

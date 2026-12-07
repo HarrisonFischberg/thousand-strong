@@ -28,6 +28,9 @@ protocol GameArt: AnyObject {
     func perspective(for size: CGSize) -> Perspective
     /// True when the art draws the boss health bar in-world (the SwiftUI HUD then hides its own).
     var drawsBossHealthBar: Bool { get }
+    /// Screen points the squad moves on screen per lane-space point it moves sideways at lane
+    /// depth `y` (after any camera follow), so drags can track the finger 1:1.
+    func dragScale(atLaneY y: CGFloat) -> CGFloat
     /// Optional fast paths: return true if the art handled the effect itself
     /// (e.g. with a GPU particle system) so logic skips its pooled particles.
     func emitBurst(at point: CGPoint, count: Int, tone: Tone, speed: CGFloat) -> Bool
@@ -39,7 +42,7 @@ protocol GameArt: AnyObject {
     func makeEnemy() -> SKNode
     /// One block of the marching horde carpet (`HordeBlock.cols` x `HordeBlock.rows` figures).
     func makeHordeBlock() -> HordeVisual
-    /// A wooden wall panel across one side lane, with its HP on a plate.
+    /// One segment of the wooden wall across the bridge (a side lane or the middle), with its HP on a plate.
     func makeGate() -> GateVisual
     /// Where the boss settles, as fractions of the screen height (target, closest).
     var bossDepth: (target: CGFloat, closest: CGFloat) { get }
@@ -77,6 +80,7 @@ protocol GameEnvironment: AnyObject {
 extension GameArt {
     func perspective(for size: CGSize) -> Perspective { Perspective(size: size) }
     var drawsBossHealthBar: Bool { false }
+    func dragScale(atLaneY y: CGFloat) -> CGFloat { 1 }
     func emitBurst(at point: CGPoint, count: Int, tone: Tone, speed: CGFloat) -> Bool { false }
     func emitSmoke(at point: CGPoint) -> Bool { false }
     func setSquadWeapon(_ weapon: Weapon) {}
@@ -98,6 +102,8 @@ protocol HordeVisual: AnyObject {
 @MainActor
 protocol GateVisual: AnyObject {
     var node: SKNode { get }
+    /// `side` is -1 / +1 for a side-lane panel, 0 for the gate across the middle lane.
+    /// `hp` / `maxHP` are display HP (the number on the plate).
     func update(y: CGFloat, side: CGFloat, hp: Double, maxHP: Double, perspective: Perspective)
     /// Burst apart and hide.
     func shatter()
@@ -130,7 +136,14 @@ protocol BossVisual: AnyObject {
     var node: SKNode { get }
     /// Collision radius in points for a given display scale (logic uses it as an ellipse).
     func hitRadius(depthScale: CGFloat) -> CGFloat
+    /// `health` / `maxHealth` are display HP (the number drawn on the bar).
     func update(dt: CGFloat, time: Double, depthScale: CGFloat, hitFlash: Bool, health: Double, maxHealth: Double)
+    /// Ground slam: a shockwave ring at the boss's feet.
+    func slam()
+}
+
+extension BossVisual {
+    func slam() {}
 }
 
 enum BeamState { case off, warning, firing }
@@ -158,7 +171,12 @@ protocol SquadBadgeVisual: AnyObject {
 protocol BannerVisual: AnyObject {
     var node: SKNode { get }
     func layout(size: CGSize)
-    func show(text: String, subtitle: String, tone: Tone, arrows: Bool, duration: Double, reduceMotion: Bool)
+    func show(text: String, subtitle: String, tone: Tone, arrows: Bool, emblem: BannerEmblem, duration: Double, reduceMotion: Bool)
+}
+
+/// Crest drawn behind an end-of-level ribbon.
+enum BannerEmblem {
+    case none, victory, defeat
 }
 
 @MainActor

@@ -40,9 +40,13 @@ extension GameScene {
 
     func updateEnemies(_ dt: CGFloat) {
         let homeStart = p.horizonY * 0.6
+        let hold = hordeHoldY
         for e in enemies.active where e.isAlive {
             let sc = p.scale(e.y)
+            let before = e.y
             e.y -= e.speed * sc * dt
+            // Brutes and minions behind the gate wait there with the horde.
+            if let hold, before >= hold, abs(e.wx) < Perspective.laneEdge { e.y = max(e.y, hold) }
             e.phase += dt * 3
             // Ranks hold formation; only boss minions (spawned off-grid) drift toward the squad.
             if e.kind == .runner, e.y < homeStart {
@@ -172,7 +176,8 @@ extension GameScene {
         s.halfWidth = laneW * 0.46
         s.node.position = CGPoint(x: s.sx, y: s.y)
         s.node.zPosition = 14 + (1 - p.t(s.y))
-        s.visual.update(hp: s.hp, maxHP: s.maxHP, laneWidth: laneW, depthScale: p.scale(s.y))
+        s.visual.update(hp: Double(config.level.displayHP(s.hp)), maxHP: Double(config.level.displayHP(s.maxHP)),
+                        laneWidth: laneW, depthScale: p.scale(s.y))
     }
 
     func updateSideItems(_ dt: CGFloat) {
@@ -188,10 +193,11 @@ extension GameScene {
             layoutSide(s)
             s.damageTextTimer -= dt
             if s.pendingDamage > 0, s.damageTextTimer <= 0 {
-                // Numbered tiles show their own count; only plated pickups need a damage readout.
-                if !s.item.isUnitItem { floatText("-\(Int(s.pendingDamage.rounded(.up)))", at: CGPoint(x: s.sx, y: s.y + 26), tone: .reward, size: 14) }
+                // Numbered tiles show their own count; only plated pickups need a damage readout,
+                // summed over 0.6 s so a volley doesn't stack a column of "-1"s over the lane.
+                if !s.item.isUnitItem { floatText("-\(max(1, Int((s.pendingDamage * config.level.displayScale).rounded())))", at: CGPoint(x: s.sx, y: s.y + 26), tone: .reward, size: 14) }
                 s.pendingDamage = 0
-                s.damageTextTimer = 0.18
+                s.damageTextTimer = 0.6
             }
             if s.y < squadY + 22, s.y > squadY - 14, abs(s.sx - squadScreenX) < s.halfWidth + 22 {
                 collect(s, byShooting: false)

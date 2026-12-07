@@ -30,7 +30,9 @@ final class BossState {
     var damageTextTimer = 0.0
     var flashTimer: CGFloat = 0
     var beams: [BossBeam] = []
-    var entered: Bool { y <= targetY + 1 }
+    /// Reached its standing spot (behind the gate, or out on the bridge) and started fighting.
+    var entered = false
+    var attacks = 0
 
     init(kind: BossKind, hp: Double, visual: BossVisual, y: CGFloat, targetY: CGFloat, minY: CGFloat) {
         self.kind = kind
@@ -67,11 +69,15 @@ extension GameScene {
         guard let b = boss else { return }
         b.time += dt
         let fdt = CGFloat(dt)
-        if b.entered {
-            b.targetY = max(b.minY, b.targetY - 2.5 * fdt)
-            b.y = b.targetY
+        // The boss strides in, then edges slowly closer; a standing gate keeps it behind the wall
+        // (it still attacks over it), and once the gate is down it strides on to its spot.
+        let stand = max(b.targetY, (hordeHoldY ?? 0) + 8)
+        if b.y > stand + 0.5 {
+            b.y = max(stand, b.y - 110 * fdt)
         } else {
-            b.y = max(b.targetY, b.y - 110 * fdt)
+            b.y = stand
+            b.entered = true
+            b.targetY = max(b.minY, b.targetY - 2.5 * fdt)
         }
         b.wx = sin(CGFloat(b.time) * 0.45) * 0.38
         let sc = p.scale(b.y)
@@ -79,11 +85,14 @@ extension GameScene {
         b.node.position = CGPoint(x: p.x(b.wx, b.y), y: b.y)
         b.node.setScale(sc)
         if b.flashTimer > 0 { b.flashTimer -= fdt }
-        b.visual.update(dt: fdt, time: b.time, depthScale: sc, hitFlash: b.flashTimer > 0, health: max(b.hp, 0), maxHealth: b.maxHP)
+        // The bar and its number both run on display HP (see LevelDef.displayScale).
+        let level = config.level
+        b.visual.update(dt: fdt, time: b.time, depthScale: sc, hitFlash: b.flashTimer > 0,
+                        health: Double(level.displayHP(b.hp)), maxHealth: Double(level.displayHP(b.maxHP)))
 
         b.damageTextTimer -= dt
         if b.pendingDamage > 0, b.damageTextTimer <= 0 {
-            floatText("-\(Int(b.pendingDamage.rounded()))",
+            floatText("-\(max(1, Int((b.pendingDamage * level.displayScale).rounded())))",
                       at: CGPoint(x: b.node.position.x + .random(in: -24...24), y: b.y - b.hitRadius * 0.2),
                       tone: .reward, size: 17)
             b.pendingDamage = 0
@@ -97,13 +106,33 @@ extension GameScene {
         let origin = CGPoint(x: b.node.position.x, y: b.y - b.hitRadius * 0.7)
         switch b.kind {
         case .prismWarden:
-            if b.attackTimer <= 0 { b.attackTimer = 2.0; fireFan(from: origin, count: 5, spread: 0.55, speed: 230) }
+            // The ogre throws a fan of rocks, and every third swing slams the bridge: a shockwave
+            // ring and a telegraphed beam (red ground warning, then the blue strike) at the squad.
+            if b.attackTimer <= 0 {
+                b.attackTimer = 2.0
+                b.attacks += 1
+                if b.attacks % 3 == 0 {
+                    slam(b)
+                    startBeam(b, x: p.x(squadX, squadY))
+                } else {
+                    fireFan(from: origin, count: 5, spread: 0.55, speed: 230)
+                }
+            }
         case .hiveMother:
-            if b.attackTimer <= 0 { b.attackTimer = 3.2; spawnMinions(around: b, count: 7, kind: .runner) }
+            if b.attackTimer <= 0 {
+                b.attackTimer = 3.2
+                b.attacks += 1
+                spawnMinions(around: b, count: 7, kind: .runner)
+                if b.attacks % 2 == 0 {
+                    slam(b)
+                    startBeam(b, x: p.x(squadX, squadY))
+                }
+            }
             if b.secondaryTimer <= 0 { b.secondaryTimer = 2.2; fireFan(from: origin, count: 3, spread: 0.25, speed: 250) }
         case .lancerArray:
             if b.attackTimer <= 0 {
                 b.attackTimer = 2.8
+                slam(b)
                 startBeam(b, x: p.x(squadX, squadY))
                 startBeam(b, x: p.x(CGFloat.random(in: -0.8...0.8), squadY))
             }
@@ -124,6 +153,13 @@ extension GameScene {
                 spawnMinions(around: b, count: 6, kind: .grunt)
             }
         }
+    }
+
+    /// Ground slam: shockwave ring at the boss's feet and a jolt of camera shake.
+    private func slam(_ b: BossState) {
+        b.visual.slam()
+        addShake(6)
+        AudioManager.shared.play(.bossHit)
     }
 
     func damageBoss(_ amount: Double, at pt: CGPoint) {

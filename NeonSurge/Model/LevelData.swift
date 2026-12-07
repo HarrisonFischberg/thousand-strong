@@ -79,6 +79,30 @@ struct LevelDef {
     /// Rough total threat, used to check that the table ramps up.
     var threat: Double { Double(enemyCount) * enemyHP * enemySpeed / 60 + bossHP }
 
+    /// HP of the wooden gate across the middle lane that holds the horde back until the squad
+    /// shoots it down (0 = the horde marches straight in). Scales with the side panels, and on
+    /// boss levels is kept to at least 0.3 of the boss so both read on one display scale.
+    var hordeWallHP: Double {
+        guard gateHP > 0 else { return 0 }
+        return max(Double(gateHP) * 8, bossHP * 0.3)
+    }
+
+    /// Display factor for every HP number and bar in the level (walls, side plates, boss bar,
+    /// damage numbers): internal HP times this. The horde gate always reads 240 + 5 per level at
+    /// full health, like the reference's 300-ish plates, and with `hordeWallHP` floored at 0.3 of
+    /// the boss, bosses read 140-999. Display only: balance runs on the raw values.
+    var displayScale: Double {
+        let wall = hordeWallHP > 0 ? hordeWallHP : max(Double(gateHP) * 8, 1)
+        return Double(240 + 5 * number) / wall
+    }
+
+    /// An internal HP value as shown on screen. Anything still standing shows at least 1.
+    func displayHP(_ raw: Double) -> Int {
+        guard raw > 0 else { return 0 }
+        // The epsilon keeps a full bar from reading one over (245.0000001 -> 246).
+        return max(1, Int((raw * displayScale - 1e-6).rounded(.up)))
+    }
+
     var clearBonus: Int { 15 + number * 8 }
     var bossBonus: Int { boss.map { 60 * ($0.rawValue + 1) } ?? 0 }
 }

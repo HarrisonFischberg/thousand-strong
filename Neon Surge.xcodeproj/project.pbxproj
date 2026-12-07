@@ -39,6 +39,7 @@
 		5C2E0838E5503644EDB77FC8 /* LevelDataTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47FF3D578561D030D1AB588B /* LevelDataTests.swift */; };
 		5F509F5557AF33AB944C6ABB /* colossus_punch.pose in Resources */ = {isa = PBXBuildFile; fileRef = 1C5BA093716FE23066A8BAAF /* colossus_punch.pose */; };
 		6DC0BE5CE5A8F2A832DC7000 /* BalanceTraceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43686CAFC8713792C507452A /* BalanceTraceTests.swift */; };
+		6E7E04B048123416005FE35A /* WallAndCameraTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D95962FC2CECA5B4EFDCD49 /* WallAndCameraTests.swift */; };
 		72627889CEE797C574DFBD78 /* Overlay3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = 777F365089E0E0953BAB365D /* Overlay3D.swift */; };
 		74B1104FABF1D65FDAF00AEE /* metal.png in Resources */ = {isa = PBXBuildFile; fileRef = 6C0EBA6063AB7D0DADEBF8E6 /* metal.png */; };
 		80BA8968275136B41C283371 /* skin_rocketeer.png in Resources */ = {isa = PBXBuildFile; fileRef = C636516EC084A58485550080 /* skin_rocketeer.png */; };
@@ -121,6 +122,7 @@
 		82FB677E64607424157EE53E /* zombie_death.pose */ = {isa = PBXFileReference; path = zombie_death.pose; sourceTree = "<group>"; };
 		8374D72703199335C9FF1667 /* skin_knight.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = skin_knight.png; sourceTree = "<group>"; };
 		89902673EF628C06A2D30607 /* SideLaneTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SideLaneTests.swift; sourceTree = "<group>"; };
+		8D95962FC2CECA5B4EFDCD49 /* WallAndCameraTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallAndCameraTests.swift; sourceTree = "<group>"; };
 		92E5A9799C7C84188BD4C52A /* crate_wood.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = crate_wood.png; sourceTree = "<group>"; };
 		93DBD2FC893B98114B840C7A /* Game3DView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Game3DView.swift; sourceTree = "<group>"; };
 		9A3086BA58E70B10D3908682 /* asphalt.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = asphalt.png; sourceTree = "<group>"; };
@@ -247,6 +249,7 @@
 				47FF3D578561D030D1AB588B /* LevelDataTests.swift */,
 				0DC81A9BD518B3ED160E3647 /* ProgressTests.swift */,
 				89902673EF628C06A2D30607 /* SideLaneTests.swift */,
+				8D95962FC2CECA5B4EFDCD49 /* WallAndCameraTests.swift */,
 			);
 			path = NeonSurgeTests;
 			sourceTree = "<group>";
@@ -436,6 +439,7 @@
 				5C2E0838E5503644EDB77FC8 /* LevelDataTests.swift in Sources */,
 				27E1B0722CD42E6F8C6AAF3C /* ProgressTests.swift in Sources */,
 				1CB0553DF3760863975BBD29 /* SideLaneTests.swift in Sources */,
+				6E7E04B048123416005FE35A /* WallAndCameraTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

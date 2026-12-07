@@ -94,8 +94,10 @@ extension GameScene {
         let total = config.level.enemyCount
         guard hordeSpawned < total else { return }
         if hordeSpawned == 0 {
-            // The carpet is already on the bridge when the level opens, its front well up the road.
-            var y = squadY + (p.horizonY - squadY) * 0.4
+            // The carpet is already on the bridge when the level opens, its front well up the road
+            // (packed up against the gate when the level has one).
+            buildWallLine()
+            var y = max(squadY + (p.horizonY - squadY) * 0.4, hordeHoldY ?? 0)
             while y < p.horizonY, hordeSpawned < total {
                 y = spawnHordeBlock(at: y)
             }
@@ -145,7 +147,10 @@ extension GameScene {
         // When the squad has cut the carpet back to the far end of the bridge, the ranks behind
         // hurry forward so the road never sits empty (and the boss isn't kept waiting).
         let far = hordeFrontY - squadY > (p.horizonY - squadY) * 0.4
-        let step = hordeSpeed * dt * (far ? 3 : 1)
+        var step = hordeSpeed * dt * (far ? 3 : 1)
+        // A standing gate holds the whole carpet: it stops with its front rank at the gate
+        // and nothing advances until the squad shoots the gate down.
+        if let hold = hordeHoldY { step = max(0, min(step, hordeFrontY - hold)) }
         let contact = squadY + 8
         for block in horde {
             block.y -= step
