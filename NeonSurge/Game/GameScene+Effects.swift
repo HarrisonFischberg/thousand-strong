@@ -35,8 +35,11 @@ extension GameScene {
         emitSparks(at: pt, count: 40, tone: tone, speed: 320)
     }
 
-    func floatText(_ text: String, at pt: CGPoint, tone: Tone, size: CGFloat) {
-        guard let t = texts.spawn() else { return }
+    @discardableResult
+    func floatText(_ text: String, at pt: CGPoint, tone: Tone, size: CGFloat) -> FloatText? {
+        guard let t = texts.spawn() else { return nil }
+        textSerial += 1
+        t.serial = textSerial
         t.visual.set(text: text, tone: tone, size: size)
         // Keep the whole label on screen (pickup names pop up beside a squad at the lane edge).
         let half = min(CGFloat(text.count) * size * 0.32 + 8, self.size.width / 2)
@@ -44,6 +47,7 @@ extension GameScene {
         t.node.alpha = 1
         t.node.isHidden = false
         t.life = 0.9
+        return t
     }
 
     func flashScreen() {

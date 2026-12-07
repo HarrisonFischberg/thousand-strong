@@ -10,7 +10,7 @@ final class WorldMapper {
     /// recedes far into the distance like the reference, while lanes keep their width; with the
     /// low camera this puts the lane-space horizon (where tiles and the horde enter) at the top
     /// edge of the screen.
-    let kz: Float = 1.0 / 10.0
+    let kz: Float = 0.07
     var centerX: CGFloat = 201
     var squadY: CGFloat = 130
     var halfWidth: CGFloat = 201
@@ -131,9 +131,8 @@ final class World3D: GameEnvironment {
         cam.exposureOffset = 0
         cam.wantsExposureAdaptation = false
         cameraNode.camera = cam
-        // Lower, closer and wider than a top-down view, like clip3: the deck fills the screen at
-        // the squad (lower third), the lanes converge to under half that width at the top edge,
-        // and the dark void shows either side of the far bridge.
+        // Like clip3: the deck overfills the screen at the squad (lower third), the wall spans
+        // it edge to edge, and the dark void shows either side of the far bridge.
         cameraNode.position = Self.cameraPosition
         cameraNode.look(at: Self.cameraTarget)
         cameraRig.addChildNode(cameraNode)
@@ -169,9 +168,12 @@ final class World3D: GameEnvironment {
         scene.rootNode.addChildNode(ambNode)
     }
 
-    static let fieldOfView: CGFloat = 38
-    static let cameraPosition = SCNVector3(0, 28, 7)
-    static let cameraTarget = SCNVector3(0, 0, -11)
+    /// Framed on clip3: squad a little under a third of the way up, the wall a little above the
+    /// middle and spanning the screen, the far bridge narrowing to under three quarters of that
+    /// at the top edge with the void either side.
+    static let fieldOfView: CGFloat = 27
+    static let cameraPosition = SCNVector3(0, 32, 12)
+    static let cameraTarget = SCNVector3(0, 0, -9)
 
     static let voidGradient: UIImage = UIGraphicsImageRenderer(size: CGSize(width: 4, height: 256)).image { ctx in
         // Night water far below: a faint blue haze at the horizon falling to near black.
@@ -211,7 +213,8 @@ final class World3D: GameEnvironment {
         // Deck: blue-grey cobbles, then a deep stone body that falls away into darkness.
         let deckW = half * 2
         // Pale lavender-grey flagstones with soft grout, like the reference deck.
-        let deck = scrolling("stone", u: deckW / 8, v: length / 8)
+        // Big flagstones like clip3's deck (one texture repeat per 12 world units).
+        let deck = scrolling("stone", u: deckW / 12, v: length / 12)
         deck.emission.contents = UIColor(red: 0.36, green: 0.34, blue: 0.40, alpha: 1)
         box(deckW, 0.2, length, deck, at: SCNVector3(0, -0.1, zMid))
         let body = Mat.textured("stone_wall", repeatU: 2, repeatV: length / 2)

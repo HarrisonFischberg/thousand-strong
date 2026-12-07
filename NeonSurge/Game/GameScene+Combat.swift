@@ -76,11 +76,18 @@ extension GameScene {
         guard fireAccumulator >= 1 else { return }
         aimBuffer.removeAll(keepingCapacity: true)
         if abs(squadX) < Perspective.laneEdge {
-            hordeFront(into: &aimBuffer)
-            frontRanks(into: &aimBuffer)
-            // Volleys converge on the boss once it has stepped onto the bridge.
-            if let boss, boss.entered, boss.hp > 0 {
-                aimBuffer.append(contentsOf: repeatElement(CGPoint(x: boss.node.position.x, y: boss.y), count: max(2, aimBuffer.count / 2)))
+            if standingWall(side: 0) != nil {
+                // Everything behind a standing gate is out of reach: volleys pound the gate
+                // (and anything already in front of it) until it falls.
+                frontRanks(into: &aimBuffer)
+                gateAimPoints(into: &aimBuffer)
+            } else {
+                hordeFront(into: &aimBuffer)
+                frontRanks(into: &aimBuffer)
+                // Volleys converge on the boss once it has stepped onto the bridge.
+                if let boss, boss.entered, boss.hp > 0 {
+                    aimBuffer.append(contentsOf: repeatElement(CGPoint(x: boss.node.position.x, y: boss.y), count: max(2, aimBuffer.count / 2)))
+                }
             }
         }
         let front = aimBuffer
@@ -112,10 +119,25 @@ extension GameScene {
         if firedThisFrame > 0 { AudioManager.shared.play(.shot) }
     }
 
+    /// Points spread along the middle gate, around the squad's line of fire.
+    func gateAimPoints(into out: inout [CGPoint]) {
+        let y = wallY
+        let span = Perspective.laneEdge - 0.1
+        for k in 0..<7 {
+            let wx = min(max(squadX + CGFloat(k - 3) * 0.08, -span), span)
+            out.append(CGPoint(x: p.x(wx, y), y: y))
+        }
+    }
+
+    /// True for a point the standing middle gate hides: in the middle lane, at or behind the wall line.
+    func isBehindGate(wx: CGFloat, y: CGFloat) -> Bool {
+        y >= wallY && abs(wx) < Perspective.laneEdge && standingWall(side: 0) != nil
+    }
+
     /// Appends screen positions of up to 12 of the closest enemies ahead of the squad.
     func frontRanks(into out: inout [CGPoint]) {
         let base = out.count
-        for e in enemies.active where e.isAlive && e.y > squadY + 20 {
+        for e in enemies.active where e.isAlive && e.y > squadY + 20 && !isBehindGate(wx: e.wx, y: e.y) {
             let pt = CGPoint(x: p.x(e.wx, e.y), y: e.y)
             if out.count - base < 12 {
                 out.append(pt)
@@ -156,7 +178,8 @@ extension GameScene {
                 despawn(b)
                 continue
             }
-            // A standing wall panel shields the tiles queued behind it.
+            // A standing wall panel shields the tiles queued behind it, and the middle gate
+            // shields the horde, its brutes and the boss: it is resolved before anything else.
             if hitGate(b, prevY: prevY) { despawn(b); continue }
             if hitSideItem(b) || hitBoss(b) { continue }
             hitEnemies(b)
@@ -185,6 +208,8 @@ extension GameScene {
 
     private func hitBoss(_ b: Bullet) -> Bool {
         guard let boss, boss.hp > 0 else { return false }
+        // Waiting behind the standing gate, the boss can't be hit at all (shots pass to the gate).
+        if standingWall(side: 0) != nil, boss.y >= wallY { return false }
         let dx = (b.x - boss.node.position.x) / boss.hitRadius
         let dy = (b.y - boss.node.position.y) / (boss.hitRadius * 0.8)
         guard dx * dx + dy * dy < 1 else { return false }
@@ -200,7 +225,7 @@ extension GameScene {
         for r in max(row - 1, 0)...min(row + 1, bins.count - 1) {
             for idx in bins[r] {
                 let e = list[idx]
-                guard e.isAlive else { continue }
+                guard e.isAlive, !isBehindGate(wx: e.wx, y: e.y) else { continue }
                 let rad = e.radius * p.scale(e.y)
                 guard abs(e.sx - b.x) < rad + 4, abs(e.y - b.y) < rad + 10 else { continue }
                 if b.splash > 0 {
@@ -232,7 +257,7 @@ extension GameScene {
         for r in r0...r1 {
             for idx in bins[r] {
                 let e = list[idx]
-                guard e.isAlive else { continue }
+                guard e.isAlive, !isBehindGate(wx: e.wx, y: e.y) else { continue }
                 let dx = e.sx - pt.x, dy = e.y - pt.y
                 if dx * dx + dy * dy < radius * radius {
                     e.hp -= damage

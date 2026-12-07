@@ -5,7 +5,7 @@ import SpriteKit
 /// figures cost a few objects instead of hundreds of nodes. Row 0 is the front rank.
 @MainActor
 final class HordeBlock {
-    nonisolated static let cols = 22
+    nonisolated static let cols = 28
     nonisolated static let rows = 6
     nonisolated static let count = cols * rows
     nonisolated static let rowSpacing: CGFloat = 5
@@ -49,8 +49,8 @@ extension GameScene {
     /// The carpet advances slower than the side lanes so the squad has time to grow.
     /// `-stress` marches it three times as fast so the whole horde is on screen at once.
     var hordeSpeed: CGFloat { CGFloat(config.level.enemySpeed) * 0.42 * (config.stress ? 3 : 1) }
-    /// The carpet fills the middle lane with a strip of bare stone either side, like the reference.
-    nonisolated static var hordeSpan: CGFloat { Perspective.laneEdge - 0.08 }
+    /// The carpet fills the middle lane right up to the tile columns, like the reference.
+    nonisolated static var hordeSpan: CGFloat { Perspective.laneEdge - 0.04 }
     /// The carpet is dense: each figure is a small share of the threat and of the loot.
     static let figureContactDamage = 1.0 / 6
     static let figureCoins = 0.25 / 12
@@ -73,19 +73,20 @@ extension GameScene {
 
     var hordeFrontY: CGFloat { horde.map(\.frontY).min() ?? .infinity }
 
-    /// Brutes that march with the horde: one per `tankEvery * 24` figures of each block.
-    static func tanks(inBlockOf n: Int, level: LevelDef) -> Int {
-        level.tankEvery > 0 ? n / (level.tankEvery * 24) : 0
+    /// Horde figures per brute: brutes march with the horde at one per `tankEvery * 30` figures,
+    /// counted across the whole horde (not per block, so a block smaller than that still gets
+    /// its share and every level with `tankEvery > 0` fields them).
+    static func figuresPerTank(_ level: LevelDef) -> Int { level.tankEvery * 30 }
+
+    /// Brutes leading the block of `n` figures that follows `spawned` figures already fielded.
+    static func tanks(inBlockOf n: Int, after spawned: Int, level: LevelDef) -> Int {
+        guard level.tankEvery > 0 else { return 0 }
+        let per = figuresPerTank(level)
+        return (spawned + n) / per - spawned / per
     }
 
     static func plannedTanks(_ level: LevelDef) -> Int {
-        var left = level.enemyCount, total = 0
-        while left > 0 {
-            let n = min(HordeBlock.count, left)
-            total += tanks(inBlockOf: n, level: level)
-            left -= n
-        }
-        return total
+        level.tankEvery > 0 ? level.enemyCount / figuresPerTank(level) : 0
     }
 
     // MARK: Spawning
@@ -123,15 +124,15 @@ extension GameScene {
             world.addChild(block.visual.node)
         }
         let n = min(HordeBlock.count, config.level.enemyCount - hordeSpawned)
+        let tanks = Self.tanks(inBlockOf: n, after: hordeSpawned, level: config.level)
         hordeSpawned += n
         block.y = y
         block.reset(figures: n, hp: config.level.enemyHP)
         block.visual.setHidden(false)
         horde.append(block)
         // Armored brutes lead some blocks.
-        let tanks = Self.tanks(inBlockOf: n, level: config.level)
         for k in 0..<tanks {
-            let c = (k * 7 + hordeSpawned) % HordeBlock.cols
+            let c = (k * 7 + hordeSpawned / HordeBlock.count * 5) % HordeBlock.cols
             if let e = spawnEnemy(kind: .tank, wx: hordeWX(c), y: y - 4) {
                 e.speed = hordeSpeed
             } else {
@@ -203,6 +204,8 @@ extension GameScene {
     /// figures behind it in the same column, so a big squad's volleys mow down several ranks.
     /// Swept: a fast bullet that crossed a whole block this frame still hits it.
     func hitHorde(_ b: Bullet, prevY: CGFloat) -> Bool {
+        // The carpet waits behind the standing gate, out of reach.
+        guard standingWall(side: 0) == nil else { return false }
         for block in horde where block.alive > 0 {
             guard b.y >= block.y - 10, prevY <= block.backY else { continue }
             guard let c = hordeColumn(wx: p.wx(screenX: b.x, y: b.y)) else { return false }
@@ -241,6 +244,7 @@ extension GameScene {
     static let splashBudget = 1.2
 
     func explodeHorde(at pt: CGPoint, radius full: CGFloat, damage: Double) {
+        guard standingWall(side: 0) == nil else { return }
         let radius = full * 0.7
         let r2 = radius * radius
         var caught = 0

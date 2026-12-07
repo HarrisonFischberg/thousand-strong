@@ -205,9 +205,17 @@ extension GameScene {
     }
 
     private func spawnMinions(around b: BossState, count: Int, kind: EnemyKind) {
+        // While the gate stands the minions crowd in behind it with the horde, not in front of it.
+        let hold = hordeHoldY
+        let span = Perspective.laneEdge - 0.06
         for i in 0..<count {
-            let wx = b.wx + (CGFloat(i) / CGFloat(max(count - 1, 1)) - 0.5) * 0.6
-            spawnEnemy(kind: kind, wx: wx, y: b.y - b.hitRadius * 0.5)
+            var wx = b.wx + (CGFloat(i) / CGFloat(max(count - 1, 1)) - 0.5) * 0.6
+            var y = b.y - b.hitRadius * 0.5
+            if let hold {
+                y = max(y, hold)
+                wx = min(max(wx, -span), span)
+            }
+            spawnEnemy(kind: kind, wx: wx, y: y)
         }
     }
 

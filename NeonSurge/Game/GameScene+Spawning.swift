@@ -45,13 +45,16 @@ extension GameScene {
             let sc = p.scale(e.y)
             let before = e.y
             e.y -= e.speed * sc * dt
-            // Brutes and minions behind the gate wait there with the horde.
-            if let hold, before >= hold, abs(e.wx) < Perspective.laneEdge { e.y = max(e.y, hold) }
+            // Brutes and minions behind the gate wait there with the horde, inside the middle lane
+            // (a runner homing on a squad in a side lane must not slip round the gate's end).
+            let held = hold.map { before >= $0 && abs(e.wx) < Perspective.laneEdge } ?? false
+            if held, let hold { e.y = max(e.y, hold) }
             e.phase += dt * 3
             // Ranks hold formation; only boss minions (spawned off-grid) drift toward the squad.
-            if e.kind == .runner, e.y < homeStart {
+            if e.kind == .runner, e.y < homeStart, !held {
                 e.wx += (squadX - e.wx) * 0.25 * dt
             }
+            if held { e.wx = min(max(e.wx, -(Perspective.laneEdge - 0.06)), Perspective.laneEdge - 0.06) }
             e.wx = min(max(e.wx + sin(e.phase) * 0.01 * dt, -0.95), 0.95)
             e.sx = p.x(e.wx, e.y)
             e.node.position = CGPoint(x: e.sx, y: e.y)
@@ -119,18 +122,22 @@ extension GameScene {
         if let y = powerLaneNextY, !held(-unitSide) { powerLaneNextY = y - step * p.scale(y) }
     }
 
-    /// Which side lanes are held at their wall this frame: the panel stands and the first tile
-    /// behind it has reached it. Tiles past the wall keep moving.
-    func heldLanes(step: CGFloat) -> (left: Bool, right: Bool) {
-        guard !gates.isEmpty else { return (false, false) }
+    /// Where each side lane's column is held this frame (nil = it flows). A standing panel holds
+    /// every tile at or behind the wall line once the first of them has reached the gap behind
+    /// it; a panel waiting to be rebuilt holds only the tiles behind that gap, so the ones
+    /// crossing the line clear it. Tiles in front of the hold line keep moving.
+    func laneHolds(step: CGFloat) -> (left: CGFloat?, right: CGFloat?) {
+        guard !gates.isEmpty else { return (nil, nil) }
         let y = wallY
-        var front: (left: CGFloat, right: CGFloat) = (.infinity, .infinity)
-        for s in sideItems.active where s.isAlive && s.y >= y {
-            if s.side < 0 { front.left = min(front.left, s.y) } else { front.right = min(front.right, s.y) }
+        let queue = y + Self.wallGap
+        func hold(_ side: CGFloat) -> CGFloat? {
+            let line: CGFloat
+            if standingWall(side: side) != nil { line = y } else if rebuildPending(side: side) { line = queue - 1 } else { return nil }
+            var front = CGFloat.infinity
+            for s in sideItems.active where s.isAlive && s.side == side && s.y >= line { front = min(front, s.y) }
+            return front < queue + step ? line : nil
         }
-        let limit = y + Self.wallGap + step
-        return (standingWall(side: -1) != nil && front.left < limit,
-                standingWall(side: 1) != nil && front.right < limit)
+        return (hold(-1), hold(1))
     }
 
     /// Lane-space depth each item occupies (tiles pack tightly, barrels and barricades need room).
@@ -183,11 +190,12 @@ extension GameScene {
     func updateSideItems(_ dt: CGFloat) {
         let squadScreenX = p.x(squadX, squadY)
         let step = CGFloat(config.level.enemySpeed) * 0.95 * dt
-        let held = heldLanes(step: step)
-        let wall = wallY
-        advanceLaneCursors(by: step) { $0 < 0 ? held.left : held.right }
+        let holds = laneHolds(step: step)
+        advanceLaneCursors(by: step) { ($0 < 0 ? holds.left : holds.right) != nil }
         for s in sideItems.active where s.isAlive {
-            if !(s.y >= wall && (s.side < 0 ? held.left : held.right)) {
+            if let line = s.side < 0 ? holds.left : holds.right, s.y >= line {
+                // Held in the queue.
+            } else {
                 s.y -= step * p.scale(s.y)
             }
             layoutSide(s)
@@ -249,7 +257,7 @@ extension GameScene {
             }
         case .coins(let c):
             coinsRaw += Double(c)
-            floatText("+\(c)", at: pos, tone: .reward, size: 18)
+            mergeCoinText(c, at: pos)
         }
         removeSide(s)
     }
@@ -260,6 +268,8 @@ extension GameScene {
     }
 
     func changeSquad(by delta: Int, at pos: CGPoint, prefix: String = "") {
+        // Once the run is decided (victory or defeat) the squad count is final.
+        guard finishAt == nil else { return }
         let before = squadCount
         squadCount = min(max(squadCount + delta, 0), Self.squadCap)
         peakSquad = max(peakSquad, squadCount)
@@ -275,13 +285,49 @@ extension GameScene {
         flushSquadText(force: false)
     }
 
-    /// Shows the pending squad change at most every 0.3 s.
+    /// Shows the pending squad change at most every 0.3 s. While the last "+N" is still up, a
+    /// change of the same sign adds into it (one growing "+N" instead of a stack of "+1"s).
     func flushSquadText(force: Bool) {
         guard squadTextDelta != 0, force || elapsed - squadTextAt >= 0.3 else { return }
         let d = squadTextDelta
         squadTextDelta = 0
         squadTextAt = elapsed
-        floatText(d > 0 ? "+\(d)" : "\(d)", at: squadTextPos, tone: d > 0 ? .squad : .danger, size: 22)
+        if let l = live(squadLabel), (squadLabelTotal > 0) == (d > 0) {
+            squadLabelTotal += d
+            refresh(l, text: squadLabelTotal > 0 ? "+\(squadLabelTotal)" : "\(squadLabelTotal)",
+                    tone: d > 0 ? .squad : .danger, size: 22)
+        } else {
+            squadLabelTotal = d
+            squadLabel = floatText(d > 0 ? "+\(d)" : "\(d)", at: squadTextPos, tone: d > 0 ? .squad : .danger, size: 22).map { ($0, $0.serial, elapsed) }
+        }
+    }
+
+    /// Coin tiles shot or walked through in quick succession share one growing "+N".
+    func mergeCoinText(_ c: Int, at pos: CGPoint) {
+        if let l = live(coinLabel), elapsed - coinLabelAt < 0.6 {
+            coinLabelTotal += c
+            refresh(l, text: "+\(coinLabelTotal)", tone: .reward, size: 18)
+        } else {
+            coinLabelTotal = c
+            coinLabel = floatText("+\(c)", at: pos, tone: .reward, size: 18).map { ($0, $0.serial, elapsed) }
+        }
+        coinLabelAt = elapsed
+    }
+
+    /// The held label if it is still the one we spawned, still has a moment left, and popped up
+    /// recently (it stays where it was placed, clear of other text, so it isn't kept up long
+    /// enough for the squad to wander under it).
+    private func live(_ held: (text: FloatText, serial: Int, at: Double)?) -> FloatText? {
+        guard let held, held.text.isAlive, held.text.serial == held.serial, held.text.life > 0.2,
+              elapsed - held.at < 1.2 else { return nil }
+        return held.text
+    }
+
+    /// Restarts a live label with new text, where it stands.
+    private func refresh(_ l: FloatText, text: String, tone: Tone, size: CGFloat) {
+        l.visual.set(text: text, tone: tone, size: size)
+        l.life = 0.9
+        l.node.alpha = 1
     }
 
     // MARK: Lane swap

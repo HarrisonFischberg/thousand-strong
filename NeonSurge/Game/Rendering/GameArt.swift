@@ -28,9 +28,10 @@ protocol GameArt: AnyObject {
     func perspective(for size: CGSize) -> Perspective
     /// True when the art draws the boss health bar in-world (the SwiftUI HUD then hides its own).
     var drawsBossHealthBar: Bool { get }
-    /// Screen points the squad moves on screen per lane-space point it moves sideways at lane
-    /// depth `y` (after any camera follow), so drags can track the finger 1:1.
-    func dragScale(atLaneY y: CGFloat) -> CGFloat
+    /// Where lane-space x shows on screen at lane depth `y` through the current camera, and the
+    /// inverse, so a drag can pin the squad under the finger while the camera follows.
+    func screenX(laneX x: CGFloat, atLaneY y: CGFloat) -> CGFloat
+    func laneX(screenX x: CGFloat, atLaneY y: CGFloat) -> CGFloat
     /// Optional fast paths: return true if the art handled the effect itself
     /// (e.g. with a GPU particle system) so logic skips its pooled particles.
     func emitBurst(at point: CGPoint, count: Int, tone: Tone, speed: CGFloat) -> Bool
@@ -80,7 +81,8 @@ protocol GameEnvironment: AnyObject {
 extension GameArt {
     func perspective(for size: CGSize) -> Perspective { Perspective(size: size) }
     var drawsBossHealthBar: Bool { false }
-    func dragScale(atLaneY y: CGFloat) -> CGFloat { 1 }
+    func screenX(laneX x: CGFloat, atLaneY y: CGFloat) -> CGFloat { x }
+    func laneX(screenX x: CGFloat, atLaneY y: CGFloat) -> CGFloat { x }
     func emitBurst(at point: CGPoint, count: Int, tone: Tone, speed: CGFloat) -> Bool { false }
     func emitSmoke(at point: CGPoint) -> Bool { false }
     func setSquadWeapon(_ weapon: Weapon) {}

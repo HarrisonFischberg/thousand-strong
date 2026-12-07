@@ -35,7 +35,7 @@ final class GameSession: ObservableObject, GameSceneDelegate {
             weapon: store.data.equippedWeapon,
             fireRate: UpgradeEffects.fireRate(store.level(of: .fireRate)),
             damage: UpgradeEffects.damage(store.level(of: .damage)),
-            startSquad: UpgradeEffects.startSquad(store.level(of: .startSquad)),
+            startSquad: LaunchOptions.current.startSquad ?? UpgradeEffects.startSquad(store.level(of: .startSquad)),
             unitHP: UpgradeEffects.unitHP(store.level(of: .unitHP)),
             coinBonus: UpgradeEffects.coinBonus(store.level(of: .coinBonus)),
             powerDuration: UpgradeEffects.powerDuration(store.level(of: .powerDuration)),

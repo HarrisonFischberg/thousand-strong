@@ -11,6 +11,7 @@ import Foundation
 ///  -progression      with -level N: the upgrades and weapon a normal campaign has by level N
 ///  -stress           the horde marches three times as fast and the squad can't die (perf checks)
 ///  -neon             use the original 2D neon art set instead of the 3D one
+///  -startSquad N     start runs with N soldiers (e.g. 1 to capture a defeat for screenshots)
 struct LaunchOptions {
     let unlockAll: Bool
     let level: Int?
@@ -22,6 +23,7 @@ struct LaunchOptions {
     let progression: Bool
     let stress: Bool
     let neon: Bool
+    let startSquad: Int?
 
     static let current = LaunchOptions(arguments: ProcessInfo.processInfo.arguments)
 
@@ -40,6 +42,7 @@ struct LaunchOptions {
         neon = arguments.contains("-neon")
         level = value(after: "-level").flatMap { Int($0) }.map { min(max($0, 1), LevelData.count) }
         screen = value(after: "-screen")
+        startSquad = value(after: "-startSquad").flatMap { Int($0) }.map { max($0, 1) }
     }
 }
 

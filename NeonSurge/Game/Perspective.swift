@@ -3,8 +3,9 @@ import CoreGraphics
 /// Perspective mapping shared by game logic and the art layer. Entities live in lane space
 /// (wx in -1...1 across the road, y in screen points) and are projected each frame.
 struct Perspective {
-    /// Side lanes are |wx| > laneEdge; the horde fills the middle.
-    static let laneEdge: CGFloat = 0.5
+    /// Side lanes are |wx| > laneEdge; the horde fills the middle. Like the reference, each tile
+    /// column takes under a fifth of the bridge and the horde's carpet the wide middle.
+    static let laneEdge: CGFloat = 0.64
 
     var width: CGFloat = 400
     var horizonY: CGFloat = 700

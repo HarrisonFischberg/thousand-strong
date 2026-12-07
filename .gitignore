@@ -8,3 +8,7 @@ build/
 reference/
 _work/
 screenshots/compare_*
+# Screenshots: working captures (full-resolution simulator shots, ~2-3 MB each) stay local.
+# Only a few downscaled representative shots in screenshots/small/ are tracked.
+screenshots/*
+!screenshots/small/

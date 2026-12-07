@@ -58,6 +58,13 @@ final class GameScene: SKScene {
     var squadTextDelta = 0
     var squadTextAt = -1.0
     var squadTextPos = CGPoint.zero
+    /// The "+N" label still on screen that further gains of the same sign add into.
+    var squadLabel: (text: FloatText, serial: Int, at: Double)?
+    var squadLabelTotal = 0
+    var coinLabel: (text: FloatText, serial: Int, at: Double)?
+    var textSerial = 0
+    var coinLabelTotal = 0
+    var coinLabelAt = -1.0
     var squadX: CGFloat = 0
     var squadY: CGFloat = 130
     var squadDamage = 0.0
@@ -95,6 +102,8 @@ final class GameScene: SKScene {
     var bins: [[Int]] = []
     let binHeight: CGFloat = 28
     var lastTouchX: CGFloat?
+    /// Screen x the squad is pinned to by the player's drag (nil until the first drag).
+    var dragScreenX: CGFloat?
     var autoTarget: CGFloat = 0
     var shownWeapon: Weapon?
     var horde: [HordeBlock] = []
@@ -164,10 +173,25 @@ final class GameScene: SKScene {
     }
 
     /// Horizontal drag in screen points (used when touches come from SwiftUI, not SpriteKit).
+    /// The squad is pinned to a screen x that moves with the finger; every frame its lane
+    /// position is re-solved through the current camera, so it stays under the finger while
+    /// the camera eases after it (no overshoot and slide back).
     func drag(by dx: CGFloat) {
         autoplay = false
-        // The squad tracks the finger 1:1 on screen, whatever the camera's projection and follow.
-        squadX = min(max(squadX + dx / (p.halfWidth(squadY) * art.dragScale(atLaneY: squadY)), -0.84), 0.84)
+        let start = dragScreenX ?? art.screenX(laneX: p.x(squadX, squadY), atLaneY: squadY)
+        dragScreenX = start + dx
+        applyDrag()
+    }
+
+    static let squadLimit: CGFloat = 0.84
+
+    /// Puts the squad where the drag target shows through the camera as it is now.
+    func applyDrag() {
+        guard let sx = dragScreenX else { return }
+        let wx = p.wx(screenX: art.laneX(screenX: sx, atLaneY: squadY), y: squadY)
+        squadX = min(max(wx, -Self.squadLimit), Self.squadLimit)
+        // At the bridge edge the target stops too, so dragging back responds at once.
+        if squadX != wx { dragScreenX = art.screenX(laneX: p.x(squadX, squadY), atLaneY: squadY) }
     }
 
     override func didChangeSize(_ oldSize: CGSize) {
@@ -198,7 +222,7 @@ final class GameScene: SKScene {
             adopt(n, z: 30)
             unitNodes.append(n)
         }
-        unitSlots = Self.formationSlots(count: Self.renderCap, spacing: 11)
+        unitSlots = Self.formationSlots(count: Self.renderCap, spacing: 12)
 
         shield.node.zPosition = 29
         world.addChild(shield.node)
@@ -263,6 +287,8 @@ final class GameScene: SKScene {
         updateBoss(dt)
         updateBossShots(fdt)
         updateEffects(fdt)
+        // The camera has just eased after the squad: re-pin the squad under the finger.
+        applyDrag()
         updateTimers(dt)
         syncWeaponVisual()
         checkEnd(dt)
@@ -378,8 +404,7 @@ final class GameScene: SKScene {
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
         guard let x = touches.first?.location(in: self).x, let last = lastTouchX else { return }
         lastTouchX = x
-        // Drag 1:1 with the finger at the squad's depth.
-        squadX = min(max(squadX + (x - last) / p.halfWidth(squadY), -0.84), 0.84)
+        drag(by: x - last)
     }
 
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { lastTouchX = nil }

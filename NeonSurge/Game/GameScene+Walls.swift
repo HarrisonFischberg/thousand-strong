@@ -81,10 +81,19 @@ extension GameScene {
         g.visual.rebuild()
     }
 
-    /// A panel never rises through a tile that is crossing the wall line.
-    private func laneItemNearWall(side: CGFloat) -> Bool {
+    /// A panel never rises through a tile that is crossing the wall line. Tiles queued at the
+    /// gap behind it (where they wait for a standing panel anyway) don't count.
+    func laneItemNearWall(side: CGFloat) -> Bool {
         let y = wallY
-        return sideItems.active.contains { $0.isAlive && $0.side == side && $0.y > y - 24 && $0.y < y + Self.wallGap + 24 }
+        return sideItems.active.contains { $0.isAlive && $0.side == side && $0.y > y - 24 && $0.y < y + Self.wallGap - 2 }
+    }
+
+    /// A broken side panel whose rebuild is due: its lane's column queues behind the wall line
+    /// while the tiles already crossing it move on, so the panel rises on schedule in the gap.
+    func rebuildPending(side: CGFloat) -> Bool {
+        guard side != 0, standingWall(side: side) == nil,
+              let g = gates.first(where: { $0.side == side }), let at = g.rebuildAt else { return false }
+        return elapsed >= at
     }
 
     func standingWall(side: CGFloat) -> Gate? {

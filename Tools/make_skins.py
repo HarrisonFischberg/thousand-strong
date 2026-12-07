@@ -61,10 +61,10 @@ def knight(u, v, r, g, b):
     if is_skin(r, g, b):
         return (r, g, b)
     l = (0.3 * r + 0.59 * g + 0.11 * b) / 255
-    if u < 0.62 and v < 0.48 and l < 0.25:      # hair -> steel helmet
-        return (92, 104, 128)
-    k = 0.55 + l * 0.5                            # tunic -> royal blue
-    return (int(36 * k), int(92 * k), min(255, int(235 * k)))
+    if u < 0.62 and v < 0.48 and l < 0.25:      # hair -> bright blue helmet (clip3's knights)
+        return (64, 140, 255)
+    k = 0.45 + l * 0.45                           # tunic -> deep royal blue armour
+    return (int(30 * k), int(70 * k), min(255, int(200 * k)))
 
 def ogre(u, v, r, g, b):
     l = (0.3 * r + 0.59 * g + 0.11 * b) / 255

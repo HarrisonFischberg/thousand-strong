@@ -90,11 +90,16 @@ final class Art3D: GameArt {
 
     var drawsBossHealthBar: Bool { true }
 
-    func dragScale(atLaneY y: CGFloat) -> CGFloat {
-        let m = mapper
-        guard let a = projector.overlayPoint(m.world(CGPoint(x: m.centerX - 50, y: y))),
-              let b = projector.overlayPoint(m.world(CGPoint(x: m.centerX + 50, y: y))) else { return 1 }
-        return max(0.2, (b.x - a.x) / 100 * CGFloat(1 - World3D.cameraFollow))
+    func screenX(laneX x: CGFloat, atLaneY y: CGFloat) -> CGFloat {
+        projector.overlayPoint(mapper.world(CGPoint(x: x, y: y)))?.x ?? x
+    }
+
+    func laneX(screenX x: CGFloat, atLaneY y: CGFloat) -> CGFloat {
+        // Unproject at the screen row where depth y shows (the deck is level, so that row is the
+        // same across the bridge).
+        guard let row = projector.overlayPoint(mapper.world(CGPoint(x: mapper.centerX, y: y))),
+              let w = projector.worldPoint(overlay: CGPoint(x: x, y: row.y)) else { return x }
+        return mapper.lane(w).x
     }
 
     func makeEnvironment() -> GameEnvironment {
@@ -524,15 +529,23 @@ final class Unit3D {
     private let gun = SCNNode(geometry: Geo.gun)
     private let tube = SCNNode(geometry: Geo.tube)
     private var rocketeer = false
-    static let height: Float = 2.5
+    static let height: Float = 2.9
     private static var tinted = false
 
-    /// The reference's squad reads blue from the high camera; the knight skin alone reads grey.
+    /// Clip3's knights from the high camera: bright blue helmets with a glossy highlight over
+    /// deep blue armour, faces showing. The skin carries the colours; the material adds the sheen
+    /// and a touch of self-light so the helmets don't sink to navy in the shade.
     private static func tintBlue(_ set: PoseSet?) {
         guard !tinted, let set else { return }
         tinted = true
         for g in set.frames {
-            for m in g.materials { m.multiply.contents = UIColor(red: 0.5, green: 0.68, blue: 1, alpha: 1) }
+            for m in g.materials {
+                m.lightingModel = .blinn
+                m.multiply.contents = UIColor.white
+                m.specular.contents = UIColor(white: 0.75, alpha: 1)
+                m.shininess = 0.45
+                m.emission.contents = UIColor(red: 0.03, green: 0.07, blue: 0.16, alpha: 1)
+            }
         }
     }
 
@@ -583,9 +596,16 @@ final class Enemy3D {
     /// The brute's source skin is tan; tint it so tanks march as part of the red horde.
     static let redBrute: PoseSet? = {
         guard let base = Art3D.poses("brute_walk", skin: "skin_brute") else { return nil }
+        // The texture's tan multiplied toward red read as brown specks in the carpet; brutes are
+        // painted the horde's red, a shade deeper so the big figures still stand out.
         let mats = base.frames[0].materials.map { m -> SCNMaterial in
             let c = m.copy() as! SCNMaterial
-            c.multiply.contents = UIColor(red: 1, green: 0.38, blue: 0.34, alpha: 1)
+            c.lightingModel = .blinn
+            c.diffuse.contents = UIColor(red: 0.82, green: 0.07, blue: 0.07, alpha: 1)
+            c.multiply.contents = UIColor.white
+            c.specular.contents = UIColor(white: 0.5, alpha: 1)
+            c.shininess = 0.4
+            c.emission.contents = UIColor(red: 0.3, green: 0.0, blue: 0.0, alpha: 1)
             return c
         }
         return base.reskinned(mats)
@@ -801,18 +821,27 @@ final class SideItem3D: SideItemVisual {
         let hurt = Float(1 - max(hp, 0) / max(maxHP, 1))
         content.position.y = -hurt * 0.08
         if isNumberTile {
-            // Each slab tips back to face the camera, so in a packed column the numeral on its
-            // upper face still clears the slab in front, near and far (the camera looks along the
-            // far bridge at a shallow angle and down on the near one).
+            // Each slab tips back a little toward the camera, so in a packed column the numeral
+            // on its upper face still clears the slab in front, near and far (the camera looks
+            // along the far bridge at a shallow angle and down on the near one), while the
+            // column still reads as upright slabs like clip3.
             let cam = World3D.cameraPosition
             let elevation = atan2(cam.y - 1.2, cam.z - root.position.z)
-            lean.eulerAngles.x = -min(elevation, 1.1)
+            lean.eulerAngles.x = -min(elevation * 0.6, 0.75)
         }
     }
 
     private var isNumberTile: Bool {
         switch item {
         case .add, .multiply, .subtract, .coins: return true
+        default: return false
+        }
+    }
+
+    private var isBigReward: Bool {
+        switch item {
+        case .coins(let c): return c >= 50
+        case .add(let n): return n >= 20
         default: return false
         }
     }
@@ -852,16 +881,17 @@ final class SideItem3D: SideItemVisual {
             case .subtract: color = UIColor(red: 0.9, green: 0.22, blue: 0.2, alpha: 1)
             default: color = UIColor(red: 1, green: 0.76, blue: 0.12, alpha: 1)
             }
-            // Glossy number slabs leaning back in a tight column, big numerals on the face.
-            depth = 0.7
+            // Tall glossy number slabs standing in a tight column, big numerals on the face.
+            // Big rewards (the reference's +99s) stand taller than the +1 / +5 filler.
+            depth = 0.75
             let tw = w * 1.02
-            let h = Tiles.tileHeight(width: tw)
-            content.addChildNode(Tiles.tile(width: tw, depth: depth, color: color))
+            let h = Tiles.tileHeight(width: tw) * (isBigReward ? 1.3 : 1)
+            content.addChildNode(Tiles.tile(width: tw, height: h, depth: depth, color: color))
             lean.position.z = 0.6
             label.eulerAngles.x = 0
             // The numeral sits high on the face: that part shows over the slab in front.
-            label.position = SCNVector3(0, h * 0.62, depth / 2 + 0.05)
-            setText(label, labelMat, item.label, height: h * 0.66, fill: .white)
+            label.position = SCNVector3(0, h * 0.66, depth / 2 + 0.05)
+            setText(label, labelMat, item.label, height: min(h * 0.5, tw * 0.42), fill: .white)
         case .power(let p):
             // Pickups are scaled up to read at the same size as the number tiles around them.
             content.scale = SCNVector3(2, 2, 2)
@@ -894,11 +924,10 @@ enum Tiles {
         return n.clone()
     }
 
-    static func tileHeight(width: Float) -> Float { width * 0.6 }
+    static func tileHeight(width: Float) -> Float { width * 0.8 }
 
-    static func tile(width: Float, depth: Float, color: UIColor) -> SCNNode {
-        cached("tile-\(width)-\(depth)-\(color.description)") {
-            let h = tileHeight(width: width)
+    static func tile(width: Float, height h: Float, depth: Float, color: UIColor) -> SCNNode {
+        cached("tile-\(width)-\(h)-\(depth)-\(color.description)") {
             let root = SCNNode()
             let g = SCNBox(width: CGFloat(width), height: CGFloat(h), length: CGFloat(depth) - 0.1, chamferRadius: min(0.22, CGFloat(depth) * 0.3))
             g.chamferSegmentCount = 3
@@ -929,47 +958,58 @@ enum Tiles {
         }
     }
 
+    static let wallHeight: Float = 2.3
+
+    /// A wall segment like clip3's: a row of iron-framed wooden crates between stone posts with
+    /// spiked iron caps.
     static func barricade(width: Float) -> SCNNode {
         cached("barricade-\(width)") {
             let root = SCNNode()
+            let h = wallHeight
+            let crates = max(1, Int((width / 2.3).rounded()))
+            let cw = width / Float(crates)
             let wood = Mat.textured("crate_wood", repeatU: 1, repeatV: 1)
-            let iron = Mat.lit(UIColor(white: 0.38, alpha: 1), .blinn)
-            iron.specular.contents = UIColor(white: 0.7, alpha: 1)
-            let h: Float = 2.5
-            // Vertical planks with a little height jitter, two iron bands, posts with spikes.
-            let planks = max(5, Int(width / 0.55))
-            let pw = width / Float(planks)
-            for i in 0..<planks {
-                let ph = h + Float((i * 5) % 3) * 0.12
-                let g = SCNBox(width: CGFloat(pw) - 0.04, height: CGFloat(ph), length: 0.4, chamferRadius: 0.04)
-                g.materials = [wood]
-                let n = SCNNode(geometry: g)
-                n.position = SCNVector3(-width / 2 + pw * (Float(i) + 0.5), ph / 2, 0)
+            // The sun comes from behind the wall, so its face is in shade: a little self-light
+            // keeps the planks and iron frames reading like clip3's crates.
+            wood.emission.contents = UIColor(red: 0.3, green: 0.2, blue: 0.11, alpha: 1)
+            let crate = SCNBox(width: CGFloat(cw) - 0.06, height: CGFloat(h), length: 0.9, chamferRadius: 0.05)
+            crate.materials = [wood]
+            for i in 0..<crates {
+                let n = SCNNode(geometry: crate)
+                n.position = SCNVector3(-width / 2 + cw * (Float(i) + 0.5), h / 2, 0)
                 root.addChildNode(n)
-                let tip = SCNPyramid(width: CGFloat(pw) - 0.04, height: 0.3, length: 0.4)
-                tip.materials = [wood]
-                let t = SCNNode(geometry: tip)
-                t.position = SCNVector3(n.position.x, ph, 0)
-                root.addChildNode(t)
             }
-            for y: Float in [0.55, h - 0.5] {
-                let band = SCNBox(width: CGFloat(width) + 0.1, height: 0.2, length: 0.5, chamferRadius: 0.03)
-                band.materials = [iron]
-                let b = SCNNode(geometry: band)
-                b.position = SCNVector3(0, y, 0.02)
-                root.addChildNode(b)
-            }
-            for side: Float in [-1, 1] {
-                let post = SCNBox(width: 0.42, height: CGFloat(h) + 0.5, length: 0.6, chamferRadius: 0.05)
-                post.materials = [iron]
+            // Dark iron rail along the top.
+            let iron = Mat.lit(UIColor(white: 0.3, alpha: 1), .blinn)
+            iron.specular.contents = UIColor(white: 0.7, alpha: 1)
+            let rail = SCNBox(width: CGFloat(width), height: 0.16, length: 1.0, chamferRadius: 0.04)
+            rail.materials = [iron]
+            let r = SCNNode(geometry: rail)
+            r.position = SCNVector3(0, h + 0.04, 0)
+            root.addChildNode(r)
+            // Stone posts at both ends and between every few crates.
+            let stone = Mat.textured("stone_wall", repeatU: 0.5, repeatV: 1)
+            stone.multiply.contents = UIColor(white: 0.85, alpha: 1)
+            let steel = Mat.lit(UIColor(white: 0.62, alpha: 1), .blinn)
+            steel.specular.contents = UIColor.white
+            var posts: [Float] = [-width / 2, width / 2]
+            if crates >= 4 { for i in stride(from: 2, to: crates - 1, by: 2) { posts.append(-width / 2 + cw * Float(i)) } }
+            for x in posts {
+                let post = SCNBox(width: 0.62, height: CGFloat(h) + 0.5, length: 1.15, chamferRadius: 0.06)
+                post.materials = [stone]
                 let p = SCNNode(geometry: post)
-                p.position = SCNVector3(side * (width / 2 + 0.1), (h + 0.5) / 2, 0)
+                p.position = SCNVector3(x, (h + 0.5) / 2, 0)
                 root.addChildNode(p)
-                let spike = SCNCone(topRadius: 0, bottomRadius: 0.2, height: 0.6)
+                let cap = SCNPyramid(width: 0.78, height: 0.3, length: 1.3)
+                cap.materials = [iron]
+                let c = SCNNode(geometry: cap)
+                c.position = SCNVector3(x, h + 0.5, 0)
+                root.addChildNode(c)
+                let spike = SCNCone(topRadius: 0, bottomRadius: 0.17, height: 0.75)
                 spike.radialSegmentCount = 8
-                spike.materials = [Mat.lit(UIColor(white: 0.82, alpha: 1), .blinn)]
+                spike.materials = [steel]
                 let sp = SCNNode(geometry: spike)
-                sp.position = SCNVector3(side * (width / 2 + 0.1), h + 0.8, 0)
+                sp.position = SCNVector3(x, h + 1.05, 0)
                 root.addChildNode(sp)
             }
             let flat = root.flattenedClone()
@@ -978,23 +1018,35 @@ enum Tiles {
         }
     }
 
-    /// Dark planked board with an iron rim, for the walls' HP numerals.
+    /// Grey steel number plate with a darker bevelled rim, like clip3's "300" wall plate.
     static func board(width: Float, height: Float) -> SCNNode {
         cached("board-\(width)-\(height)") {
             let root = SCNNode()
-            let iron = Mat.lit(UIColor(white: 0.3, alpha: 1), .blinn)
-            iron.specular.contents = UIColor(white: 0.6, alpha: 1)
-            let rim = SCNBox(width: CGFloat(width), height: CGFloat(height), length: 0.14, chamferRadius: 0.06)
-            rim.materials = [iron]
+            let rimMat = Mat.lit(UIColor(white: 0.3, alpha: 1), .blinn)
+            rimMat.specular.contents = UIColor(white: 0.6, alpha: 1)
+            let rim = SCNBox(width: CGFloat(width), height: CGFloat(height), length: 0.16, chamferRadius: 0.12)
+            rim.materials = [rimMat]
             root.addChildNode(SCNNode(geometry: rim))
-            let wood = Mat.textured("crate_wood", repeatU: 2, repeatV: 1)
-            wood.multiply.contents = UIColor(red: 0.62, green: 0.45, blue: 0.34, alpha: 1)
-            let face = SCNBox(width: CGFloat(width) - 0.24, height: CGFloat(height) - 0.24, length: 0.16, chamferRadius: 0.03)
-            face.materials = [wood]
+            let faceMat = Mat.lit(UIColor(red: 0.5, green: 0.52, blue: 0.56, alpha: 1), .blinn)
+            faceMat.specular.contents = UIColor(white: 0.45, alpha: 1)
+            faceMat.emission.contents = UIColor(white: 0.12, alpha: 1)
+            let face = SCNBox(width: CGFloat(width) - 0.22, height: CGFloat(height) - 0.22, length: 0.18, chamferRadius: 0.08)
+            face.materials = [faceMat]
             let f = SCNNode(geometry: face)
             f.position.z = 0.02
             root.addChildNode(f)
-            return root
+            // Rivets in the corners.
+            let bolt = SCNSphere(radius: 0.07)
+            bolt.segmentCount = 6
+            bolt.materials = [rimMat]
+            for sx: Float in [-1, 1] {
+                for sy: Float in [-1, 1] {
+                    let n = SCNNode(geometry: bolt)
+                    n.position = SCNVector3(sx * (width / 2 - 0.22), sy * (height / 2 - 0.2), 0.12)
+                    root.addChildNode(n)
+                }
+            }
+            return root.flattenedClone()
         }
     }
 
@@ -1133,28 +1185,32 @@ final class Gate3D: GateVisual {
         guard let art else { return }
         let m = art.mapper
         let middle = side == 0
-        // Side panels and the middle gate overlap by a post's width, so the segments read as one
-        // wall across the whole bridge.
+        // The segments meet at shared posts, so the wall reads as one across the whole bridge,
+        // parapet to parapet.
         let span = middle ? m.laneEdge * 2 : m.roadHalf - m.laneEdge
-        let width = middle ? span - 0.5 : span + 0.5
-        plateWidth = middle ? min(4.6, span * 0.5) : span * 0.92
-        plateHeight = middle ? 2.0 : 1.7
+        let width = middle ? span : span + 0.3
+        // The middle gate carries the big plate; the side panels a smaller one.
+        plateWidth = middle ? min(5.6, span * 0.45) : span * 0.82
+        plateHeight = middle ? 2.3 : 1.45
         if width != builtWidth {
             builtWidth = width
             content.childNodes.filter { $0 !== number }.forEach { $0.removeFromParentNode() }
             let wall = Tiles.barricade(width: width)
             content.addChildNode(wall)
-            // A dark wooden board tipped toward the camera so the numerals read big, like "300".
+            // Plate fixed to the front of the wall, standing proud of its top and tipped toward
+            // the camera so the numerals read big, like "300".
+            let top = Tiles.wallHeight
+            let plateY = middle ? top + 0.35 : top - 0.15
             let plate = Tiles.board(width: plateWidth, height: plateHeight)
-            plate.position = SCNVector3(0, 1.35, 0.5)
-            plate.eulerAngles.x = -0.55
+            plate.position = SCNVector3(0, plateY, 0.62)
+            plate.eulerAngles.x = -0.62
             content.addChildNode(plate)
-            number.position = SCNVector3(0, 1.38, 0.62)
-            number.eulerAngles.x = -0.55
+            number.position = SCNVector3(0, plateY + 0.07, 0.76)
+            number.eulerAngles.x = -0.62
             shownHP = -1
         }
         var pos = m.world(CGPoint(x: m.centerX, y: y))
-        pos.x = Float(side) * (m.roadHalf + m.laneEdge) / 2
+        pos.x = middle ? 0 : Float(side) * (m.roadHalf + m.laneEdge + 0.3) / 2
         root.position = pos
         let v = Int(max(hp, 0).rounded(.up))
         // Re-render the numerals at most ten times a second while a volley chews through the HP.
@@ -1165,7 +1221,7 @@ final class Gate3D: GateVisual {
             let img = OutlinedText.image("\(v)", size: 64, fill: .white)
             numberMat.diffuse.contents = img
             let plane = number.geometry as! SCNPlane
-            plane.width = min(CGFloat(plateHeight) * 0.85 * img.size.width / img.size.height, CGFloat(plateWidth) * 0.9)
+            plane.width = min(CGFloat(plateHeight) * 1.05 * img.size.width / img.size.height, CGFloat(plateWidth) * 0.88)
             plane.height = plane.width * img.size.height / img.size.width
         }
     }
@@ -1265,9 +1321,15 @@ final class Boss3D: BossVisual {
         root.isHidden = false
         art.scene.rootNode.addChildNode(root)
 
-        // Red HP bar with the number on it, floating over the boss like the reference.
+        // Red HP bar with the number on it, floating over the boss like the reference, on a
+        // solid dark backing plate so it reads over the tiles and the horde behind it.
+        let plate = SKShapeNode(rectOf: CGSize(width: barWidth + 18, height: 32), cornerRadius: 9)
+        plate.fillColor = UIColor(red: 0.07, green: 0.05, blue: 0.06, alpha: 0.96)
+        plate.strokeColor = UIColor(red: 0.45, green: 0.08, blue: 0.08, alpha: 1)
+        plate.lineWidth = 2
+        bar.addChild(plate)
         let back = SKShapeNode(rectOf: CGSize(width: barWidth + 6, height: 20), cornerRadius: 5)
-        back.fillColor = UIColor(white: 0.08, alpha: 0.9)
+        back.fillColor = UIColor(white: 0.16, alpha: 1)
         back.strokeColor = .white
         back.lineWidth = 2
         bar.addChild(back)
@@ -1386,11 +1448,23 @@ final class Boss3D: BossVisual {
             barFill.size.width = barWidth * CGFloat(max(0, min(1, health / max(maxHealth, 1))))
         }
         let top = SCNVector3(root.position.x, root.position.y + size * (kind == .nullCore ? 1.5 : 1.12), root.position.z)
-        // Keep the bar below the HUD row (pause, progress, coins, power pills) and on screen.
+        // Keep the bar below the HUD row (pause, progress, coins, power pills), on screen, and
+        // over the middle lane (clear of the tile columns either side at that screen row).
         if let p = art.projector.overlayPoint(top) {
-            let w = art.overlay.size.width, half = (barWidth + 6) / 2 + 4
-            bar.position = CGPoint(x: min(max(p.x, half), w - half),
-                                   y: min(p.y, art.overlay.size.height - TextLayout.topReserve - 14))
+            let w = art.overlay.size.width, half = (barWidth + 18) / 2 + 4
+            let y = min(p.y, art.overlay.size.height - TextLayout.topReserve - 18)
+            var lo = half, hi = w - half
+            let m = art.mapper
+            if let deck = art.projector.worldPoint(overlay: CGPoint(x: p.x, y: y), height: 1.5) {
+                let laneY = m.lane(deck).y
+                let edge = CGFloat(Perspective.laneEdge) * m.halfWidth
+                if let l = art.projector.overlayPoint(m.world(CGPoint(x: m.centerX - edge, y: laneY), height: 1.5)),
+                   let r = art.projector.overlayPoint(m.world(CGPoint(x: m.centerX + edge, y: laneY), height: 1.5)) {
+                    lo = max(lo, l.x + half)
+                    hi = min(hi, r.x - half)
+                }
+            }
+            bar.position = CGPoint(x: lo <= hi ? min(max(p.x, lo), hi) : (lo + hi) / 2, y: y)
         }
     }
 }

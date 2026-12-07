@@ -95,6 +95,8 @@ final class FloatText: Poolable {
     var node: SKNode { visual.node }
     var isAlive = false
     var life: CGFloat = 0
+    /// Bumped on every spawn, so a held reference can tell its label from a pooled reuse.
+    var serial = 0
     init(visual: FloatTextVisual) { self.visual = visual }
 }
 

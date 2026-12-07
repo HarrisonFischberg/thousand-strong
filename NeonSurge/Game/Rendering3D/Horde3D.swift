@@ -157,7 +157,8 @@ final class HordeBlock3D: HordeVisual {
     private var words = [UInt16](repeating: 0, count: 12)
     private var maskDirty = false
     private var shownFrame = -1
-    private var layoutKey = ""
+    private var layoutDX: Float = -1
+    private var layoutDZ: Float = -1
     private weak var art: Art3D?
     private let phase = Double.random(in: 0...1)
     static let figureHeight: Float = 1.0
@@ -184,10 +185,10 @@ final class HordeBlock3D: HordeVisual {
         let m = art.mapper
         let dx = Float(2 * GameScene.hordeSpan / CGFloat(HordeBlock.cols - 1) * m.halfWidth) * m.k
         let dz = Float(HordeBlock.rowSpacing) * m.kz
-        let key = "\(dx)|\(dz)"
-        guard key != layoutKey || frames.isEmpty else { return }
+        guard dx != layoutDX || dz != layoutDZ || frames.isEmpty else { return }
         guard let t = HordeTemplate.shared(dx: dx, dz: dz, height: Self.figureHeight) else { return }
-        layoutKey = key
+        layoutDX = dx
+        layoutDZ = dz
         shownFrame = -1
         fps = t.fps
         frames = t.frames.map { g in
