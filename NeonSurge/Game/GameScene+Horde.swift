@@ -92,6 +92,7 @@ extension GameScene {
     // MARK: Spawning
 
     func updateHordeSpawning() {
+        fieldPendingTanks()
         let total = config.level.enemyCount
         guard hordeSpawned < total else { return }
         if hordeSpawned == 0 {
@@ -137,10 +138,19 @@ extension GameScene {
                 e.speed = hordeSpeed
                 tanksFielded += 1
             } else {
-                cleared += 1      // never fielded, so it can't hold the progress bar back
+                pendingTanks.append(hordeWX(c))      // the enemy pool is full: it marches in later
             }
         }
         return block.backY
+    }
+
+    /// Brutes that found the enemy pool full enter at the far end as soon as it has room.
+    private func fieldPendingTanks() {
+        while let wx = pendingTanks.first, let e = spawnEnemy(kind: .tank, wx: wx, y: p.horizonY) {
+            e.speed = hordeSpeed
+            tanksFielded += 1
+            pendingTanks.removeFirst()
+        }
     }
 
     // MARK: Update

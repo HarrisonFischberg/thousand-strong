@@ -67,7 +67,7 @@ extension GameScene {
             if abs(s.x - sx) < 40 { target = squadX + (s.x < sx ? 0.4 : -0.4) }
         }
 
-        target = min(max(target, -0.84), 0.84)
+        target = min(max(target, -squadLimit), squadLimit)
         let step = 1.5 * dt
         squadX += min(max(target - squadX, -step), step)
     }

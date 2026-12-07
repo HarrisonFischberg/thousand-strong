@@ -781,8 +781,10 @@ final class SideItem3D: SideItemVisual {
     private var laneWidth: CGFloat = 0
     private var depth: Float = 1.3
     private var hpHeight: Float = 1.0
+    private let mapper: WorldMapper
 
     init(art: Art3D) {
+        mapper = art.mapper
         root.addChildNode(lean)
         lean.addChildNode(content)
         for (n, m) in [(label, labelMat), (hpPlate, hpMat)] {
@@ -798,8 +800,7 @@ final class SideItem3D: SideItemVisual {
         }
         root.isHidden = true
         art.scene.rootNode.addChildNode(root)
-        let mapper = art.mapper
-        mirror.onPosition = { [root] p in root.position = mapper.world(p) }
+        mirror.onPosition = { [root, mapper] p in root.position = mapper.world(p) }
         mirror.onHidden = { [root] h in root.isHidden = h }
     }
 
@@ -812,7 +813,7 @@ final class SideItem3D: SideItemVisual {
     func update(hp: Double, maxHP: Double, laneWidth: CGFloat, depthScale: CGFloat) {
         if laneWidth != self.laneWidth {
             self.laneWidth = laneWidth
-            build(width: Float(laneWidth) * (1.0 / 20.0) * 0.9)
+            build(width: Float(laneWidth) * mapper.k * 0.9)
         }
         let v = Int(max(hp, 0).rounded(.up))
         if v != shownHP, hasPlate {
@@ -894,10 +895,10 @@ final class SideItem3D: SideItemVisual {
             // The numeral sits high on the face: that part shows over the slab in front.
             label.position = SCNVector3(0, h * 0.66, depth / 2 + 0.05)
             setText(label, labelMat, item.label, height: min(h * 0.5, tw * 0.42), fill: .white)
-        case .power:
+        case .power(let power):
             // Pickups are scaled up to read at the same size as the number tiles around them.
             content.scale = SCNVector3(2, 2, 2)
-            content.addChildNode(Tiles.rocketPickup())
+            content.addChildNode(Tiles.powerCrate(power))
             // The pickup's name pops up when it is taken; on the bridge it shows only its HP, low
             // on its front so it can't lie over the tile behind it in the column.
             label.isHidden = true
@@ -1051,40 +1052,51 @@ enum Tiles {
         }
     }
 
-    static func rocketPickup() -> SCNNode {
-        cached("rocket-pickup") {
+    /// Each power-up's own colour, so the crates read apart at a glance (and from the number
+    /// tiles: blue +N, green xN, red -N, gold coins).
+    nonisolated static func powerColor(_ power: PowerUp) -> UIColor {
+        switch power {
+        case .rapid: return UIColor(red: 1, green: 0.5, blue: 0.08, alpha: 1)
+        case .overcharge: return UIColor(red: 0.92, green: 0.16, blue: 0.62, alpha: 1)
+        case .spread: return UIColor(red: 0.56, green: 0.32, blue: 1, alpha: 1)
+        case .shield: return UIColor(red: 0.1, green: 0.85, blue: 0.85, alpha: 1)
+        }
+    }
+
+    /// A glossy power-up crate in the power's colour with its icon on a badge that leans back
+    /// toward the camera, standing proud of the crate's top so it shows over the tile in front.
+    static func powerCrate(_ power: PowerUp) -> SCNNode {
+        cached("power-\(power.rawValue)") {
             let root = SCNNode()
-            let green = Mat.lit(UIColor(red: 0.28, green: 0.75, blue: 0.3, alpha: 1), .blinn)
-            green.specular.contents = UIColor(white: 0.6, alpha: 1)
-            let white = Mat.lit(UIColor(white: 0.92, alpha: 1), .blinn)
-            let dark = Mat.lit(UIColor(white: 0.2, alpha: 1))
-            for (i, x) in [Float(-0.32), 0.32].enumerated() {
-                let r = SCNNode()
-                let body = SCNCylinder(radius: 0.22, height: 1.1)
-                body.radialSegmentCount = 12
-                body.materials = [green]
-                let b = SCNNode(geometry: body)
-                b.position.y = 0.75
-                r.addChildNode(b)
-                let cone = SCNCone(topRadius: 0, bottomRadius: 0.22, height: 0.45)
-                cone.radialSegmentCount = 12
-                cone.materials = [white]
-                let c = SCNNode(geometry: cone)
-                c.position.y = 1.52
-                r.addChildNode(c)
-                for k in 0..<3 {
-                    let fin = SCNBox(width: 0.04, height: 0.32, length: 0.3, chamferRadius: 0)
-                    fin.materials = [dark]
-                    let f = SCNNode(geometry: fin)
-                    f.position.y = 0.32
-                    f.pivot = SCNMatrix4MakeTranslation(0, 0, -0.22)
-                    f.eulerAngles.y = Float(k) * 2.094
-                    r.addChildNode(f)
-                }
-                r.position.x = x
-                r.position.z = Float(i) * 0.1
-                root.addChildNode(r)
+            let color = powerColor(power)
+            let body = SCNBox(width: 1.15, height: 1.05, length: 0.9, chamferRadius: 0.12)
+            body.chamferSegmentCount = 3
+            let m = Mat.lit(color, .blinn)
+            m.specular.contents = UIColor(white: 0.85, alpha: 1)
+            m.shininess = 0.6
+            m.emission.contents = color.blended(with: .black, amount: 0.6)
+            body.materials = [m]
+            let b = SCNNode(geometry: body)
+            b.position.y = 0.525
+            root.addChildNode(b)
+            // Dark bands round the crate, like the reference's supply crates.
+            let band = Mat.lit(UIColor(white: 0.18, alpha: 1), .blinn)
+            for y: Float in [0.18, 0.87] {
+                let g = SCNBox(width: 1.19, height: 0.08, length: 0.94, chamferRadius: 0.03)
+                g.materials = [band]
+                let n = SCNNode(geometry: g)
+                n.position.y = y
+                root.addChildNode(n)
             }
+            let iconMat = SCNMaterial()
+            iconMat.diffuse.contents = PowerIcon.image(power)
+            iconMat.lightingModel = .constant
+            iconMat.isDoubleSided = true
+            let icon = SCNNode(geometry: SCNPlane(width: 0.86, height: 0.86))
+            icon.geometry?.materials = [iconMat]
+            icon.position = SCNVector3(0, 1.12, 0.3)
+            icon.eulerAngles.x = -0.75
+            root.addChildNode(icon)
             let flat = root.flattenedClone()
             flat.castsShadow = true
             return flat
@@ -1129,6 +1141,24 @@ enum Tiles {
     }
 }
 
+/// White badge with the power-up's symbol in its colour, ringed in that colour.
+enum PowerIcon {
+    static func image(_ p: PowerUp) -> UIImage {
+        let color = Tiles.powerColor(p)
+        return UIGraphicsImageRenderer(size: CGSize(width: 128, height: 128)).image { ctx in
+            color.setFill()
+            ctx.cgContext.fillEllipse(in: CGRect(x: 0, y: 0, width: 128, height: 128))
+            UIColor(white: 0.97, alpha: 1).setFill()
+            ctx.cgContext.fillEllipse(in: CGRect(x: 9, y: 9, width: 110, height: 110))
+            let cfg = UIImage.SymbolConfiguration(pointSize: 62, weight: .black)
+            if let s = UIImage(systemName: p.symbol, withConfiguration: cfg)?.withTintColor(color.blended(with: .black, amount: 0.15),
+                                                                                             renderingMode: .alwaysOriginal) {
+                s.draw(in: CGRect(x: 64 - s.size.width / 2, y: 64 - s.size.height / 2, width: s.size.width, height: s.size.height))
+            }
+        }
+    }
+}
+
 enum WeaponIcon {
     static func image(_ w: Weapon) -> UIImage {
         let symbol: String
@@ -1159,8 +1189,12 @@ final class Gate3D: GateVisual {
     var node: SKNode { dummy }
     let root = SCNNode()
     private let content = SCNNode()
+    /// Where the numerals stand on the plate. They are drawn in the overlay, fitted to this
+    /// spot's projection each frame, so hit sparks flying up in front of the wall can't cover them.
     private let number = SCNNode()
-    private let numberMat = SCNMaterial()
+    private let numberLabel = SKLabelNode()
+    private var numberSize = CGSize(width: 1, height: 1)
+    private var textSize = CGSize(width: 1, height: 1)
     private weak var art: Art3D?
     private var builtWidth: Float = 0
     private var plateWidth: Float = 1
@@ -1171,15 +1205,13 @@ final class Gate3D: GateVisual {
     init(art: Art3D) {
         self.art = art
         root.addChildNode(content)
-        numberMat.lightingModel = .constant
-        numberMat.writesToDepthBuffer = false
-        numberMat.isDoubleSided = true
-        number.geometry = SCNPlane(width: 1, height: 1)
-        number.geometry?.materials = [numberMat]
-        number.renderingOrder = 10
         content.addChildNode(number)
         root.isHidden = true
         art.scene.rootNode.addChildNode(root)
+        numberLabel.isHidden = true
+        numberLabel.verticalAlignmentMode = .center
+        numberLabel.zPosition = 20      // under floating text and the boss bar
+        art.overlay.addChild(numberLabel)
     }
 
     func update(y: CGFloat, side: CGFloat, hp: Double, maxHP: Double, perspective: Perspective) {
@@ -1219,12 +1251,35 @@ final class Gate3D: GateVisual {
         if v != shownHP, now - lastText > 0.1 || shownHP < 0 || v == 0 {
             shownHP = v
             lastText = now
-            let img = OutlinedText.image("\(v)", size: 64, fill: .white)
-            numberMat.diffuse.contents = img
-            let plane = number.geometry as! SCNPlane
-            plane.width = min(CGFloat(plateHeight) * 1.05 * img.size.width / img.size.height, CGFloat(plateWidth) * 0.88)
-            plane.height = plane.width * img.size.height / img.size.width
+            // A label, not a sprite with a fresh texture: swapping textures under the SCNView's
+            // render thread crashed it.
+            let text = OutlinedText.attributed("\(v)", size: 48, fill: .white)
+            numberLabel.attributedText = text
+            textSize = text.size()
+            let w = min(CGFloat(plateHeight) * 1.05 * textSize.width / textSize.height, CGFloat(plateWidth) * 0.88)
+            numberSize = CGSize(width: w, height: w * textSize.height / textSize.width)
         }
+        placeNumber()
+    }
+
+    /// Fits the overlay numerals over the plate's projection (it follows the camera, the shake
+    /// and the plate's rise when the wall is rebuilt).
+    private func placeNumber() {
+        guard let art, !root.isHidden else { numberLabel.isHidden = true; return }
+        let t = number.presentation.simdWorldTransform
+        func screen(_ x: CGFloat, _ y: CGFloat) -> CGPoint? {
+            let p = t * SIMD4<Float>(Float(x), Float(y), 0, 1)
+            return art.projector.overlayPoint(SCNVector3(p.x, p.y, p.z))
+        }
+        let hw = numberSize.width / 2, hh = numberSize.height / 2
+        guard let l = screen(-hw, 0), let r = screen(hw, 0), let b = screen(0, -hh), let top = screen(0, hh) else {
+            numberLabel.isHidden = true
+            return
+        }
+        numberLabel.isHidden = false
+        numberLabel.position = CGPoint(x: (l.x + r.x) / 2, y: (b.y + top.y) / 2)
+        numberLabel.xScale = abs(r.x - l.x) / max(textSize.width, 1)
+        numberLabel.yScale = abs(top.y - b.y) / max(textSize.height, 1)
     }
 
     func shatter() {
@@ -1234,6 +1289,7 @@ final class Gate3D: GateVisual {
             art.addParticles(Particles.splinters(), at: SCNVector3(p.x + dx * builtWidth, 0.9, p.z))
         }
         root.isHidden = true
+        numberLabel.isHidden = true
     }
 
     func rebuild() {
@@ -1244,7 +1300,10 @@ final class Gate3D: GateVisual {
         content.runAction(.scale(to: 1, duration: 0.3))
     }
 
-    func setHidden(_ hidden: Bool) { root.isHidden = hidden }
+    func setHidden(_ hidden: Bool) {
+        root.isHidden = hidden
+        if hidden { numberLabel.isHidden = true }
+    }
 }
 
 // MARK: - Boss
@@ -1348,7 +1407,11 @@ final class Boss3D: BossVisual {
         let mapper = art.mapper
         mirror.onPosition = { [root] p in root.position = mapper.world(p) }
         mirror.onHidden = { [root, bar] h in root.isHidden = h; bar.isHidden = h }
-        mirror.onRemove = { [root, bar] in root.removeFromParentNode(); bar.removeFromParent() }
+        mirror.onRemove = { [root, bar, plate, weak art] in
+            root.removeFromParentNode()
+            bar.removeFromParent()
+            art?.textLayout.removeObstacle(plate)
+        }
     }
 
     /// Viking-warlord kit from primitives: horned helmet, shoulder pauldrons, belt with a buckle.

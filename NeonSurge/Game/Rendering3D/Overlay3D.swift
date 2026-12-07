@@ -145,8 +145,13 @@ final class TextLayout {
     func register(_ t: FloatText3D) { labels.append(t) }
 
     func addObstacle(_ n: SKNode) {
-        obstacles.removeAll { $0.parent == nil }
+        // Gone from the overlay, directly or with its container (the boss bar's plate).
+        obstacles.removeAll { $0.scene == nil }
         obstacles.append(n)
+    }
+
+    func removeObstacle(_ n: SKNode) {
+        obstacles.removeAll { $0 === n }
     }
 
     private static func visible(_ n: SKNode) -> Bool {

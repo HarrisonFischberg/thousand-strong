@@ -120,6 +120,8 @@ final class GameScene: SKScene {
     let plannedTanks: Int
     /// Brutes actually put on the bridge with the horde this run.
     var tanksFielded = 0
+    /// Columns of brutes still to field (the enemy pool was full when their block came on).
+    var pendingTanks: [CGFloat] = []
     /// Side-lane bookkeeping: items placed, and items lost because the pool was full (should stay 0).
     var sideSpawned = 0
     var sideDropped = 0
@@ -189,7 +191,14 @@ final class GameScene: SKScene {
         applyDrag()
     }
 
-    static let squadLimit: CGFloat = 0.84
+    /// How far out (lane x) the centre of a small squad may go.
+    static let maxSquadX: CGFloat = 0.84
+
+    /// How far out the squad's centre may go: a bigger formation stops sooner, so its outer
+    /// soldiers stay on the deck (and so on screen) instead of hanging over the parapet.
+    var squadLimit: CGFloat {
+        min(Self.maxSquadX, 1 - formationReach / max(p.halfWidth(squadY), 1))
+    }
 
     /// The finger lifted: the next drag starts from wherever the squad is.
     func endDrag() {
@@ -202,9 +211,10 @@ final class GameScene: SKScene {
     func applyDrag() {
         guard let sx = dragScreenX else { return }
         var wx = squadX
+        let limit = squadLimit
         for _ in 0..<4 {
             wx = p.wx(screenX: art.laneX(screenX: sx, atLaneY: squadY), y: squadY)
-            squadX = min(max(wx, -Self.squadLimit), Self.squadLimit)
+            squadX = min(max(wx, -limit), limit)
             environment.setCamera(squadX: p.x(squadX, squadY), shake: shakeOffset)
         }
         // At the bridge edge the target stops too, so dragging back responds at once.
@@ -393,7 +403,7 @@ final class GameScene: SKScene {
             bigExplosion(at: CGPoint(x: p.x(squadX, squadY), y: squadY), tone: .squad)
             return
         }
-        let hordeDone = hordeSpawned >= config.level.enemyCount && horde.isEmpty && enemies.active.isEmpty
+        let hordeDone = hordeSpawned >= config.level.enemyCount && pendingTanks.isEmpty && horde.isEmpty && enemies.active.isEmpty
         let bossDone = !config.level.isBossLevel || (bossSpawned && boss == nil)
         if hordeDone && bossDone {
             won = true

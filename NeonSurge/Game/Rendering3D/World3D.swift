@@ -4,16 +4,30 @@ import simd
 
 /// Maps flat lane space (points) to SceneKit world space (+Y up, the horde comes from -Z).
 final class WorldMapper {
-    /// World units per lane-space point across the road.
-    let k: Float = 1.0 / 20.0
+    /// World units per lane-space point across the road (set by `fit`, so the road is
+    /// `roadHalfWorld` wide on every screen).
+    private(set) var k: Float = 1.0 / 20.0
     /// World units per lane-space point along the road. Depth is stretched so the bridge
     /// recedes far into the distance like the reference, while lanes keep their width; with the
     /// camera this puts the lane-space horizon (where tiles and the horde enter) at the top
     /// edge of the screen, and leaves a visible gap between the packed tile slabs.
-    let kz: Float = 0.11
+    private(set) var kz: Float = 0.11
     var centerX: CGFloat = 201
     var squadY: CGFloat = 130
     var halfWidth: CGFloat = 201
+
+    /// The bridge is the same size in the world on every phone (its size on the 402 x 874
+    /// screen the camera is framed on): half the deck's width, and the depth from the squad to
+    /// the lane-space horizon. Lane space scales with the screen, so the scale factors do too.
+    static let roadHalfWorld: Float = 201.0 / 20.0
+    static let deckDepthWorld: Float = 603.06 * 0.11
+
+    func fit(halfWidth: CGFloat, squadY: CGFloat, horizonY: CGFloat) {
+        self.halfWidth = halfWidth
+        self.squadY = squadY
+        k = Self.roadHalfWorld / Float(halfWidth)
+        kz = Self.deckDepthWorld / Float(horizonY - squadY)
+    }
 
     func world(_ p: CGPoint, height: Float = 0) -> SCNVector3 {
         SCNVector3(Float(p.x - centerX) * k, height, -Float(p.y - squadY) * kz)
@@ -86,8 +100,11 @@ final class World3D: GameEnvironment {
     private var scrollMaterials: [(SCNMaterial, Float, Float, Float)] = []   // material, repeatU, repeatV, span
     private var props: [SCNNode] = []
     private var scroll: Float = 0
+    private let laneSpeed: CGFloat
     private var scrollSpeed: Float = 2.6
     private var cameraX: Float = 0
+    /// tan of half the camera's horizontal field of view (wider on stubby 16:9 screens).
+    private var halfTan = World3D.halfTan(aspect: World3D.referenceAspect)
     /// How far the camera may slide sideways and still show both parapets at the wall line.
     private(set) var maxCameraX: Float = 0
     /// Outer edge of the bridge's side walls (world x), set by the builder.
@@ -99,7 +116,7 @@ final class World3D: GameEnvironment {
         self.scene = scene
         self.mapper = mapper
         self.theme = theme
-        scrollSpeed = Float(speed) * 0.95 * mapper.kz
+        laneSpeed = speed
         scene.rootNode.addChildNode(staticRoot)
         setupCamera()
         setupLights()
@@ -107,8 +124,10 @@ final class World3D: GameEnvironment {
 
     func layout(size: CGSize, perspective: Perspective) {
         mapper.centerX = perspective.width / 2
-        mapper.halfWidth = perspective.halfWidth(0)
-        mapper.squadY = max(118, size.height * 0.15)
+        mapper.fit(halfWidth: perspective.halfWidth(0), squadY: max(118, size.height * 0.15), horizonY: perspective.horizonY)
+        scrollSpeed = Float(laneSpeed) * 0.95 * mapper.kz
+        halfTan = Self.halfTan(aspect: size.height > 0 ? Float(size.width / size.height) : Self.referenceAspect)
+        cameraNode.camera?.fieldOfView = CGFloat(2 * atan(halfTan) * 180 / .pi)
         staticRoot.childNodes.forEach { $0.removeFromParentNode() }
         scrollMaterials.removeAll()
         props.removeAll()
@@ -117,21 +136,32 @@ final class World3D: GameEnvironment {
         case .desert: buildDesert()
         }
         let wallZ = mapper.world(CGPoint(x: mapper.centerX, y: GameScene.wallY(squadY: mapper.squadY, horizonY: perspective.horizonY))).z
-        maxCameraX = Self.maxCameraX(parapetOuter: parapetOuter, wallZ: wallZ)
+        maxCameraX = Self.maxCameraX(parapetOuter: parapetOuter, wallZ: wallZ, halfTan: halfTan)
+    }
+
+    /// The screen the camera is framed on (402 x 874). Narrower screens (all the tall phones are
+    /// within a hair of it) keep the horizontal angle, so the bridge's width is the same; a
+    /// stubbier one (the SE's 375 x 667) keeps the vertical angle instead, so the squad, the
+    /// wall and the far bridge sit at the same heights and the void shows wider either side.
+    static let referenceAspect: Float = 402.0 / 874.0
+
+    static func halfTan(aspect: Float) -> Float {
+        let horizontal = tan(Float(fieldOfView) * .pi / 360)
+        return max(horizontal, horizontal / referenceAspect * aspect)
     }
 
     /// Visible half-width (world x) of the camera at rest, at a point on the centre line.
-    static func visibleHalfWidth(atZ z: Float, height: Float) -> Float {
+    static func visibleHalfWidth(atZ z: Float, height: Float, halfTan: Float) -> Float {
         let cam = simd_float3(cameraPosition.x, cameraPosition.y, cameraPosition.z)
         let forward = simd_normalize(simd_float3(cameraTarget.x, cameraTarget.y, cameraTarget.z) - cam)
         let depth = simd_dot(simd_float3(0, height, z) - cam, forward)
-        return depth * tan(Float(fieldOfView) * .pi / 360)
+        return depth * halfTan
     }
 
     /// The follow clamp: the camera slides at most until a parapet (with a small margin) would
     /// touch the screen edge at the wall line, so the bridge always reads as centred.
-    static func maxCameraX(parapetOuter: Float, wallZ: Float) -> Float {
-        max(0, visibleHalfWidth(atZ: wallZ, height: 1.5) - parapetOuter - 0.25)
+    static func maxCameraX(parapetOuter: Float, wallZ: Float, halfTan: Float) -> Float {
+        max(0, visibleHalfWidth(atZ: wallZ, height: 1.5, halfTan: halfTan) - parapetOuter - 0.25)
     }
 
     // MARK: Camera and light
@@ -142,7 +172,8 @@ final class World3D: GameEnvironment {
 
     private func setupCamera() {
         let cam = SCNCamera()
-        // Portrait screen: fix the horizontal angle so the road's width is the same on every phone.
+        // Portrait screen: fix the horizontal angle so the road's width is the same on every phone
+        // (`layout` widens it on stubby screens, see `halfTan`).
         cam.projectionDirection = .horizontal
         cam.fieldOfView = Self.fieldOfView
         cam.zNear = 0.5

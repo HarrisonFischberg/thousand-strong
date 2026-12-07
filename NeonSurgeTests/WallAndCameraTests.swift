@@ -6,14 +6,19 @@ import XCTest
 /// projection between lane space and the screen.
 @MainActor
 final class WallAndCameraTests: XCTestCase {
-    private func scene(level n: Int, damage: Double = 1, reduceMotion: Bool = true) -> GameScene {
+    private func scene(level n: Int, damage: Double = 1, reduceMotion: Bool = true, squad: Int = 5,
+                       size: CGSize = CGSize(width: 402, height: 874)) -> GameScene {
         let level = LevelData.level(n)
-        let config = RunConfig(level: level, weapon: .blaster, fireRate: 1, damage: damage, startSquad: 5, unitHP: 1,
+        let config = RunConfig(level: level, weapon: .blaster, fireRate: 1, damage: damage, startSquad: squad, unitHP: 1,
                                coinBonus: 1, powerDuration: 8, autoplay: false, reduceMotion: reduceMotion)
         let s = GameScene(config: config, art: Art3D(level: level))
-        s.startHeadless(size: CGSize(width: 402, height: 874))
+        s.startHeadless(size: size)
         return s
     }
+
+    /// Every supported iPhone screen (points): SE, 16/17, 16/17 Pro, Plus, Pro Max.
+    static let screens = [CGSize(width: 375, height: 667), CGSize(width: 393, height: 852), CGSize(width: 402, height: 874),
+                          CGSize(width: 428, height: 926), CGSize(width: 430, height: 932), CGSize(width: 440, height: 956)]
 
     private func run(_ s: GameScene, seconds: Double, from t: inout Double) {
         let end = t + seconds
@@ -105,55 +110,72 @@ final class WallAndCameraTests: XCTestCase {
     }
 
     func testCameraFramesTheBridgeLikeTheReference() {
-        let s = scene(level: 1)
-        s.update(1)
-        guard let art = s.art as? Art3D else { return XCTFail("not the 3D art") }
-        let m = art.mapper, h: CGFloat = 874, w: CGFloat = 402
-        func screen(_ wx: CGFloat, _ y: CGFloat) -> CGPoint { art.projector.overlayPoint(m.world(CGPoint(x: s.p.x(wx, y), y: y)))! }
-        // Squad low on the screen (no empty floor band under it), the wall a little above the
-        // middle, the horizon (where tiles and the horde enter) at or just past the top edge.
-        let squad = screen(0, s.squadY).y / h
-        XCTAssertTrue((0.15...0.22).contains(squad), "squad sits at \(squad) of the screen height")
-        XCTAssertTrue((0.5...0.62).contains(screen(0, s.wallY).y / h))
-        XCTAssertTrue((0.95...1.1).contains(screen(0, s.p.horizonY + 20).y / h))
-        // The deck about fills the screen at the squad, the wall sits inside the parapets, and
-        // the bridge narrows strongly toward the top so the void shows either side of it.
-        let near = screen(1, s.squadY).x - screen(-1, s.squadY).x
-        let wall = screen(1, s.wallY).x - screen(-1, s.wallY).x
-        let far = screen(1, s.p.horizonY + 20).x - screen(-1, s.p.horizonY + 20).x
-        XCTAssertTrue((0.95...1.12).contains(near / w), "deck at the squad spans \(near / w) of the screen")
-        XCTAssertTrue((0.72...0.88).contains(wall / w), "deck at the wall spans \(wall / w) of the screen")
-        XCTAssertLessThan(far / near, 0.6)
+        for size in Self.screens {
+            let s = scene(level: 1, size: size)
+            s.update(1)
+            guard let art = s.art as? Art3D else { return XCTFail("not the 3D art") }
+            let m = art.mapper, h = size.height, w = size.width
+            let tag = "\(Int(w))x\(Int(h))"
+            func screen(_ wx: CGFloat, _ y: CGFloat) -> CGPoint { art.projector.overlayPoint(m.world(CGPoint(x: s.p.x(wx, y), y: y)))! }
+            // Squad low on the screen (no empty floor band under it), the wall a little above the
+            // middle, the horizon (where tiles and the horde enter) at or just past the top edge.
+            let squad = screen(0, s.squadY).y / h
+            XCTAssertTrue((0.15...0.20).contains(squad), "\(tag): squad sits at \(squad) of the screen height")
+            XCTAssertTrue((0.5...0.62).contains(screen(0, s.wallY).y / h), "\(tag): wall at \(screen(0, s.wallY).y / h)")
+            XCTAssertTrue((0.95...1.1).contains(screen(0, s.p.horizonY + 20).y / h), "\(tag): horizon at \(screen(0, s.p.horizonY + 20).y / h)")
+            // The deck about fills the screen at the squad, the wall sits inside the parapets, and
+            // the bridge narrows strongly toward the top so the void shows either side of it. The
+            // stubby SE screen keeps the heights above, so it shows more void at the sides.
+            let stubby = w / h > 0.47
+            let near = screen(1, s.squadY).x - screen(-1, s.squadY).x
+            let wall = screen(1, s.wallY).x - screen(-1, s.wallY).x
+            let far = screen(1, s.p.horizonY + 20).x - screen(-1, s.p.horizonY + 20).x
+            XCTAssertTrue(((stubby ? 0.8 : 0.95)...1.12).contains(near / w), "\(tag): deck at the squad spans \(near / w) of the screen")
+            XCTAssertTrue(((stubby ? 0.6 : 0.72)...0.88).contains(wall / w), "\(tag): deck at the wall spans \(wall / w) of the screen")
+            XCTAssertLessThan(far / near, 0.6, tag)
+        }
     }
 
-    /// Like clip3 the bridge stays centred wherever the squad goes: the camera drifts a little
-    /// after it but never so far that a parapet leaves the screen at the wall line, and the
-    /// whole squad stays on screen even at the bridge edge.
+    /// Like clip3 the bridge stays centred wherever the squad goes: on every phone, with a
+    /// full-size squad dragged to either edge, the camera drifts a little after it but never so
+    /// far that a parapet leaves the screen at the wall line, and every rendered soldier stays
+    /// on screen (head and feet).
     func testBridgeStaysCentredAtEverySquadPosition() {
-        let s = scene(level: 1)
-        var t = 1.0
-        s.update(t)
-        guard let art = s.art as? Art3D, let world = art.world else { return XCTFail("not the 3D art") }
-        let m = art.mapper, w: CGFloat = 402
-        let outer = m.roadHalf + 1.4
-        let wallZ = m.world(CGPoint(x: m.centerX, y: s.wallY)).z
-        XCTAssertGreaterThan(world.maxCameraX, 0.2, "no room for the camera to follow at all")
-        var slid: Float = 0
-        for wx in stride(from: -GameScene.squadLimit, through: GameScene.squadLimit, by: 0.12) {
-            s.squadX = wx
-            t += 1.0 / 30
+        for size in Self.screens {
+            let s = scene(level: 1, squad: 150, size: size)
+            let tag = "\(Int(size.width))x\(Int(size.height))"
+            var t = 1.0
             s.update(t)
-            slid = max(slid, abs(world.cameraRig.position.x))
-            let left = art.projector.overlayPoint(SCNVector3(-outer, 1.5, wallZ))!.x
-            let right = art.projector.overlayPoint(SCNVector3(outer, 1.5, wallZ))!.x
-            XCTAssertGreaterThanOrEqual(left, 0, "left parapet off screen with the squad at \(wx)")
-            XCTAssertLessThanOrEqual(right, w, "right parapet off screen with the squad at \(wx)")
-            // The formation's outer soldiers (about two world units out) stay on screen.
-            let sx = m.worldX(laneX: s.p.x(s.squadX, s.squadY))
-            let edge = art.projector.overlayPoint(SCNVector3(sx + (sx < 0 ? -2 : 2), 1, 0))!.x
-            XCTAssertTrue((0...w).contains(edge), "squad at \(wx) runs off screen (\(edge))")
+            guard let art = s.art as? Art3D, let world = art.world else { return XCTFail("not the 3D art") }
+            let m = art.mapper, w = size.width
+            let outer = m.roadHalf + 1.4
+            let wallZ = m.world(CGPoint(x: m.centerX, y: s.wallY)).z
+            XCTAssertGreaterThan(world.maxCameraX, 0.2, "\(tag): no room for the camera to follow at all")
+            for dir: CGFloat in [1, -1] {
+                s.drag(by: dir * 5000)
+                // Let the soldiers run out to their slots.
+                for _ in 0..<45 { t += 1.0 / 30; s.update(t) }
+                XCTAssertEqual(s.renderedUnits, GameScene.renderCap, "\(tag): the squad shrank")
+                XCTAssertEqual(abs(s.squadX), s.squadLimit, accuracy: 1e-3, "\(tag): the drag did not reach the edge")
+                let follow = min(abs(m.worldX(laneX: s.p.x(s.squadX, s.squadY))) * World3D.cameraFollow, world.maxCameraX)
+                XCTAssertEqual(abs(world.cameraRig.position.x), follow, accuracy: 0.01, "\(tag): the camera did not follow the squad")
+                let left = art.projector.overlayPoint(SCNVector3(-outer, 1.5, wallZ))!.x
+                let right = art.projector.overlayPoint(SCNVector3(outer, 1.5, wallZ))!.x
+                XCTAssertGreaterThanOrEqual(left, 0, "\(tag): left parapet off screen with the squad at \(s.squadX)")
+                XCTAssertLessThanOrEqual(right, w, "\(tag): right parapet off screen with the squad at \(s.squadX)")
+                var outermost: CGFloat = dir > 0 ? 0 : w
+                for n in s.unitNodes where !n.isHidden {
+                    for height: Float in [0, 1.6] {
+                        let x = art.projector.overlayPoint(m.world(n.position, height: height))!.x
+                        XCTAssertTrue((0...w).contains(x), "\(tag): a soldier at \(n.position) is off screen (\(x))")
+                        outermost = dir > 0 ? max(outermost, x) : min(outermost, x)
+                    }
+                }
+                // The check above saw the formation's real edge, out toward the parapet.
+                XCTAssertGreaterThan(dir > 0 ? outermost : w - outermost, w * 0.8, "\(tag): the formation never reached the edge")
+                s.endDrag()
+            }
         }
-        XCTAssertEqual(slid, world.maxCameraX, accuracy: 0.01, "the camera never followed to its limit")
     }
 
     /// A simulated finger drags right, holds, drags back left and holds, a frame at a time,
@@ -193,7 +215,7 @@ final class WallAndCameraTests: XCTestCase {
         XCTAssertEqual(squadOnScreen(), finger, accuracy: 2)
 
         s.drag(by: 5000)
-        XCTAssertEqual(s.squadX, GameScene.squadLimit, "the squad stays on the bridge")
+        XCTAssertEqual(s.squadX, s.squadLimit, "the squad stays on the bridge")
         // At the edge the finger's overshoot is dropped: dragging back moves the squad at once.
         let edge = s.squadX
         s.drag(by: -10)
@@ -251,8 +273,9 @@ final class WallAndCameraTests: XCTestCase {
     // MARK: Gate shields what is behind it
 
     /// The boss waits behind the standing gate: its HP can't move until the squad has shot the
-    /// gate down (bullets and volleys go to the gate), it doesn't attack over the gate either,
-    /// minions spawn behind it and stay there, and once the gate is down the volleys reach the boss.
+    /// gate down (bullets and volleys go to the gate), it holds its attacks for the grace period
+    /// and attacks over the gate after it, minions spawn behind it and stay there, and once the
+    /// gate is down the volleys reach the boss.
     func testBossBehindTheGateIsOutOfReachUntilItFalls() {
         for (n, damage) in [(5, 0.27), (10, 0.6)] {
             let level = LevelData.level(n)
@@ -268,6 +291,8 @@ final class WallAndCameraTests: XCTestCase {
             var bossSeenBehindGate = false
             var minionsSeen = false
             var aimedWithBossUp = false
+            var heldPastGrace = 0.0
+            var attackedOverGate = false
             while t < 160, s.standingWall(side: 0) != nil {
                 t += 1.0 / 30
                 s.update(t)
@@ -275,23 +300,26 @@ final class WallAndCameraTests: XCTestCase {
                 if let b = s.boss {
                     bossSeenBehindGate = bossSeenBehindGate || b.entered
                     XCTAssertEqual(b.hp, b.maxHP, "level \(n): the boss lost HP behind a standing gate")
-                    XCTAssertTrue(b.beams.allSatisfy { $0.state == .off }, "level \(n): the boss attacked over the gate")
-                    XCTAssertFalse(s.shots.active.contains { $0.isAlive }, "level \(n): the boss shot over the gate")
-                    if b.entered, !s.aimBuffer.isEmpty {
-                        aimedWithBossUp = true
-                        // The boss's own spot never shows up among the volley targets.
-                        XCTAssertFalse(s.aimBuffer.contains { abs($0.y - b.y) < 1 }, "level \(n): volleys aimed at the boss")
+                    let attacking = b.beams.contains { $0.state != .off } || s.shots.active.contains { $0.isAlive }
+                    if b.heldTime < GameScene.bossGateGrace {
+                        XCTAssertFalse(attacking, "level \(n): the boss attacked over the gate \(b.heldTime) s in, before the grace ran out")
+                    } else {
+                        heldPastGrace = b.heldTime - GameScene.bossGateGrace
+                        attackedOverGate = attackedOverGate || attacking
                     }
+                    aimedWithBossUp = aimedWithBossUp || (b.entered && !s.aimBuffer.isEmpty)
                 }
                 for e in s.enemies.active where e.isAlive {
                     if e.kind == .runner { minionsSeen = true }
                     XCTAssertGreaterThanOrEqual(e.y, hold - 0.5, "level \(n): a \(e.kind) got through the standing gate")
                 }
-                // Volleys aim at the gate (or anything in front of it), never past it.
+                // Volleys aim at the gate (or anything in front of it), never past it (the boss
+                // stands behind the hold line, so this also keeps them off the boss).
                 XCTAssertTrue(s.aimBuffer.allSatisfy { $0.y <= s.wallY + 0.5 }, "level \(n): volleys aimed past the gate")
             }
             XCTAssertTrue(bossSeenBehindGate, "level \(n): the boss never reached the gate before it fell")
             XCTAssertTrue(aimedWithBossUp, "level \(n): the squad never fired while the boss stood behind the gate")
+            if heldPastGrace > 4 { XCTAssertTrue(attackedOverGate, "level \(n): the boss never attacked over the gate after the grace") }
             if n == 10 { XCTAssertTrue(minionsSeen, "level 10: the queen's minions never spawned") }
             XCTAssertNil(s.standingWall(side: 0), "level \(n): the squad never shot the gate down")
             guard let b = s.boss else {
@@ -301,6 +329,72 @@ final class WallAndCameraTests: XCTestCase {
             let end = t + 25
             while t < end, s.boss?.hp == b.maxHP { t += 1.0 / 30; s.update(t) }
             XCTAssertLessThan(s.boss?.hp ?? 0, b.maxHP, "level \(n): volleys never reached the boss once the gate fell")
+        }
+    }
+
+    /// A boss level can't be stalled: a squad parked in a side lane (farming tiles, never
+    /// touching the middle gate) is safe from the boss only for the grace period; after it the
+    /// boss attacks over the gate and hurts the squad, while still out of reach itself.
+    func testSquadParkedInASideLaneTakesBossDamageAfterTheGrace() {
+        for n in [5, 10] {
+            let level = LevelData.level(n)
+            // Next to no damage: no wall segment ever falls, so the stall lasts.
+            let config = RunConfig(level: level, weapon: .blaster, fireRate: 1, damage: 1e-6, startSquad: 300, unitHP: 1,
+                                   coinBonus: 1, powerDuration: 8, autoplay: false, reduceMotion: true)
+            let s = GameScene(config: config, art: Art3D(level: level))
+            s.startHeadless(size: CGSize(width: 402, height: 874))
+            var t = 1.0
+            s.update(t)
+            var graceEndedAt: Double?
+            while t < 200, s.squadCount > 0 {
+                s.squadX = s.unitSide * 0.75
+                t += 1.0 / 30
+                s.update(t)
+                XCTAssertNotNil(s.standingWall(side: 0), "level \(n): the middle gate fell")
+                guard let b = s.boss, b.entered else { continue }
+                XCTAssertEqual(b.hp, b.maxHP, "level \(n): the boss lost HP behind a standing gate")
+                if b.heldTime < GameScene.bossGateGrace {
+                    XCTAssertEqual(s.lastBossHitFX, 0, "level \(n): the boss hurt the squad \(b.heldTime) s in, before the grace ran out")
+                } else if graceEndedAt == nil {
+                    graceEndedAt = s.elapsed
+                } else if let at = graceEndedAt, s.elapsed > at + 15 {
+                    break
+                }
+            }
+            guard let at = graceEndedAt else {
+                XCTFail("level \(n): the boss never waited out the grace behind the gate")
+                continue
+            }
+            XCTAssertGreaterThan(s.lastBossHitFX, at, "level \(n): a squad parked in a side lane never took boss damage")
+        }
+    }
+
+    /// Summoners rally minions behind the standing gate, but only up to the cap: they can't
+    /// fill the enemy pool while a squad stalls in a side lane.
+    func testHeldMinionsNeverExceedTheCap() {
+        for n in [10, 20] {
+            let level = LevelData.level(n)
+            var config = RunConfig(level: level, weapon: .blaster, fireRate: 1, damage: 1e-6, startSquad: 40, unitHP: 1,
+                                   coinBonus: 1, powerDuration: 8, autoplay: false, reduceMotion: true)
+            config.stress = true      // the squad can't die, so the stall runs its full course
+            let s = GameScene(config: config, art: Art3D(level: level))
+            s.startHeadless(size: CGSize(width: 402, height: 874))
+            var t = 1.0
+            s.update(t)
+            var most = 0
+            var summoning = 0.0
+            while t < 240, summoning < 60 {
+                s.squadX = s.unitSide * 0.75
+                t += 1.0 / 30
+                s.update(t)
+                if s.boss?.entered == true { summoning += 1.0 / 30 }
+                let held = s.enemies.active.filter { $0.isAlive && $0.kind != .tank && s.isBehindGate(wx: $0.wx, y: $0.y) }.count
+                most = max(most, held)
+                XCTAssertLessThanOrEqual(held, GameScene.maxHeldMinions, "level \(n): \(held) minions held behind the gate")
+            }
+            XCTAssertNotNil(s.standingWall(side: 0), "level \(n): the middle gate fell")
+            XCTAssertGreaterThanOrEqual(summoning, 60, "level \(n): the boss never came up to the gate")
+            XCTAssertGreaterThanOrEqual(most, GameScene.maxHeldMinions - 7, "level \(n): the boss never summoned up to the cap")
         }
     }
 
@@ -365,8 +459,18 @@ final class WallAndCameraTests: XCTestCase {
         XCTAssertTrue(s.spawnSide(.coins(9), side: 1, y: s.wallY - 40))
         let tile = s.sideItems.active.last!
         s.collect(tile, byShooting: true)
-        guard let label = s.coinLabel?.text else { return XCTFail("no coin label") }
+        guard let label = s.coinLabel?.text, let visual = label.visual as? FloatText3D,
+              let art = s.art as? Art3D else { return XCTFail("no coin label") }
         XCTAssertLessThan(label.node.position.y, s.squadY + 60)
+        // On screen it sits between the two tile columns at its own row.
+        let frame = TextLayout.frame(of: visual.label)
+        let m = art.mapper
+        guard let deck = art.projector.worldPoint(overlay: CGPoint(x: frame.midX, y: frame.midY), height: 1.6),
+              let left = art.projector.overlayPoint(m.world(CGPoint(x: s.p.x(-Perspective.laneEdge, m.lane(deck).y), y: m.lane(deck).y), height: 1.6)),
+              let right = art.projector.overlayPoint(m.world(CGPoint(x: s.p.x(Perspective.laneEdge, m.lane(deck).y), y: m.lane(deck).y), height: 1.6))
+        else { return XCTFail("projection failed") }
+        XCTAssertGreaterThan(frame.minX, left.x, "the coin label lies over the left tile column")
+        XCTAssertLessThan(frame.maxX, right.x, "the coin label lies over the right tile column")
     }
 
     /// Floating labels rise at the same on-screen speed wherever they spawned, so a nearer one
@@ -392,9 +496,33 @@ final class WallAndCameraTests: XCTestCase {
         guard let a = s.floatText("+1", at: CGPoint(x: 150, y: s.squadY + 200), tone: .squad, size: 22),
               let b = s.floatText("+3", at: CGPoint(x: 230, y: s.squadY + 200), tone: .reward, size: 18),
               let av = a.visual as? FloatText3D, let bv = b.visual as? FloatText3D else { return XCTFail("no labels") }
-        XCTAssertFalse(av.label.frame.intersects(bv.label.frame), "labels overlapped when they popped up")
+        XCTAssertFalse(TextLayout.frame(of: av.label).intersects(TextLayout.frame(of: bv.label)), "labels overlapped when they popped up")
+        let spot = av.label.position
         a.visual.set(text: "+1234567", tone: .squad, size: 22)
-        XCTAssertFalse(av.label.frame.intersects(bv.label.frame), "the grown label covers its neighbour")
+        // Grown where it stood, it would cover its neighbour; laid out again, it doesn't.
+        let grown = TextLayout.frame(of: av.label).offsetBy(dx: spot.x - av.label.position.x, dy: spot.y - av.label.position.y)
+        XCTAssertTrue(grown.intersects(TextLayout.frame(of: bv.label)), "the test labels don't collide when one grows")
+        XCTAssertNotEqual(av.label.position, spot, "the grown label was not moved")
+        XCTAssertFalse(TextLayout.frame(of: av.label).intersects(TextLayout.frame(of: bv.label)), "the grown label covers its neighbour")
+    }
+
+    /// The boss HP bar's plate keeps floating text off the bar while the boss lives, and leaves
+    /// the layout's obstacles with it.
+    func testBossBarLeavesTheTextLayoutWithTheBoss() {
+        let s = scene(level: 5)
+        var t = 1.0
+        s.update(t)
+        run(s, seconds: 0.2, from: &t)
+        guard let art = s.art as? Art3D else { return XCTFail("not the 3D art") }
+        let before = art.textLayout.obstacles.count
+        s.spawnBoss(.prismWarden)
+        XCTAssertEqual(art.textLayout.obstacles.count, before + 1)
+        s.damageBoss(.infinity, at: .zero)
+        XCTAssertNil(s.boss)
+        // Later obstacles (a second boss here) don't keep the dead one's plate around either.
+        s.spawnBoss(.prismWarden)
+        XCTAssertEqual(art.textLayout.obstacles.count, before + 1)
+        XCTAssertTrue(art.textLayout.obstacles.allSatisfy { $0.scene != nil }, "a detached obstacle stayed in the layout")
     }
 
     // MARK: End of run

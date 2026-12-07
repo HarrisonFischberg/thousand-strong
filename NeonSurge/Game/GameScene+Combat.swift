@@ -3,13 +3,23 @@ import SpriteKit
 extension GameScene {
     var renderedUnits: Int { min(squadCount, Self.renderCap) }
 
+    /// Spread the formation a bit as it grows so big squads read as big.
+    var formationSpread: CGFloat { 1 + min(CGFloat(max(squadCount, 0)) / 300, 0.2) }
+
+    /// Lane points from the squad's centre to its outermost rendered soldier, sideways.
+    var formationReach: CGFloat {
+        unitSlots.prefix(renderedUnits).reduce(0) { max($0, abs($1.x)) } * formationSpread
+    }
+
     // MARK: Squad
 
     func updateSquad(_ dt: CGFloat) {
+        // A squad that grew at the bridge edge steps in so its outer soldiers stay on the deck.
+        let limit = squadLimit
+        squadX = min(max(squadX, -limit), limit)
         let cx = p.x(squadX, squadY)
         let shown = renderedUnits
-        // Spread the formation a bit as it grows so big squads read as big.
-        let spread: CGFloat = 1 + min(CGFloat(squadCount) / 300, 0.2)
+        let spread = formationSpread
         for (i, n) in unitNodes.enumerated() {
             if i < shown {
                 let slot = unitSlots[i]

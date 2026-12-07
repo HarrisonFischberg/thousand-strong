@@ -121,10 +121,50 @@ final class SideLaneTests: XCTestCase {
             s.startHeadless(size: CGSize(width: 402, height: 874))
             var t = 1.0
             s.update(t)
-            while s.hordeSpawned < level.enemyCount, t < 400 { t += 1.0 / 30; s.update(t) }
+            while s.hordeSpawned < level.enemyCount || !s.pendingTanks.isEmpty, t < 400 { t += 1.0 / 30; s.update(t) }
             XCTAssertEqual(s.hordeSpawned, level.enemyCount, "level \(n): the horde was never fully fielded")
             XCTAssertEqual(s.tanksFielded, GameScene.plannedTanks(level), "level \(n): brutes fielded differ from the plan")
         }
+    }
+
+    /// A block that comes on while the enemy pool is full can't place its brutes: they wait and
+    /// march in once the pool has room, instead of being quietly counted as cleared.
+    func testBrutesRefusedByAFullPoolMarchInLater() {
+        let level = LevelData.level(10)
+        let config = RunConfig(level: level, weapon: .blaster, fireRate: 1, damage: 1, startSquad: 5, unitHP: 1,
+                               coinBonus: 1, powerDuration: 8, autoplay: false, reduceMotion: true)
+        let s = GameScene(config: config, art: Art3D(level: level))
+        s.startHeadless(size: CGSize(width: 402, height: 874))
+        var fillers: [Enemy] = []
+        while let e = s.spawnEnemy(kind: .runner, wx: 0, y: s.p.horizonY + 400) { fillers.append(e) }
+        s.update(1)
+        s.update(1 + 1.0 / 60)      // the opening blocks come on: their brutes find no room
+        XCTAssertGreaterThan(s.hordeSpawned, 0)
+        let due = GameScene.tanks(inBlockOf: s.hordeSpawned, after: 0, level: level)
+        XCTAssertGreaterThan(due, 0, "the opening blocks should bring brutes")
+        XCTAssertEqual(s.tanksFielded, 0)
+        XCTAssertEqual(s.cleared, 0, "unplaced brutes were counted as cleared")
+        XCTAssertEqual(s.pendingTanks.count, due)
+        // Room frees up: the waiting brutes march in.
+        for e in fillers { s.killEnemy(e, reward: false) }
+        s.enemies.compact()
+        s.update(1 + 2.0 / 60)
+        XCTAssertEqual(s.tanksFielded, due)
+        XCTAssertTrue(s.pendingTanks.isEmpty)
+        XCTAssertEqual(s.enemies.active.filter { $0.isAlive && $0.kind == .tank }.count, due)
+        XCTAssertEqual(s.cleared, 0)
+    }
+
+    /// Power-up crates show their type before pickup: each power has its own colour (and icon).
+    func testEachPowerUpCrateHasItsOwnColour() {
+        func rgb(_ c: UIColor) -> [Int] {
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            c.getRed(&r, green: &g, blue: &b, alpha: &a)
+            return [r, g, b].map { Int(($0 * 10).rounded()) }
+        }
+        let colours = PowerUp.allCases.map { rgb(Tiles.powerColor($0)) }
+        XCTAssertEqual(Set(colours).count, PowerUp.allCases.count, "two power-ups share a crate colour")
+        XCTAssertEqual(Set(PowerUp.allCases.map(\.symbol)).count, PowerUp.allCases.count, "two power-ups share an icon")
     }
 
     func testWeaponBarrelNeverDowngradesTheActiveGun() {
