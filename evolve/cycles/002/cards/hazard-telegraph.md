@@ -1,4 +1,4 @@
-# Minus tiles warn before you hit them            Flag: exp_hazard_telegraph   Status: PLANNED   Builder: builder (Sonnet)
+# Minus tiles warn before you hit them            Flag: exp_hazard_telegraph   Status: READY   Builder: builder (Sonnet)
 
 **What changes for the user:** a minus (-N) tile that is ahead of the squad in the lane the squad is in, and close (about 1.5 s of travel), pulses red at about 2 Hz and its "-N" label grows ~20%. Steering away or shooting it stops the pulse. Tiles in other lanes stay as today.
 **Why (evidence):**
@@ -11,3 +11,5 @@
 **Accessibility:** colour is not the only signal (size change too); under Reduce Motion, a steady brighter red instead of a pulse.
 **Tests:** pure threat function (ahead in lane -> true; behind, other lane, too far, already shot -> false); flag off -> never true.
 **Rollback:** delete branch evolve/002/hazard-telegraph.
+**Screenshots:** shots/hazard-telegraph-off.png (level 4 as today) and shots/hazard-telegraph-on.png (squad steered into the left lane: the -5 tile at the top of the column glows salmon and its label is 20% larger). Taken with the warning distance temporarily widened to 30 s so the tile was on screen (committed value 1.5 s of travel); the pulse itself is shown only as a still. Tests: HazardTelegraphTests (7, pure threat function), pass.
+**Risk:** the committed 1.5 s look-ahead is a guess, and on levels 4-9 a -N tile can be blocked behind the +1 queue, so the warning only starts when it is released; tune after play.

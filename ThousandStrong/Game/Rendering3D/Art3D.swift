@@ -782,6 +782,9 @@ final class SideItem3D: SideItemVisual {
     private var depth: Float = 1.3
     private var hpHeight: Float = 1.0
     private let mapper: WorldMapper
+    /// Additive red glow over a minus tile's face; only built for minus tiles, shown by `setWarning`.
+    private var warnNode: SCNNode?
+    private var warning = false
 
     init(art: Art3D) {
         mapper = art.mapper
@@ -834,6 +837,17 @@ final class SideItem3D: SideItemVisual {
         }
     }
 
+    func setWarning(_ on: Bool, time: Double, steady: Bool) {
+        guard let warnNode else { return }
+        if on != warning {
+            warning = on
+            warnNode.isHidden = !on
+            // Size change as well as colour, so the warning does not depend on seeing red.
+            label.scale = on ? SCNVector3(1.2, 1.2, 1.2) : SCNVector3(1, 1, 1)
+        }
+        if on { warnNode.opacity = steady ? 0.6 : 0.2 + 0.5 * (0.5 + 0.5 * CGFloat(sin(time * 4 * .pi))) }
+    }
+
     private var isNumberTile: Bool {
         switch item {
         case .add, .multiply, .subtract, .coins: return true
@@ -869,6 +883,9 @@ final class SideItem3D: SideItemVisual {
         content.scale = SCNVector3(1, 1, 1)
         hpPlate.isHidden = !hasPlate
         label.isHidden = false
+        label.scale = SCNVector3(1, 1, 1)
+        warnNode = nil
+        warning = false
         lean.eulerAngles.x = 0
         lean.position.z = 0
         // Labels lean back toward the high camera so numerals read like the reference tiles.
@@ -895,6 +912,20 @@ final class SideItem3D: SideItemVisual {
             // The numeral sits high on the face: that part shows over the slab in front.
             label.position = SCNVector3(0, h * 0.66, depth / 2 + 0.05)
             setText(label, labelMat, item.label, height: min(h * 0.5, tw * 0.42), fill: .white)
+            if case .subtract = item {
+                let plane = SCNPlane(width: CGFloat(tw) * 1.08, height: CGFloat(h) * 1.08)
+                let m = SCNMaterial()
+                m.lightingModel = .constant
+                m.diffuse.contents = UIColor(red: 1, green: 0.5, blue: 0.35, alpha: 1)
+                m.blendMode = .add
+                m.writesToDepthBuffer = false
+                plane.materials = [m]
+                let n = SCNNode(geometry: plane)
+                n.position = SCNVector3(0, h / 2, depth / 2 + 0.03)
+                n.isHidden = true
+                content.addChildNode(n)
+                warnNode = n
+            }
         case .power(let power):
             // Pickups are scaled up to read at the same size as the number tiles around them.
             content.scale = SCNVector3(2, 2, 2)

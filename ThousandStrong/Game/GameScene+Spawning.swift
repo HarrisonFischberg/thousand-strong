@@ -192,6 +192,8 @@ extension GameScene {
         let squadScreenX = p.x(squadX, squadY)
         let step = CGFloat(config.level.enemySpeed) * 0.95 * dt
         let holds = laneHolds(step: step)
+        let telegraph = Experiments.isOn(.hazardTelegraph)
+        let lookAhead = CGFloat(config.level.enemySpeed) * 0.95 * Self.telegraphSeconds
         advanceLaneCursors(by: step) { ($0 < 0 ? holds.left : holds.right) != nil }
         for s in sideItems.active where s.isAlive {
             if let line = s.side < 0 ? holds.left : holds.right, s.y >= line {
@@ -202,12 +204,26 @@ extension GameScene {
             // No floating damage readouts over the columns: numbered tiles show their own count
             // and pickups their HP plate, so nothing piles text onto the tiles.
             layoutSide(s)
+            if telegraph, s.item.isHarmful {
+                let on = Self.isThreatened(side: s.side, y: s.y, squadX: squadX, squadY: squadY, lookAhead: lookAhead)
+                s.visual.setWarning(on, time: elapsed, steady: config.reduceMotion)
+            }
             if s.y < squadY + 22, s.y > squadY - 14, abs(s.sx - squadScreenX) < s.halfWidth + 22 {
                 collect(s, byShooting: false)
             } else if s.y < squadY - 50 {
                 removeSide(s)
             }
         }
+    }
+
+    /// Seconds of travel before the squad reaches a minus tile when it starts to warn.
+    static let telegraphSeconds: CGFloat = 1.5
+
+    /// True when a minus tile is ahead of the squad, within `lookAhead`, in the lane the squad is in.
+    /// `side` is -1 / +1 like `SideEntity.side`; `squadX` is in the same -1...1 lane units.
+    static func isThreatened(side: CGFloat, y: CGFloat, squadX: CGFloat, squadY: CGFloat, lookAhead: CGFloat) -> Bool {
+        guard y > squadY, y - squadY <= lookAhead else { return false }
+        return abs(squadX - side * 0.75) < 0.6
     }
 
     func damageSide(_ s: SideEntity, _ amount: Double) {
