@@ -30,8 +30,4 @@ final class UpgradeGoalTests: XCTestCase {
     func testAllMaxedIsNil() {
         XCTAssertNil(UpgradeGoal.next(coins: 9999, level: { _ in UpgradeKind.maxLevel }))
     }
-
-    func testFlagOffByDefault() {
-        XCTAssertFalse(Experiments.isOn(.nextGoal))
-    }
 }

@@ -9,10 +9,9 @@ struct ResultsView: View {
 
     private var isLastLevel: Bool { result.level >= LevelData.count }
 
-    /// Only with the next-goal experiment on; nil when every upgrade is maxed.
+    /// The cheapest next upgrade; nil when every upgrade is maxed.
     private var goal: UpgradeGoal? {
-        guard Experiments.isOn(.nextGoal) else { return nil }
-        return UpgradeGoal.next(coins: store.data.coins, level: { store.level(of: $0) })
+        UpgradeGoal.next(coins: store.data.coins, level: { store.level(of: $0) })
     }
 
     var body: some View {
