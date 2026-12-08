@@ -1,4 +1,4 @@
-# Crowd gain and loss sound different            Flag: exp_crowd_sounds   Status: PLANNED
+# Crowd gain and loss sound different            Flag: exp_crowd_sounds   Status: READY (not heard by a person; see Screenshots)
 
 **What changes for the user:** picking up +N / xN plays a bright chime that rises in pitch with the size of the gain; a -N gate or losing units plays a low thud with an error-light haptic. Today every pickup plays the same gate-break sound.
 **Why (evidence):**
@@ -6,5 +6,9 @@
 - "sponging up all your bullets until you run into a barrel or the things that take away ALL YOUR UNITS!" - Last War App Store review, https://apps.apple.com/us/app/id6448786147?see-all=reviews, 2025-03-09 (losses need to be felt)
 - "when I had a lot of people and when I was going to the side to get more it took away some of my players" - Count Masters App Store review by CJhhggufcGif L m, https://apps.apple.com/us/app/id1568245971?see-all=reviews, 2026-11-23
 **Where to see it:** any level; pass +/x gates and a -N gate.
-**Build spec:** two synthesized SFX in `Services/Audio.swift` (squadGain with 3 pitch steps, squadLoss); in `GameScene.collect` (Spawning.swift:218) pick them when the flag is on, else keep gateBreak. Haptic only on loss (no haptic spam). Respect the Sound setting.
+**Design:** follows DESIGN.md's feedback rules: sound on every meaningful pickup, haptics only on meaningful events. Gains keep the existing light tap; only running into a minus tile adds a haptic (one medium thud, intensity 0.6, never on shot-cleared tiles), so there is no new haptic spam. Gains tier by size: +1..4 two notes, +5..19 three notes, +20 or more (and big multipliers) four notes. Shooting a minus tile ("CLEARED") and power/weapon/coin pickups keep the old chime.
+**Accessibility:** audio is additive; the Sound setting still mutes it (AudioManager.soundEnabled); the loss is also shown by the existing flash and floating "-N" text, so nothing depends on hearing it. Haptics follow the Haptics setting.
+**Tests:** CrowdSoundsTests (5, one opt-in): tier thresholds and that the tier never drops as the gain grows; every new synthesized sound is audible, not clipped and under 0.5 s; the big chime is longer than the small one; every SFX still has a buffer; opt-in WAV dump (SOUND_DUMP_DIR). Full suite 64 tests, 0 failures with all flags off (default). Flag off: pickups call the same gateBreak sound and haptic as before.
+**Screenshots:** shots/crowd-sounds-off.png (the current single chime, spectrogram, repeated) and shots/crowd-sounds-on.png (left to right: current chime, small, mid, big gain, squad loss): a spectrogram of the synthesized audio, since a sound has no UI. NOT HEARD by a person this cycle: please listen on a device and tell me if the thud feels too heavy.
+**Risk / what it does not do:** loss from enemy contact and horde hits (many per second) is deliberately left silent here to avoid a machine-gun of thuds; only minus tiles are covered. Pitch ladder thresholds (5 and 20) are a guess to tune.
 **Rollback:** delete branch evolve/001/crowd-sounds; flag removal is one commit.

@@ -52,6 +52,7 @@
 		A8C91F2AA9DB2E09D6A8B649 /* brute_walk.pose in Resources */ = {isa = PBXBuildFile; fileRef = D226B5DC1285C9D963CFCCB9 /* brute_walk.pose */; };
 		B12CD5496FDEDF8BAB24FC06 /* GameScene+Effects.swift in Sources */ = {isa = PBXBuildFile; fileRef = 067BD18BF38EAB8F7C136B42 /* GameScene+Effects.swift */; };
 		B2DE9EBBB56E52A8F0199A63 /* metal.png in Resources */ = {isa = PBXBuildFile; fileRef = 9B7B70F2D0912CF6FB5B2B15 /* metal.png */; };
+		B436FFEF06B537AE07ABB3A6 /* CrowdSoundsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E98C362AA2B7A1B953075C6 /* CrowdSoundsTests.swift */; };
 		B4CC6F586B7BD6877DE8F7DB /* GameContainerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68F3A6C70070AE18F8A606E7 /* GameContainerView.swift */; };
 		B71FCD6EE35116C2EF0C8E0E /* Game3DView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F64E5578EA33F1D02A922323 /* Game3DView.swift */; };
 		B7E315EDB3D232981E03E5A7 /* ExperimentsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E819917AB600402210986AE /* ExperimentsTests.swift */; };
@@ -93,6 +94,7 @@
 		067BD18BF38EAB8F7C136B42 /* GameScene+Effects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Effects.swift"; sourceTree = "<group>"; };
 		077ED826612E4E75D2D67882 /* skin_knight.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = skin_knight.png; sourceTree = "<group>"; };
 		0AA353DC863173840BCE448B /* asphalt.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = asphalt.png; sourceTree = "<group>"; };
+		0E98C362AA2B7A1B953075C6 /* CrowdSoundsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrowdSoundsTests.swift; sourceTree = "<group>"; };
 		119FE83D38A04F299AA4FE27 /* dragon_fly.pose */ = {isa = PBXFileReference; path = dragon_fly.pose; sourceTree = "<group>"; };
 		189C74ED958FB646A7E4D5DE /* stone_wall.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = stone_wall.png; sourceTree = "<group>"; };
 		28116A7E66B272CE89E0E9E9 /* soldier_run.pose */ = {isa = PBXFileReference; path = soldier_run.pose; sourceTree = "<group>"; };
@@ -327,6 +329,7 @@
 			children = (
 				9B730B93B6D134E3F9319BE8 /* BalanceSimTests.swift */,
 				4EAF72DF9E90DB73A2BFD74D /* BalanceTraceTests.swift */,
+				0E98C362AA2B7A1B953075C6 /* CrowdSoundsTests.swift */,
 				6E819917AB600402210986AE /* ExperimentsTests.swift */,
 				4E0E97E4A395385D76011404 /* LevelDataTests.swift */,
 				FC85A8AD40803F015F64BFB4 /* NearMissTests.swift */,
@@ -500,6 +503,7 @@
 			files = (
 				E7D198F8468E08BEE8F6AFE0 /* BalanceSimTests.swift in Sources */,
 				B8F49DDEC0241915630BB063 /* BalanceTraceTests.swift in Sources */,
+				B436FFEF06B537AE07ABB3A6 /* CrowdSoundsTests.swift in Sources */,
 				B7E315EDB3D232981E03E5A7 /* ExperimentsTests.swift in Sources */,
 				E31A7E489A431D74F1C430B4 /* LevelDataTests.swift in Sources */,
 				83E1F14516FD71DE678BC949 /* NearMissTests.swift in Sources */,
