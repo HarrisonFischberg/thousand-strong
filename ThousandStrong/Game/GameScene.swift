@@ -17,6 +17,8 @@ struct RunConfig {
     var reinforcements = 0
     /// Last Stand (experiment): waves keep coming until the squad falls.
     var lastStand = false
+    /// `exp_air_strike`: one AIR STRIKE crate in the power lane (see GameScene+AirStrike.swift).
+    var airStrike = Experiments.isOn(.airStrike)
 }
 
 struct HUDSnapshot: Equatable {
@@ -148,6 +150,9 @@ final class GameScene: SKScene {
     /// Last Stand: the wave in play, and when the breather after a cleared wave ends.
     var wave = 1
     var waveBreakUntil: Double?
+    /// The power lane as this run plays it (the level's list, plus the air strike crate when on).
+    lazy var powerLane: [SideItem] = Self.powerLane(for: config.level, airStrike: config.airStrike)
+    var airStrike = AirStrikeState()
     private var didSetup = false
 
     /// Pass a different `GameArt` to reskin the game; nil uses the placeholder neon set.
@@ -339,6 +344,7 @@ final class GameScene: SKScene {
         updateFiring(dt)
         rebuildBins()
         updateBullets(fdt)
+        updateAirStrike()
         updateEnemies(fdt)
         updateHorde(fdt)
         updateWalls(dt)

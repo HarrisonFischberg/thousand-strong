@@ -263,9 +263,10 @@ extension GameScene {
         }
     }
 
-    func explode(at pt: CGPoint, radius: CGFloat, damage: Double) {
+    /// `fromAir` blasts (the air strike) land behind a standing middle gate too.
+    func explode(at pt: CGPoint, radius: CGFloat, damage: Double, fromAir: Bool = false) {
         emitSparks(at: pt, count: 8, tone: .explosive, speed: 180)
-        explodeHorde(at: pt, radius: radius, damage: damage)
+        explodeHorde(at: pt, radius: radius, damage: damage, fromAir: fromAir)
         let last = bins.count - 1
         let list = enemies.active
         let r0 = max(Int((pt.y - radius) / binHeight), 0), r1 = min(Int((pt.y + radius) / binHeight), last)
@@ -273,7 +274,7 @@ extension GameScene {
         for r in r0...r1 {
             for idx in bins[r] {
                 let e = list[idx]
-                guard e.isAlive, !isBehindGate(wx: e.wx, y: e.y) else { continue }
+                guard e.isAlive, fromAir || !isBehindGate(wx: e.wx, y: e.y) else { continue }
                 let dx = e.sx - pt.x, dy = e.y - pt.y
                 if dx * dx + dy * dy < radius * radius {
                     e.hp -= damage

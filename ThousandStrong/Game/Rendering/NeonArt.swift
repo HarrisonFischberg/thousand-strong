@@ -132,6 +132,7 @@ private final class NeonSideItem: SideItemVisual {
         case .subtract: accent = Palette.red
         case .power, .coins: accent = Palette.gold
         case .weapon: accent = Palette.orange
+        case .airStrike: accent = Palette.magenta
         }
         frame.color = accent
         bar.color = accent
@@ -149,6 +150,7 @@ private final class NeonSideItem: SideItemVisual {
             switch item {
             case .power(let p): icon.texture = tex.symbol(p.symbol)
             case .weapon(let w): icon.texture = tex.symbol(w.symbol)
+            case .airStrike: icon.texture = tex.symbol("airplane")
             default: icon.texture = tex.symbol("dollarsign.circle.fill")
             }
         }

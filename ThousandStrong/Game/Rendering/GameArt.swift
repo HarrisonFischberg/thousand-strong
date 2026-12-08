@@ -49,6 +49,8 @@ protocol GameArt: AnyObject {
     var bossDepth: (target: CGFloat, closest: CGFloat) { get }
     /// The squad was wiped out at this lane-space point.
     func playDefeat(at point: CGPoint)
+    /// Air strike: jets fly up the road at lane-space screen xs `xs`, from depth `fromY` to `toY`.
+    func playAirStrike(xs: [CGFloat], fromY: CGFloat, toY: CGFloat, duration: Double)
     func skinEnemy(_ node: SKNode, kind: EnemyKind)
     func makeBullet() -> SKNode
     func skinBullet(_ node: SKNode, weapon: Weapon)
@@ -88,6 +90,7 @@ extension GameArt {
     func setSquadWeapon(_ weapon: Weapon) {}
     var bossDepth: (target: CGFloat, closest: CGFloat) { (0.64, 0.5) }
     func playDefeat(at point: CGPoint) {}
+    func playAirStrike(xs: [CGFloat], fromY: CGFloat, toY: CGFloat, duration: Double) {}
 }
 
 /// A block of horde figures. Figure i sits at column i % cols, row i / cols (row 0 in front).

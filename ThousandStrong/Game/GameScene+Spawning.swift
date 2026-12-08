@@ -110,8 +110,8 @@ extension GameScene {
             unitLaneNextY = y + Self.spacing(item)
         }
         while let y = powerLaneNextY, y <= entry {
-            let scripted = powerItemIndex < level.powerLane.count
-            let item = scripted ? level.powerLane[powerItemIndex] : Self.powerFiller
+            let scripted = powerItemIndex < powerLane.count
+            let item = scripted ? powerLane[powerItemIndex] : Self.powerFiller
             guard spawnSide(item, side: -unitSide, y: y, contactOnly: !scripted) else { break }
             powerItemIndex += 1
             powerLaneNextY = y + Self.spacing(item)
@@ -147,7 +147,7 @@ extension GameScene {
         switch item {
         case .add(let n) where n == 1: return 27
         case .coins: return 27
-        case .power, .weapon: return 56
+        case .power, .weapon, .airStrike: return 56
         default: return 38
         }
     }
@@ -167,7 +167,7 @@ extension GameScene {
         case .add(let k): s.maxHP = (2 + Double(k) * 0.8) * (1 + n * 0.3)
         case .multiply(let k): s.maxHP = 25 * Double(k) * (1 + n * 0.4)
         case .subtract: s.maxHP = 6 * (1 + n * 0.3)
-        case .power: s.maxHP = 12 * (1 + n * 0.4)
+        case .power, .airStrike: s.maxHP = 12 * (1 + n * 0.4)
         case .weapon: s.maxHP = 18 * (1 + n * 0.4)
         case .coins(let c): s.maxHP = (3 + Double(c) * 0.15) * (1 + n * 0.3)
         }
@@ -243,6 +243,7 @@ extension GameScene {
             case .add(let n) where min(n, room) > 0: sound = .squadGain(min(n, room))
             case .multiply(let k) where min(squadCount * (k - 1), room) > 0: sound = .squadGain(min(squadCount * (k - 1), room))
             case .subtract where !byShooting: sound = .squadLoss; haptic = .squadLoss
+            case .airStrike: sound = .bossHit; haptic = .airStrike
             default: break
             }
         }
@@ -288,6 +289,8 @@ extension GameScene {
             // The tile already showed its value; the running total pops up beside the squad,
             // not over the column where the next tiles' numerals stand.
             mergeCoinText(c, side: s.side, at: squadPos)
+        case .airStrike:
+            callAirStrike()
         }
         removeSide(s)
     }
