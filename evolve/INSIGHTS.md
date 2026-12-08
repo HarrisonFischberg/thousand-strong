@@ -14,3 +14,16 @@ Reviews read: Count Masters 769, Last War 924, Crowd Evolution 709, Real War/Mob
 | 8 | Nothing to spend coins on | missing | CM "nothing to spend them on" |
 | 9 | Offline / needs internet | complaint | CE 83/709 advertised offline but needs internet; LW needs internet |
 | 10 | High score / personal best | missing | LW (JGabrielcCosta) no high score like Subway Surfers |
+
+## Cycle 002 refresh (2026-12-08). Sources: research/refresh-002.md (550 new reviews: Count Masters 150, Crowd Evolution 150, Last War 100, Mob Control 100, Real War 50; RSS returned empty pages beyond these), research/age-of-origins.md (447), research/last-z.md (443 + news page).
+
+| Rank | Theme | Tag | Evidence (keyword estimates) |
+|---|---|---|---|
+| 1 | Runs out / no end game / want endless | missing | refresh (c) 5 new: "There is no end game", "I quickly ran out of things to do", "everything runs out too fast"; AoO "an unlimited mode would be awesome", "an infinite mode like defense tower", infinite zombies "only lets me play once a day" |
+| 2 | Levels all the same / no variety | complaint | refresh (d) 9 new + 3 repeats: "the levels just keep on being the same thing", "it becomes the same thing all the time" |
+| 3 | The ad game is what people want | delight/complaint | AoO ~72/447 and refresh ~52/550 ad mismatch; AoO players remember helicopter strafing and horde mowing; "kind of fun in a brainless sort of way" |
+| 4 | Coins with no use | missing | jcmpx "diamonds and coins that have no meaningful use" |
+| 5 | Ads (still #1 everywhere) | complaint | 307/550 (56%); "Make an ad-free paid version and I'll buy it." Positioning, not code. |
+| 6 | Hazards lost in clutter | complaint | "It's hard to see 1 enemy coming because you're focused on the clutter and you fail"; AoO "weapons pads are hard to spot" |
+| 7 | Offline valued, crashes hurt | delight/complaint | ~39 offline mentions, ~31 crash/lag |
+| - | Personal bests, controls | - | zero new reviews: deprioritized |

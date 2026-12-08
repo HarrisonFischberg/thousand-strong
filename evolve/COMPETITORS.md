@@ -13,3 +13,12 @@
 | + 7 more (Weapon Craft Run, Weapon Master, Join Clash, Crowd City, Giant Rush!, Mr Autofire, Gun Run 3D!) | see research/genre-sweep.md | Free, ads | 4.4-4.75 | | |
 
 Our position: no ads, no energy, no internet, no IAP; what you see is the game. Every competitor's top complaint is ads; ours is the absence of them.
+
+## Cycle 002 additions (2026-12-08). Raw notes: research/last-z.md, research/age-of-origins.md, research/refresh-002.md
+
+| App | URL | Price model | Rating | Better than us | Worse than us |
+|---|---|---|---|---|---|
+| Last Z: Survival Shooter (seed) | https://last-z.com/#/en/news (App Store id6503272652) | Free, IAP, 4X | 4.76 (105k) | Live-ops cadence: seasons, holiday events, weekly gift codes, daily check-in | Ads show a gate/shooter runner, the game is a town builder; online only |
+| Age of Origins (seed) | https://apps.apple.com/us/app/age-of-origins-tower-defense/id1376515087 | Free, IAP, MMO 4X | 4.17 (62k) | Wave/horde minigames players love; "infinite zombies" mode | Ad mismatch (~72/447), pay-to-win (~188/447), timers (~58/447), fun mode gated by base level and once a day |
+
+Cycle 002 position note: both new seeds sell our exact game in their ads and then ship a city builder. Their players ask for the ad game, endless waves, and no timers. We are that game; endless is the one piece we lack.

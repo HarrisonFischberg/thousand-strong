@@ -1,0 +1,4 @@
+phase0 start 2026-12-08T05:29:27Z (Opus 5.5 medium)
+phase0 done 2026-12-08T05:29:36Z; phase1 start
+phase1 done 2026-12-08T05:38:14Z; phase2 done 2026-12-08T05:38:14Z (picked 5: last-stand, kill-ticker, hazard-telegraph, next-goal, air-strike)
+paused 2026-12-08T05:38:14Z waiting for Sonnet switch
