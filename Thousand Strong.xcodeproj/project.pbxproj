@@ -38,6 +38,7 @@
 		783EC4C0B7573C4830B027F9 /* Overlay3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A495D1A3D6425B3BAF7B0FB5 /* Overlay3D.swift */; };
 		7D562CAC7E6119409B062BD1 /* skin_rocketeer.png in Resources */ = {isa = PBXBuildFile; fileRef = 36CA36B252BBDDA4D01C074E /* skin_rocketeer.png */; };
 		7E5FBD99A8ED73919FFADBA8 /* NeonArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E0250DB76C1AEE6C404EF53 /* NeonArt.swift */; };
+		83E1F14516FD71DE678BC949 /* NearMissTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC85A8AD40803F015F64BFB4 /* NearMissTests.swift */; };
 		892220C0B015C28CEE29526A /* skin_colossus.png in Resources */ = {isa = PBXBuildFile; fileRef = 657612FCA825AE3FF4134F24 /* skin_colossus.png */; };
 		892BD9DF282FD49CD2A479A0 /* stone.png in Resources */ = {isa = PBXBuildFile; fileRef = F63391BBD3C17DAD9F70EDA0 /* stone.png */; };
 		8AE97D6049E8711AD60C3BE2 /* LaunchOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1B7C0321EA2D2F853BD2E7 /* LaunchOptions.swift */; };
@@ -154,6 +155,7 @@
 		F63391BBD3C17DAD9F70EDA0 /* stone.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = stone.png; sourceTree = "<group>"; };
 		F64056CA0ADB23E978D8E0B3 /* NeonEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeonEnvironment.swift; sourceTree = "<group>"; };
 		F64E5578EA33F1D02A922323 /* Game3DView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Game3DView.swift; sourceTree = "<group>"; };
+		FC85A8AD40803F015F64BFB4 /* NearMissTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NearMissTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -320,6 +322,7 @@
 				4EAF72DF9E90DB73A2BFD74D /* BalanceTraceTests.swift */,
 				6E819917AB600402210986AE /* ExperimentsTests.swift */,
 				4E0E97E4A395385D76011404 /* LevelDataTests.swift */,
+				FC85A8AD40803F015F64BFB4 /* NearMissTests.swift */,
 				DC14AFB5DF54315EAF8F7950 /* ProgressTests.swift */,
 				B3D3211E283B42818A7585F7 /* SideLaneTests.swift */,
 				6DF1B150A366A190583575C0 /* WallAndCameraTests.swift */,
@@ -489,6 +492,7 @@
 				B8F49DDEC0241915630BB063 /* BalanceTraceTests.swift in Sources */,
 				B7E315EDB3D232981E03E5A7 /* ExperimentsTests.swift in Sources */,
 				E31A7E489A431D74F1C430B4 /* LevelDataTests.swift in Sources */,
+				83E1F14516FD71DE678BC949 /* NearMissTests.swift in Sources */,
 				F6C3D1146809C8E46DF88E94 /* ProgressTests.swift in Sources */,
 				E0E69BDD732B1E59D5429E81 /* SideLaneTests.swift in Sources */,
 				20777ADFCE37A39BBCA6215E /* WallAndCameraTests.swift in Sources */,

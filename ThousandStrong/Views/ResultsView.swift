@@ -36,6 +36,10 @@ struct ResultsView: View {
                     .accessibilityLabel("\(result.stars) of 3 stars")
                 }
 
+                if Experiments.isOn(.nearMiss), let line = result.nearMissLine {
+                    nearMissCard(line)
+                }
+
                 VStack(spacing: 10) {
                     statRow("Coins earned", "+\(result.coins)", .neonGold)
                     statRow(UITheme.neon ? "Aliens destroyed" : "Horde defeated", "\(result.kills)", .neonMagenta)
@@ -89,6 +93,29 @@ struct ResultsView: View {
                 AudioManager.shared.play(.gateBreak)
             }
         }
+    }
+
+    private func nearMissCard(_ line: String) -> some View {
+        VStack(spacing: 8) {
+            Text(line)
+                .font(.neon(.headline, weight: .bold))
+                .foregroundStyle(.white)
+            if let boss = result.bossLine {
+                Text(boss)
+                    .font(.neon(.subheadline, weight: .semibold))
+                    .foregroundStyle(Color.neonGold)
+            }
+            ProgressView(value: min(result.progress, 0.99))
+                .tint(Color.neonCyan)
+                .accessibilityHidden(true)
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 16).fill(Color.panel.opacity(0.92)))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(UITheme.neon ? Color.neonPurple.opacity(0.5) : Color.panelEdge, lineWidth: UITheme.neon ? 1 : 2.5))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([line, result.bossLine].compactMap { $0 }.joined(separator: ". "))
     }
 
     private func statRow(_ title: String, _ value: String, _ color: Color) -> some View {
