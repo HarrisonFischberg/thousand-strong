@@ -54,6 +54,10 @@ final class GameScene: SKScene {
     // Squad
     var squadCount: Int
     var peakSquad: Int
+    /// Called once when the player has really dragged (a few points of travel, not a tap's jitter).
+    var onFirstDrag: (() -> Void)?
+    private var dragTravel: CGFloat = 0
+    static let firstDragDistance: CGFloat = 10
     /// Squad changes within a short window share one floating "+N" instead of a stack of them.
     var squadTextDelta = 0
     var squadTextAt = -1.0
@@ -189,6 +193,13 @@ final class GameScene: SKScene {
     /// the squad stays under the finger and stops the moment the finger does.
     func drag(by dx: CGFloat) {
         autoplay = false
+        if onFirstDrag != nil {
+            dragTravel += abs(dx)
+            if dragTravel >= Self.firstDragDistance {
+                onFirstDrag?()
+                onFirstDrag = nil
+            }
+        }
         let start = dragScreenX ?? art.screenX(laneX: p.x(squadX, squadY), atLaneY: squadY)
         dragScreenX = start + dx
         applyDrag()

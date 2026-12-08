@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		10681725B4D1A830CE931DA6 /* DragHintTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E73C0E51D20024F2954C513E /* DragHintTests.swift */; };
+		128DD7598AEC8A41DB02E85F /* DragHintView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EB6EB7D98237F69BC0E533C /* DragHintView.swift */; };
 		13EF86D4E4728C3656C3778D /* skin_brute.png in Resources */ = {isa = PBXBuildFile; fileRef = CF629B549714B3A473AA690A /* skin_brute.png */; };
 		1BDE8F73437BF10FC9AD63B3 /* GameScene+Walls.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD56C98F6CB97C75F1255C2D /* GameScene+Walls.swift */; };
 		1DAF65B134D59EBAF5A3A1DF /* LevelMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 488AB518BDD364B1FE3A730C /* LevelMapView.swift */; };
@@ -124,6 +126,7 @@
 		86A6024600A98F385E6BC1C1 /* crate_wood.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = crate_wood.png; sourceTree = "<group>"; };
 		870F2600235EC6DF1D302D8A /* TitleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TitleView.swift; sourceTree = "<group>"; };
 		8D917612338A32841F76CFD2 /* skin_ogre.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = skin_ogre.png; sourceTree = "<group>"; };
+		8EB6EB7D98237F69BC0E533C /* DragHintView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DragHintView.swift; sourceTree = "<group>"; };
 		9411F6A3EEE607F906B9D16F /* PoseLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseLibrary.swift; sourceTree = "<group>"; };
 		9B730B93B6D134E3F9319BE8 /* BalanceSimTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BalanceSimTests.swift; sourceTree = "<group>"; };
 		9B7B70F2D0912CF6FB5B2B15 /* metal.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = metal.png; sourceTree = "<group>"; };
@@ -147,6 +150,7 @@
 		DAB3002F812767806EA6AD46 /* World3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = World3D.swift; sourceTree = "<group>"; };
 		DC14AFB5DF54315EAF8F7950 /* ProgressTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressTests.swift; sourceTree = "<group>"; };
 		E5CB9BAD5B040C1687A3DCF9 /* Perspective.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Perspective.swift; sourceTree = "<group>"; };
+		E73C0E51D20024F2954C513E /* DragHintTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DragHintTests.swift; sourceTree = "<group>"; };
 		E83D7475D62EB507E1D63755 /* colossus_punch.pose */ = {isa = PBXFileReference; path = colossus_punch.pose; sourceTree = "<group>"; };
 		EC4ABC0DB1C4E3A2087EB18E /* GameScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameScene.swift; sourceTree = "<group>"; };
 		EE74723758B15F6A659F481B /* GameScene+Combat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Combat.swift"; sourceTree = "<group>"; };
@@ -219,6 +223,7 @@
 			isa = PBXGroup;
 			children = (
 				BB25A0C18A59E1AB3D80410A /* CreditsView.swift */,
+				8EB6EB7D98237F69BC0E533C /* DragHintView.swift */,
 				F64E5578EA33F1D02A922323 /* Game3DView.swift */,
 				68F3A6C70070AE18F8A606E7 /* GameContainerView.swift */,
 				488AB518BDD364B1FE3A730C /* LevelMapView.swift */,
@@ -318,6 +323,7 @@
 			children = (
 				9B730B93B6D134E3F9319BE8 /* BalanceSimTests.swift */,
 				4EAF72DF9E90DB73A2BFD74D /* BalanceTraceTests.swift */,
+				E73C0E51D20024F2954C513E /* DragHintTests.swift */,
 				6E819917AB600402210986AE /* ExperimentsTests.swift */,
 				4E0E97E4A395385D76011404 /* LevelDataTests.swift */,
 				DC14AFB5DF54315EAF8F7950 /* ProgressTests.swift */,
@@ -443,6 +449,7 @@
 				33B2A68EFC089FB4D57324EC /* Art3D.swift in Sources */,
 				C887C55C79E27AF38E3FCE4F /* Audio.swift in Sources */,
 				1EBFA933454653EE877BD4DD /* CreditsView.swift in Sources */,
+				128DD7598AEC8A41DB02E85F /* DragHintView.swift in Sources */,
 				33A794BE4CAB0208870F6266 /* Entities.swift in Sources */,
 				4B7239426F13690931730500 /* Experiments.swift in Sources */,
 				B71FCD6EE35116C2EF0C8E0E /* Game3DView.swift in Sources */,
@@ -487,6 +494,7 @@
 			files = (
 				E7D198F8468E08BEE8F6AFE0 /* BalanceSimTests.swift in Sources */,
 				B8F49DDEC0241915630BB063 /* BalanceTraceTests.swift in Sources */,
+				10681725B4D1A830CE931DA6 /* DragHintTests.swift in Sources */,
 				B7E315EDB3D232981E03E5A7 /* ExperimentsTests.swift in Sources */,
 				E31A7E489A431D74F1C430B4 /* LevelDataTests.swift in Sources */,
 				F6C3D1146809C8E46DF88E94 /* ProgressTests.swift in Sources */,
