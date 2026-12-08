@@ -33,6 +33,12 @@ final class ProgressStore: ObservableObject {
         self.key = key
         if let raw = defaults.data(forKey: key), var loaded = try? JSONDecoder().decode(SaveData.self, from: raw) {
             if loaded.stars.count != LevelData.count {
+                // A save that finished the old last level was clamped there; open the next one.
+                let old = loaded.stars.count
+                if old > 0, old < LevelData.count, loaded.stars[old - 1] > 0 {
+                    loaded.highestUnlocked = max(loaded.highestUnlocked, old + 1)
+                    if loaded.currentLevel == old { loaded.currentLevel = old + 1 }
+                }
                 loaded.stars = (loaded.stars + Array(repeating: 0, count: LevelData.count)).prefix(LevelData.count).map { $0 }
             }
             data = loaded

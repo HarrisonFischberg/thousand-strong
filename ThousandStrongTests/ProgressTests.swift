@@ -128,6 +128,8 @@ final class ProgressTests: XCTestCase {
         defaults.set(try JSONEncoder().encode(done), forKey: "save")
         let finished = makeStore()
         XCTAssertEqual(finished.stars(for: 20), 3)
+        XCTAssertTrue(finished.isUnlocked(level: 21))
+        XCTAssertEqual(finished.data.currentLevel, 21)
         finished.recordRun(level: 20, won: true, stars: 3, coins: 0)
         XCTAssertTrue(finished.isUnlocked(level: 21))
         XCTAssertEqual(finished.data.currentLevel, 21)
