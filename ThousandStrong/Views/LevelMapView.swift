@@ -13,15 +13,16 @@ struct LevelMapView: View {
             GeometryReader { geo in
                 ScrollViewReader { proxy in
                     ScrollView {
-                        ZStack(alignment: .topLeading) {
-                            path(width: geo.size.width)
+                        // Lazy: 100 levels of chunky discs would cost a lot to build up front, and only
+                        // a screenful is ever on screen. Each row draws its own stretch of the path.
+                        LazyVStack(spacing: 0) {
                             ForEach(1...LevelData.count, id: \.self) { n in
-                                node(n)
-                                    .position(point(n, width: geo.size.width))
-                                    .id(n)
+                                if (n - 1) % 10 == 0 { worldHeader((n - 1) / 10 + 1, from: n, width: geo.size.width) }
+                                row(n, width: geo.size.width).id(n)
                             }
                         }
-                        .frame(width: geo.size.width, height: rowHeight * CGFloat(LevelData.count) + 40)
+                        .padding(.top, 8)
+                        .padding(.bottom, 32)
                     }
                     .onAppear { proxy.scrollTo(store.data.currentLevel, anchor: .center) }
                 }
@@ -80,19 +81,69 @@ struct LevelMapView: View {
         .padding(.bottom, 44)
     }
 
-    private func point(_ n: Int, width: CGFloat) -> CGPoint {
-        CGPoint(x: width * pattern[(n - 1) % pattern.count], y: CGFloat(n - 1) * rowHeight + 60)
+    private let worldHeaderHeight: CGFloat = 52
+
+    private func x(_ n: Int, width: CGFloat) -> CGFloat { width * pattern[(n - 1) % pattern.count] }
+
+    /// Extra height between level n and n + 1 (the world header after every tenth level).
+    private func gap(after n: Int) -> CGFloat { n % 10 == 0 ? worldHeaderHeight : 0 }
+
+    /// One level: its disc in the middle of the row over the path to its neighbours. Every row (and
+    /// world header) draws the whole links it touches clipped to its own frame, so the dashes line up
+    /// and the path never has holes where the lazy stack hasn't built the row next door.
+    private func row(_ n: Int, width: CGFloat) -> some View {
+        let mid = rowHeight / 2
+        let here = CGPoint(x: x(n, width: width), y: mid)
+        return ZStack(alignment: .topLeading) {
+            ZStack(alignment: .topLeading) {
+                if n > 1 { link(CGPoint(x: x(n - 1, width: width), y: mid - rowHeight - gap(after: n - 1)), here) }
+                if n < LevelData.count { link(here, CGPoint(x: x(n + 1, width: width), y: mid + rowHeight + gap(after: n))) }
+            }
+            .frame(width: width, height: rowHeight, alignment: .topLeading)
+            .clipped()
+            node(n).position(here)
+        }
+        .frame(width: width, height: rowHeight)
     }
 
-    private func path(width: CGFloat) -> some View {
+    private func link(_ a: CGPoint, _ b: CGPoint) -> some View {
         Path { p in
-            p.move(to: point(1, width: width))
-            for n in 2...LevelData.count { p.addLine(to: point(n, width: width)) }
+            p.move(to: a)
+            p.addLine(to: b)
         }
         .stroke(UITheme.neon ? Color.neonPurple.opacity(0.6) : Color.white.opacity(0.9),
                 style: StrokeStyle(lineWidth: UITheme.neon ? 3 : 6, lineCap: .round, dash: UITheme.neon ? [6, 8] : [2, 12]))
         .shadow(color: UITheme.neon ? .neonPurple : Color.ink.opacity(0.5), radius: UITheme.neon ? 6 : 0, y: UITheme.neon ? 0 : 2)
         .accessibilityHidden(true)
+    }
+
+    /// "WORLD 3  21-30": a light marker every ten levels, sitting on the path.
+    private func worldHeader(_ world: Int, from first: Int, width: CGFloat) -> some View {
+        let h = worldHeaderHeight, mid = rowHeight / 2
+        return ZStack {
+            if first > 1 {
+                link(CGPoint(x: x(first - 1, width: width), y: -mid), CGPoint(x: x(first, width: width), y: h + mid))
+                    .frame(width: width, height: h, alignment: .topLeading)
+                    .clipped()
+            }
+            worldBadge(world, from: first)
+        }
+        .frame(width: width, height: h)
+    }
+
+    private func worldBadge(_ world: Int, from first: Int) -> some View {
+        HStack(spacing: 8) {
+            Text("WORLD \(world)").font(.neon(.subheadline, weight: .black)).foregroundStyle(.white)
+            Text("\(first)-\(min(first + 9, LevelData.count))").font(.neon(.caption, weight: .semibold))
+                .monospacedDigit().foregroundStyle(.white.opacity(0.8))
+        }
+        .padding(.horizontal, 14)
+        .frame(minHeight: 30)
+        .background(Capsule().fill(Color.panel.opacity(0.9)))
+        .overlay(Capsule().stroke(UITheme.neon ? Color.neonPurple.opacity(0.7) : Color.ink, lineWidth: UITheme.neon ? 1.5 : 3))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("World \(world), levels \(first) to \(min(first + 9, LevelData.count))")
+        .accessibilityAddTraits(.isHeader)
     }
 
     private func node(_ n: Int) -> some View {

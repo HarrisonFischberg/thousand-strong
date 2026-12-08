@@ -2,7 +2,7 @@ import Foundation
 
 /// Debug launch arguments:
 ///  -unlockAll        unlock every level and grant coins
-///  -level N          jump straight into level N
+///  -level N          jump straight into level N (with -screen map: open the map on level N)
 ///  -autoplay         the squad steers itself (for screenshot runs)
 ///  -showStats        SpriteKit FPS / node count / draw count overlay
 ///  -screen NAME      open on title | map | shop | results | settings

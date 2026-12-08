@@ -70,6 +70,8 @@ struct RootView: View {
         AudioManager.shared.start()
 
         if let level = options.level {
+            // `-screen map -level N`: the map, scrolled to level N (screenshot runs).
+            if options.screen == "map" { store.setCurrentLevel(level); router.screen = .map; return }
             router.play(level)
             return
         }
