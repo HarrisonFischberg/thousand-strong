@@ -425,8 +425,10 @@ final class GameScene: SKScene {
     private func deliverResult() {
         let ratio = Double(squadCount) / Double(max(peakSquad, 1))
         let stars = won ? (ratio >= 0.6 ? 3 : ratio >= 0.3 ? 2 : 1) : 0
+        let snap = hudSnapshot()
         let result = RunResult(level: config.level.number, won: won, stars: stars,
-                               coins: Int(coinsRaw * config.coinBonus), squadLeft: won ? squadCount : 0, kills: kills)
+                               coins: Int(coinsRaw * config.coinBonus), squadLeft: won ? squadCount : 0, kills: kills,
+                               progress: snap.progress, bossName: snap.bossName, bossHealth: snap.bossHealth)
         gameDelegate?.scene(self, finished: result)
     }
 

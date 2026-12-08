@@ -53,4 +53,23 @@ struct RunResult: Equatable {
     let coins: Int
     let squadLeft: Int
     let kills: Int
+    /// How far through the level the run got (0...1), and the boss still standing when it ended.
+    /// In-memory only; never saved.
+    var progress = 0.0
+    var bossName: String? = nil
+    var bossHealth = 0.0
+
+    /// "You reached 82% of the level" for a loss; nil for a win. Never claims 100% on a loss.
+    var nearMissLine: String? {
+        guard !won else { return nil }
+        let pct = min(99, max(0, Int((progress * 100).rounded())))
+        return "You reached \(pct)% of the level"
+    }
+
+    /// "Ash Dragon had 14% health left" when the run ended against a boss.
+    var bossLine: String? {
+        guard !won, let bossName, bossHealth > 0 else { return nil }
+        let pct = min(100, max(1, Int((bossHealth * 100).rounded())))
+        return "\(bossName) had \(pct)% health left"
+    }
 }
