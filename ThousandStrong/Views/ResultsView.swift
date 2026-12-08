@@ -36,7 +36,7 @@ struct ResultsView: View {
                     .accessibilityLabel("\(result.stars) of 3 stars")
                 }
 
-                if Experiments.isOn(.nearMiss), let line = result.nearMissLine {
+                if let line = result.nearMissLine {
                     nearMissCard(line)
                 }
 
