@@ -5,10 +5,22 @@ import SwiftUI
 /// test builds (Debug or TestFlight) can turn flags on from Settings (long-press the version row)
 /// or with the launch argument `-evolve_all YES`.
 enum Experiment: String, CaseIterable, Identifiable {
-    case placeholder = "exp_placeholder"
+    case upgradePreview = "exp_upgrade_preview"
+    case nearMiss = "exp_near_miss"
+    case reinforcements = "exp_reinforcements"
+    case crowdSounds = "exp_crowd_sounds"
+    case dragHint = "exp_drag_hint"
 
     var id: String { rawValue }
-    var title: String { rawValue }
+    var title: String {
+        switch self {
+        case .upgradePreview: return "Upgrade preview (now -> next)"
+        case .nearMiss: return "How close you got (defeat screen)"
+        case .reinforcements: return "Reinforcements after repeat losses"
+        case .crowdSounds: return "Crowd gain / loss sounds"
+        case .dragHint: return "Drag-to-steer hint (levels 1-2)"
+        }
+    }
 }
 
 enum Experiments {

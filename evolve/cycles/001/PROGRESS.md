@@ -1,0 +1,4 @@
+phase0 start 2026-12-08T03:45:43Z
+phase0 done 2026-12-08T03:48:08Z elapsed 2m (registry 7f82806, base sim build ok, fixture mode = debug launch args)
+phase1 start 2026-12-08T03:48:08Z
+phase1 synth 2026-12-08T03:50:03Z elapsed 4m (arrow-a-row pending)
