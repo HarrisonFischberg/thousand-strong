@@ -1,7 +1,7 @@
 # Evolve cycle 001 report: Thousand Strong
 
 **Elapsed:** about 27 minutes of working time (31 wall, minus a 4-minute pause for the Sonnet switch). Cap was 7 hours.
-**Result:** 5 READY, 0 DEFERRED, 0 ABANDONED. Branch `evolve/001/candidate` (all five merged, flags all OFF by default). `main` was not touched; nothing was pushed.
+**Result (updated after your decision):** 4 approved and now on by default, reinforcements stays flagged OFF. Built as: 5 READY, 0 DEFERRED, 0 ABANDONED. Branch `evolve/001/candidate` (all five merged, flags all OFF by default). `main` was not touched; nothing was pushed.
 
 | # | Iteration | Flag | Status | One line | Evidence |
 |---|---|---|---|---|---|
