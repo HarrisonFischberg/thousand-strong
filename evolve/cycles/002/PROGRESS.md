@@ -5,3 +5,4 @@ paused 2026-12-08T05:38:14Z waiting for Sonnet switch
 resumed 2026-12-08T05:38:40Z (Sonnet 5.5) phase3 start
 next-goal done 2026-12-08T05:39:41Z
 kill-ticker done 2026-12-08T05:41:22Z
+hazard-telegraph done 2026-12-08T05:44:40Z
