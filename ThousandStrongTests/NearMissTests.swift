@@ -33,11 +33,11 @@ final class NearMissTests: XCTestCase {
     }
 
     @MainActor func testARealLossCarriesProgressFromTheScene() throws {
-        // A 1-soldier squad that never steers loses level 5; the result must carry real progress.
+        // A 14-soldier squad that never steers clears part of level 5 and loses; the result must carry that progress.
         let store = ProgressStore(defaults: UserDefaults(suiteName: "nearmiss.test")!, key: "nearmiss")
         let base = GameSession.config(level: 5, store: store, autoplay: false)
         let cfg = RunConfig(level: base.level, weapon: base.weapon, fireRate: base.fireRate, damage: base.damage,
-                            startSquad: 1, unitHP: base.unitHP, coinBonus: base.coinBonus,
+                            startSquad: 14, unitHP: base.unitHP, coinBonus: base.coinBonus,
                             powerDuration: base.powerDuration, autoplay: false, reduceMotion: false)
         let scene = GameScene(config: cfg, art: Art3D(level: cfg.level))
         let c = Catcher(); scene.gameDelegate = c
@@ -47,6 +47,7 @@ final class NearMissTests: XCTestCase {
         while c.result == nil, t < 400 { t += 1.0 / 30; scene.update(t) }
         let r = try XCTUnwrap(c.result)
         XCTAssertFalse(r.won)
+        XCTAssertGreaterThan(r.progress, 0, "progress must come from the scene, not the 0.0 default")
         XCTAssertLessThan(r.progress, 1)
         XCTAssertNotNil(r.nearMissLine)
     }

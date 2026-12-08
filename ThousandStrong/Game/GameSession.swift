@@ -37,6 +37,7 @@ final class GameSession: ObservableObject, GameSceneDelegate {
     }
 
     static func config(level: Int, store: ProgressStore, autoplay: Bool) -> RunConfig {
+        if Experiments.isOn(.reinforcements) { LossStreak.noteStart(level: level) }
         let bonus = Experiments.isOn(.reinforcements) ? LossStreak.bonus(forLevel: level) : 0
         return RunConfig(
             level: LevelData.level(level),

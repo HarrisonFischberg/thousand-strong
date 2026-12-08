@@ -77,6 +77,7 @@ struct ShopView: View {
                      + Text(" \(kind.previewNoun)").foregroundStyle(.white.opacity(0.7)))
                         .font(.neon(.caption, weight: .medium))
                         .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityHidden(true)   // the price button's label already says "from X to Y"
                 } else {
                     Text(kind.effectDescription(level: level))
                         .font(.neon(.caption, weight: .medium))

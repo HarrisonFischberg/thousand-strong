@@ -13,6 +13,11 @@ enum LossStreak {
         if n == level { losses += 1 } else { level = n; losses = 1 }
     }
 
+    /// Call when a run of `n` begins: starting any other level ends the streak.
+    static func noteStart(level n: Int) {
+        if n != level { reset() }
+    }
+
     /// Extra soldiers for the next attempt at `n`: none until the level has been lost twice in a row.
     static func bonus(forLevel n: Int) -> Int {
         guard n == level else { return 0 }

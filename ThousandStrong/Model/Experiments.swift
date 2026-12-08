@@ -25,7 +25,9 @@ enum Experiment: String, CaseIterable, Identifiable {
 
 enum Experiments {
     /// A separate suite so clearing overrides can never touch the player's save.
-    private static let store = UserDefaults(suiteName: "evolve.experiments")!
+    /// Unit tests get their own suite so they never read, or wipe, the toggles a tester set in the app.
+    private static let store = UserDefaults(suiteName: ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+                                            ? "evolve.experiments.tests" : "evolve.experiments")!
 
     static var canOverride: Bool {
         #if DEBUG

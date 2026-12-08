@@ -220,10 +220,12 @@ extension GameScene {
     private func playPickupFeedback(_ item: SideItem, byShooting: Bool) {
         var sound = SFX.gateBreak
         var haptic = HapticEvent.gateBreak
-        if Experiments.isOn(.crowdSounds) {
+        if Experiments.isOn(.crowdSounds), finishAt == nil {
+            // Pick the sound from what the squad will really gain: a full squad or a decided run gets the old chime.
+            let room = max(Self.squadCap - squadCount, 0)
             switch item {
-            case .add(let n): sound = .squadGain(n)
-            case .multiply(let k): sound = .squadGain(squadCount * (k - 1))
+            case .add(let n) where min(n, room) > 0: sound = .squadGain(min(n, room))
+            case .multiply(let k) where min(squadCount * (k - 1), room) > 0: sound = .squadGain(min(squadCount * (k - 1), room))
             case .subtract where !byShooting: sound = .squadLoss; haptic = .squadLoss
             default: break
             }
