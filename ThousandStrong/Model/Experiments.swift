@@ -6,11 +6,21 @@ import SwiftUI
 /// or with the launch argument `-evolve_all YES`.
 enum Experiment: String, CaseIterable, Identifiable {
     case reinforcements = "exp_reinforcements"
+    case lastStand = "exp_last_stand"
+    case killTicker = "exp_kill_ticker"
+    case hazardTelegraph = "exp_hazard_telegraph"
+    case nextGoal = "exp_next_goal"
+    case airStrike = "exp_air_strike"
 
     var id: String { rawValue }
     var title: String {
         switch self {
         case .reinforcements: return "Reinforcements after repeat losses"
+        case .lastStand: return "Last Stand endless mode"
+        case .killTicker: return "Kill counter on the HUD"
+        case .hazardTelegraph: return "Minus tiles warn before you hit them"
+        case .nextGoal: return "Next upgrade goal on results"
+        case .airStrike: return "Air strike crate"
         }
     }
 }
