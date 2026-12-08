@@ -42,7 +42,8 @@ final class BalanceTraceTests: XCTestCase, GameSceneDelegate {
                                         scene.squadCount, left, gap, walls, scene.boss.map { "\(Int($0.hp))" } ?? "-"))
                 }
             }
-            print("TRACE L\(n) \(result.map { $0.won ? "WIN" : "LOSS" } ?? "TIMEOUT") squad \(result?.squadLeft ?? 0)\n"
+            print("TRACE L\(n) \(result.map { $0.won ? "WIN" : "LOSS" } ?? "TIMEOUT") squad \(result?.squadLeft ?? 0)"
+                  + "  unit [\(l.unitLane.map(\.label).joined(separator: " "))] swaps \(l.swapTimes)\n"
                   + lines.joined(separator: "\n"))
         }
     }

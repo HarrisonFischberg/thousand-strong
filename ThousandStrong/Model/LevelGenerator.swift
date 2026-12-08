@@ -73,10 +73,10 @@ extension LevelData {
         return min((speed * 10).rounded() / 10, maxEnemySpeed)
     }
 
-    /// Boss HP: level 20's 21000 plus `bossStep` per boss level after it (level 100: 37000). Kept
+    /// Boss HP: level 20's 21000 plus `bossStep` per boss level after it (level 100: 33800). Kept
     /// shallow: the boss fight itself takes ~10 s; what makes boss levels hard is the boss's attacks
     /// landing on a squad still busy with the horde's tail.
-    static let bossStep = 1000.0
+    static let bossStep = 800.0
     static func generatedBossHP(_ n: Int) -> Double {
         21000 + bossStep * Double((n - handmadeCount) / 5)
     }

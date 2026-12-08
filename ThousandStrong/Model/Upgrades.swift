@@ -191,6 +191,10 @@ enum CampaignProgression {
         (10, [6, 6, 5, 6, 5, 6], .rocket),
         (15, [8, 8, 7, 7, 7, 8], .rocket),
         (20, [9, 10, 9, 9, 8, 10], .arc),
+        // Levels 21-100: a level-20 squad earns ~3000 coins a level, so the last upgrades land by
+        // ~35 and the campaign from there on is played fully upgraded with the arc laser.
+        (25, [10, 10, 9, 10, 9, 10], .arc),
+        (35, [10, 10, 10, 10, 10, 10], .arc),
     ]
 
     /// Upgrades and weapon at any level, interpolated between the checkpoints.
