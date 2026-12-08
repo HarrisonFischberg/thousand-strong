@@ -16,18 +16,20 @@ extension GameScene {
         }
         guard hordeDone else { return false }
         coinsRaw += Double(LastStandWave.clearBonus(wave))
-        wave += 1
         waveBreakUntil = elapsed + LastStandWave.breather
         AudioManager.shared.play(.win)
         Haptics.shared.play(.win)
-        showBanner(text: "WAVE \(wave)", subtitle: "THE NEXT WAVE IS COMING", tone: .alert, arrows: false,
+        // `wave` is the wave being fought; it only advances when the next one starts, so a squad
+        // that falls during the breather is not credited with a wave it never fought.
+        showBanner(text: "WAVE \(wave + 1)", subtitle: "THE NEXT WAVE IS COMING", tone: .alert, arrows: false,
                    duration: LastStandWave.breather)
-        UIAccessibility.post(notification: .announcement, argument: "Wave \(wave)")
+        UIAccessibility.post(notification: .announcement, argument: "Wave \(wave + 1)")
         return true
     }
 
     private func startNextWave() {
         waveBreakUntil = nil
+        wave += 1
         config.level = LastStandWave.level(wave, startingAt: elapsed)
         plannedTanks = Self.plannedTanks(config.level)
         hordeSpawned = 0
@@ -38,6 +40,8 @@ extension GameScene {
         // The new wave's lane script starts from its top (tiles already on the road stay).
         unitItemIndex = 0
         powerItemIndex = 0
+        // The power lane follows the wave's level script too (and its air strike crate, when on).
+        powerLane = Self.powerLane(for: config.level, airStrike: config.airStrike)
         // The middle gate goes back up at the new wave's strength, so the carpet forms behind it.
         if let gate = gates.first(where: { $0.isMiddle }) { buildWall(gate) }
     }

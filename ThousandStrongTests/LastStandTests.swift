@@ -90,6 +90,25 @@ final class LastStandTests: XCTestCase, GameSceneDelegate {
         return (result, scene.wave, scene.elapsed)
     }
 
+    /// A squad strong enough to clear wave 1: waits for the breather, then for wave 2 to start.
+    func testWaveCounterAndPowerLaneFollowTheWave() throws {
+        let cfg = Self.config(upgrades: Array(repeating: UpgradeKind.maxLevel, count: 6), weapon: .arc)
+        let scene = GameScene(config: cfg, art: Art3D(level: cfg.level))
+        scene.gameDelegate = self
+        scene.startHeadless(size: CGSize(width: 402, height: 874))
+        var t = 1.0
+        scene.update(t)
+        while scene.waveBreakUntil == nil, result == nil, scene.elapsed < 900 { t += 1.0 / 30; scene.update(t) }
+        XCTAssertNotNil(scene.waveBreakUntil, "a maxed squad should clear wave 1")
+        XCTAssertEqual(scene.wave, 1, "the counter must not credit wave 2 during the breather")
+        while scene.waveBreakUntil != nil, result == nil, scene.elapsed < 900 { t += 1.0 / 30; scene.update(t) }
+        XCTAssertEqual(scene.wave, 2)
+        XCTAssertEqual(scene.powerLane, GameScene.powerLane(for: scene.config.level, airStrike: scene.config.airStrike),
+                       "the power lane must follow the new wave's level script")
+        XCTAssertFalse(scene.config.airStrike, "flag off in tests")
+        XCTAssertEqual(scene.powerLane, LastStandWave.level(2).powerLane, "wave 2 plays level 17's power lane")
+    }
+
     func testTinySquadFallsWithAWaveReached() throws {
         // One soldier that stands still but hits hard: it shoots the gate down, then the horde overruns it.
         let (r, _, _) = play(Self.config(upgrades: [10, 10, 0, 0, 0, 0], weapon: .arc, squad: 1, autoplay: false), cap: 600)
