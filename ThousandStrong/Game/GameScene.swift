@@ -24,6 +24,8 @@ struct HUDSnapshot: Equatable {
     var bossHealth = 0.0
     var powers: [String] = []
     var weapon = ""
+    /// Enemies defeated so far; nil unless the kill-ticker experiment is on.
+    var kills: Int?
 }
 
 @MainActor
@@ -396,7 +398,8 @@ final class GameScene: SKScene {
             bossName: boss.map { $0.kind.displayName },
             bossHealth: boss.map { max(0, $0.hp / $0.maxHP) } ?? 0,
             powers: powers,
-            weapon: currentWeapon.title)
+            weapon: currentWeapon.title,
+            kills: Experiments.isOn(.killTicker) ? kills : nil)
     }
 
     private func updateTimers(_ dt: Double) {

@@ -1,4 +1,4 @@
-# Kill ticker on the HUD            Flag: exp_kill_ticker   Status: PLANNED   Builder: builder (Sonnet)
+# Kill ticker on the HUD            Flag: exp_kill_ticker   Status: READY   Builder: builder (Sonnet)
 
 **What changes for the user:** during a run, a counter "1,240 DOWN" sits on the HUD and climbs as the horde falls; every 100 kills it pops (spring scale 1.0 -> 1.15 -> 1.0, 200 ms). Today kills are only shown on the results screen.
 **Why (evidence):**
@@ -11,3 +11,4 @@
 **Accessibility:** accessibilityLabel "N enemies down"; not announced on every change (too chatty); pop disabled under Reduce Motion.
 **Tests:** formatting (0, 999, 1000, 99,999); HUD snapshot exposes kills; flag off -> view absent.
 **Rollback:** delete branch evolve/002/kill-ticker.
+**Screenshots:** shots/kill-ticker-off.png (HUD as today) and shots/kill-ticker-on.png ("302 DOWN" capsule under the level plate, level 2 autoplay). Tests: KillTickerTests (3: formatting, flag-off snapshot has no kills, scene reports kills only with the flag), pass. The pop animation (every 100 kills) is not verified in a still image.
