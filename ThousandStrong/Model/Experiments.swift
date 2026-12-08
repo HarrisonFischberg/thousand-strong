@@ -7,7 +7,6 @@ import SwiftUI
 enum Experiment: String, CaseIterable, Identifiable {
     case reinforcements = "exp_reinforcements"
     case lastStand = "exp_last_stand"
-    case hazardTelegraph = "exp_hazard_telegraph"
     case airStrike = "exp_air_strike"
 
     var id: String { rawValue }
@@ -15,7 +14,6 @@ enum Experiment: String, CaseIterable, Identifiable {
         switch self {
         case .reinforcements: return "Reinforcements after repeat losses"
         case .lastStand: return "Last Stand endless mode"
-        case .hazardTelegraph: return "Minus tiles warn before you hit them"
         case .airStrike: return "Air strike crate"
         }
     }

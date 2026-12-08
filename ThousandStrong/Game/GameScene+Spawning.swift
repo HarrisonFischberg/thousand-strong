@@ -192,7 +192,6 @@ extension GameScene {
         let squadScreenX = p.x(squadX, squadY)
         let step = CGFloat(config.level.enemySpeed) * 0.95 * dt
         let holds = laneHolds(step: step)
-        let telegraph = Experiments.isOn(.hazardTelegraph)
         let lookAhead = CGFloat(config.level.enemySpeed) * 0.95 * Self.telegraphSeconds
         advanceLaneCursors(by: step) { ($0 < 0 ? holds.left : holds.right) != nil }
         for s in sideItems.active where s.isAlive {
@@ -204,7 +203,7 @@ extension GameScene {
             // No floating damage readouts over the columns: numbered tiles show their own count
             // and pickups their HP plate, so nothing piles text onto the tiles.
             layoutSide(s)
-            if telegraph, s.item.isHarmful {
+            if s.item.isHarmful {
                 let on = Self.isThreatened(side: s.side, y: s.y, squadX: squadX, squadY: squadY, lookAhead: lookAhead)
                 s.visual.setWarning(on, time: elapsed, steady: config.reduceMotion)
             }

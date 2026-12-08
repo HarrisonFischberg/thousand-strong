@@ -912,7 +912,7 @@ final class SideItem3D: SideItemVisual {
             // The numeral sits high on the face: that part shows over the slab in front.
             label.position = SCNVector3(0, h * 0.66, depth / 2 + 0.05)
             setText(label, labelMat, item.label, height: min(h * 0.5, tw * 0.42), fill: .white)
-            if case .subtract = item, Experiments.isOn(.hazardTelegraph) {
+            if case .subtract = item {
                 let plane = SCNPlane(width: CGFloat(tw) * 1.08, height: CGFloat(h) * 1.08)
                 let m = SCNMaterial()
                 m.lightingModel = .constant

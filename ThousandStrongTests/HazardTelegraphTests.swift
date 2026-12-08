@@ -15,5 +15,4 @@ final class HazardTelegraphTests: XCTestCase {
         XCTAssertTrue(t(squadX: 0.7))
         XCTAssertFalse(t(squadX: 0.0))
     }
-    func testFlagOffByDefault() { XCTAssertFalse(Experiments.isOn(.hazardTelegraph)) }
 }
