@@ -70,7 +70,7 @@ struct ShopView: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text(kind.title).font(.neon(.headline)).foregroundStyle(.white)
-                if Experiments.isOn(.upgradePreview), level < UpgradeKind.maxLevel {
+                if level < UpgradeKind.maxLevel {
                     (Text(kind.previewValue(level: level)).foregroundStyle(.white.opacity(0.7))
                      + Text(" → ").foregroundStyle(.white.opacity(0.5))
                      + Text(kind.previewValue(level: level + 1)).foregroundStyle(Color.neonGold).fontWeight(.heavy)
@@ -104,10 +104,7 @@ struct ShopView: View {
             }
             .disabled(!affordable)
             .accessibilityLabel(cost.map { c in
-                if Experiments.isOn(.upgradePreview) {
-                    return "Upgrade \(kind.title) for \(c) coins, from \(kind.previewValue(level: level)) to \(kind.previewValue(level: level + 1)) \(kind.previewNoun)"
-                }
-                return "Upgrade \(kind.title) for \(c) coins"
+                "Upgrade \(kind.title) for \(c) coins, from \(kind.previewValue(level: level)) to \(kind.previewValue(level: level + 1)) \(kind.previewNoun)"
             } ?? "\(kind.title) maxed")
         }
         .padding(12)
