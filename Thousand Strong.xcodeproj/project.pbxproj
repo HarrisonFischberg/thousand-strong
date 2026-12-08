@@ -28,6 +28,7 @@
 		3F4EAF1E18C2DD82FF98484E /* GameSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C3C6BE7C4AE5CD3E69B09D4 /* GameSession.swift */; };
 		4B5909AB65D59305A7AB4022 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A87B750CFD9C69AE2063B17 /* RootView.swift */; };
 		4B7239426F13690931730500 /* Experiments.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0A258E15F02A31B8FF0EFBD /* Experiments.swift */; };
+		4BF016F69CF24ECB1A0FB751 /* UpgradeGoalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E05F57F201FA198233B0EA3 /* UpgradeGoalTests.swift */; };
 		4EFA2943E5476F3A04215026 /* soldier_shoot.pose in Resources */ = {isa = PBXBuildFile; fileRef = 6D29CD050BF5A4A001C6235C /* soldier_shoot.pose */; };
 		51AF39108B01571963C83758 /* ThousandStrongApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B0EE17B936501198D717E71 /* ThousandStrongApp.swift */; };
 		56F4F1C310192E52DD385A19 /* Horde3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2CE1E1F235E75460AA5BA51 /* Horde3D.swift */; };
@@ -73,6 +74,7 @@
 		DFA7811DD45E6AD618D88881 /* NeonEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = F64056CA0ADB23E978D8E0B3 /* NeonEnvironment.swift */; };
 		E0E69BDD732B1E59D5429E81 /* SideLaneTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3D3211E283B42818A7585F7 /* SideLaneTests.swift */; };
 		E31A7E489A431D74F1C430B4 /* LevelDataTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E0E97E4A395385D76011404 /* LevelDataTests.swift */; };
+		E590CBFF593E9A1BF2AB6D25 /* UpgradeGoal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 729C2301A3E4E5B20B3F5377 /* UpgradeGoal.swift */; };
 		E7D198F8468E08BEE8F6AFE0 /* BalanceSimTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B730B93B6D134E3F9319BE8 /* BalanceSimTests.swift */; };
 		E8DC3EEC39B3AEE90141D728 /* TitleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 870F2600235EC6DF1D302D8A /* TitleView.swift */; };
 		F2001CE4548EDAB634942786 /* Haptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F443A50FF033298709E374E /* Haptics.swift */; };
@@ -124,6 +126,7 @@
 		6E819917AB600402210986AE /* ExperimentsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExperimentsTests.swift; sourceTree = "<group>"; };
 		6E8F867261A28DACDC119F7D /* sand.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = sand.png; sourceTree = "<group>"; };
 		700E018B98C491F0AE446B56 /* LevelData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelData.swift; sourceTree = "<group>"; };
+		729C2301A3E4E5B20B3F5377 /* UpgradeGoal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpgradeGoal.swift; sourceTree = "<group>"; };
 		77AF431B7F9261618ED3C409 /* GameScene+Spawning.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Spawning.swift"; sourceTree = "<group>"; };
 		787DB7CFBC7AF29AFB2EDCE4 /* ResultsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultsView.swift; sourceTree = "<group>"; };
 		7B0EE17B936501198D717E71 /* ThousandStrongApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThousandStrongApp.swift; sourceTree = "<group>"; };
@@ -138,6 +141,7 @@
 		9411F6A3EEE607F906B9D16F /* PoseLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseLibrary.swift; sourceTree = "<group>"; };
 		9B730B93B6D134E3F9319BE8 /* BalanceSimTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BalanceSimTests.swift; sourceTree = "<group>"; };
 		9B7B70F2D0912CF6FB5B2B15 /* metal.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = metal.png; sourceTree = "<group>"; };
+		9E05F57F201FA198233B0EA3 /* UpgradeGoalTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpgradeGoalTests.swift; sourceTree = "<group>"; };
 		A02BF865F88EA1DE0486089C /* GameArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameArt.swift; sourceTree = "<group>"; };
 		A495D1A3D6425B3BAF7B0FB5 /* Overlay3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Overlay3D.swift; sourceTree = "<group>"; };
 		A517F6409496572A98D1A530 /* GameScene+Autoplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Autoplay.swift"; sourceTree = "<group>"; };
@@ -218,6 +222,7 @@
 				700E018B98C491F0AE446B56 /* LevelData.swift */,
 				C01CFE32322CB4EB22FA3AFE /* LossStreak.swift */,
 				2D489467C1AEE522B578DE4D /* ProgressStore.swift */,
+				729C2301A3E4E5B20B3F5377 /* UpgradeGoal.swift */,
 				A708396D73FCBF54AD85A942 /* Upgrades.swift */,
 			);
 			path = Model;
@@ -345,6 +350,7 @@
 				DC14AFB5DF54315EAF8F7950 /* ProgressTests.swift */,
 				F7BB162202C67B79596522A8 /* ReinforcementsTests.swift */,
 				B3D3211E283B42818A7585F7 /* SideLaneTests.swift */,
+				9E05F57F201FA198233B0EA3 /* UpgradeGoalTests.swift */,
 				86BDB937CFC7582F09CD0060 /* UpgradePreviewTests.swift */,
 				6DF1B150A366A190583575C0 /* WallAndCameraTests.swift */,
 			);
@@ -502,6 +508,7 @@
 				C858DD505424336D150A153A /* Theme.swift in Sources */,
 				51AF39108B01571963C83758 /* ThousandStrongApp.swift in Sources */,
 				E8DC3EEC39B3AEE90141D728 /* TitleView.swift in Sources */,
+				E590CBFF593E9A1BF2AB6D25 /* UpgradeGoal.swift in Sources */,
 				A41946C232C48242C6C6F5F5 /* Upgrades.swift in Sources */,
 				7239B1CB624F7FA759774F7C /* World3D.swift in Sources */,
 			);
@@ -522,6 +529,7 @@
 				F6C3D1146809C8E46DF88E94 /* ProgressTests.swift in Sources */,
 				3EEE20E428C5147B7E1191ED /* ReinforcementsTests.swift in Sources */,
 				E0E69BDD732B1E59D5429E81 /* SideLaneTests.swift in Sources */,
+				4BF016F69CF24ECB1A0FB751 /* UpgradeGoalTests.swift in Sources */,
 				D31A56C83A65B8F279363DDC /* UpgradePreviewTests.swift in Sources */,
 				20777ADFCE37A39BBCA6215E /* WallAndCameraTests.swift in Sources */,
 			);
