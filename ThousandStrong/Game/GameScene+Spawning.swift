@@ -215,12 +215,12 @@ extension GameScene {
         if s.hp <= 0 { collect(s, byShooting: true) }
     }
 
-    /// Today every pickup plays the same chime. With exp_crowd_sounds, gains rise in pitch with their
-    /// size and running into a minus tile thuds; everything else keeps the old chime.
+    /// Gains rise in pitch with their size and running into a minus tile thuds; everything else
+    /// (power-ups, weapons, coins, shot tiles) keeps the original chime.
     private func playPickupFeedback(_ item: SideItem, byShooting: Bool) {
         var sound = SFX.gateBreak
         var haptic = HapticEvent.gateBreak
-        if Experiments.isOn(.crowdSounds), finishAt == nil {
+        if finishAt == nil {
             // Pick the sound from what the squad will really gain: a full squad or a decided run gets the old chime.
             let room = max(Self.squadCap - squadCount, 0)
             switch item {

@@ -6,14 +6,12 @@ import SwiftUI
 /// or with the launch argument `-evolve_all YES`.
 enum Experiment: String, CaseIterable, Identifiable {
     case reinforcements = "exp_reinforcements"
-    case crowdSounds = "exp_crowd_sounds"
     case dragHint = "exp_drag_hint"
 
     var id: String { rawValue }
     var title: String {
         switch self {
         case .reinforcements: return "Reinforcements after repeat losses"
-        case .crowdSounds: return "Crowd gain / loss sounds"
         case .dragHint: return "Drag-to-steer hint (levels 1-2)"
         }
     }

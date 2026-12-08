@@ -3,7 +3,7 @@ import QuartzCore
 
 enum SFX: String, CaseIterable {
     case shot, hit, gateBreak, bossHit, win, lose, uiTap, warning
-    /// Crowd feedback (exp_crowd_sounds): a rising chime for a bigger gain, a low thud for a loss.
+    /// Crowd feedback: a rising chime for a bigger gain, a low thud for a loss.
     case gainSmall, gainMid, gainBig, squadLoss
 
     /// Which chime a pickup of `gain` soldiers plays: bigger gain, higher and longer.
