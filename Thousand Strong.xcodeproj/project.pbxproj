@@ -35,6 +35,7 @@
 		5A675C2B4B9C3C06311A2FF8 /* soldier_run.pose in Resources */ = {isa = PBXBuildFile; fileRef = 28116A7E66B272CE89E0E9E9 /* soldier_run.pose */; };
 		5A7EFF0C64A310752C589483 /* zombie_death.pose in Resources */ = {isa = PBXBuildFile; fileRef = D1F1C6F932D34E6D85450291 /* zombie_death.pose */; };
 		5DA3DBEC4E9EF8EB94535922 /* AllExperimentsOnTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E94A6874ECF5C3600B203000 /* AllExperimentsOnTests.swift */; };
+		6067E56CF4C542BF4E73EED9 /* KillTickerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7531330D8128A5DB48F3B1C1 /* KillTickerTests.swift */; };
 		645F42855FFEEAB9671CD84A /* GameScene+Spawning.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77AF431B7F9261618ED3C409 /* GameScene+Spawning.swift */; };
 		677E57660DDAD73E413BCC6A /* GameScene+Autoplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = A517F6409496572A98D1A530 /* GameScene+Autoplay.swift */; };
 		6B33B5FBD77C7DEE2248D529 /* stone_wall.png in Resources */ = {isa = PBXBuildFile; fileRef = 189C74ED958FB646A7E4D5DE /* stone_wall.png */; };
@@ -127,6 +128,7 @@
 		6E8F867261A28DACDC119F7D /* sand.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = sand.png; sourceTree = "<group>"; };
 		700E018B98C491F0AE446B56 /* LevelData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelData.swift; sourceTree = "<group>"; };
 		729C2301A3E4E5B20B3F5377 /* UpgradeGoal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpgradeGoal.swift; sourceTree = "<group>"; };
+		7531330D8128A5DB48F3B1C1 /* KillTickerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KillTickerTests.swift; sourceTree = "<group>"; };
 		77AF431B7F9261618ED3C409 /* GameScene+Spawning.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Spawning.swift"; sourceTree = "<group>"; };
 		787DB7CFBC7AF29AFB2EDCE4 /* ResultsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultsView.swift; sourceTree = "<group>"; };
 		7B0EE17B936501198D717E71 /* ThousandStrongApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThousandStrongApp.swift; sourceTree = "<group>"; };
@@ -345,6 +347,7 @@
 				0E98C362AA2B7A1B953075C6 /* CrowdSoundsTests.swift */,
 				E73C0E51D20024F2954C513E /* DragHintTests.swift */,
 				6E819917AB600402210986AE /* ExperimentsTests.swift */,
+				7531330D8128A5DB48F3B1C1 /* KillTickerTests.swift */,
 				4E0E97E4A395385D76011404 /* LevelDataTests.swift */,
 				FC85A8AD40803F015F64BFB4 /* NearMissTests.swift */,
 				DC14AFB5DF54315EAF8F7950 /* ProgressTests.swift */,
@@ -524,6 +527,7 @@
 				B436FFEF06B537AE07ABB3A6 /* CrowdSoundsTests.swift in Sources */,
 				10681725B4D1A830CE931DA6 /* DragHintTests.swift in Sources */,
 				B7E315EDB3D232981E03E5A7 /* ExperimentsTests.swift in Sources */,
+				6067E56CF4C542BF4E73EED9 /* KillTickerTests.swift in Sources */,
 				E31A7E489A431D74F1C430B4 /* LevelDataTests.swift in Sources */,
 				83E1F14516FD71DE678BC949 /* NearMissTests.swift in Sources */,
 				F6C3D1146809C8E46DF88E94 /* ProgressTests.swift in Sources */,

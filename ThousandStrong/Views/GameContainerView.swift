@@ -65,6 +65,43 @@ private struct GameRunView: View {
     }
 }
 
+/// "1,240 DOWN" under the HUD row; pops every 100 kills (static under Reduce Motion).
+struct KillTicker: View {
+    let kills: Int
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var pop = false
+
+    /// Grouped with the player's locale ("1,240" / "1.240").
+    static func text(_ kills: Int) -> String {
+        kills.formatted(.number.grouping(.automatic)) + " DOWN"
+    }
+
+    var body: some View {
+        Text(Self.text(kills))
+            .font(.neon(.caption, weight: .heavy))
+            .monospacedDigit()
+            .tracking(1.5)
+            .foregroundStyle(Color.neonGold)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 4)
+            .background(Capsule().fill(Color.black.opacity(0.62)))
+            .overlay(Capsule().stroke(Color.white.opacity(0.14), lineWidth: 1))
+            .scaleEffect(pop ? 1.15 : 1)
+            .onChange(of: kills / 100) { _, hundreds in
+                guard hundreds > 0, !reduceMotion else { return }
+                withAnimation(.spring(response: 0.2, dampingFraction: 0.5)) { pop = true }
+                Task {
+                    try? await Task.sleep(for: .milliseconds(200))
+                    withAnimation(.spring(response: 0.25, dampingFraction: 0.7)) { pop = false }
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(kills) enemies down")
+    }
+}
+
 private struct HUDView: View {
     @ObservedObject var hud: HUDModel
     let level: LevelDef
@@ -95,6 +132,7 @@ private struct HUDView: View {
                 .frame(maxWidth: .infinity)
                 CoinBadge(coins: s.coins)
             }
+            if let kills = s.kills { KillTicker(kills: kills) }
             if showsBossBar, let name = s.bossName {
                 VStack(spacing: 3) {
                     Text(name.uppercased())
