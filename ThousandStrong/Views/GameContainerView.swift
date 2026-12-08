@@ -45,6 +45,7 @@ private struct GameRunView: View {
                 .transition(.opacity)
             }
         }
+        .overlay { DragHintView(model: session.dragHint).opacity(session.isPaused ? 0 : 1) }
         // An overlay can't change the game view's size, whatever the HUD holds.
         .overlay {
             HUDView(hud: session.hud, level: LevelData.level(level), showsBossBar: !session.scene.art.drawsBossHealthBar) { session.pause() }

@@ -14,6 +14,8 @@ final class GameSession: ObservableObject, GameSceneDelegate {
     /// The 3D art set, or nil when running the 2D neon set (`-neon`).
     let art3D: Art3D?
     let hud = HUDModel()
+    /// Separate from `hud` so the hint view isn't redrawn with every HUD update.
+    let dragHint = DragHintModel()
     @Published private(set) var isPaused = false
     var onFinish: ((RunResult) -> Void)?
 
@@ -27,6 +29,11 @@ final class GameSession: ObservableObject, GameSceneDelegate {
             scene = GameScene(config: config, art: art)
         }
         scene.gameDelegate = self
+        if DragHintModel.shouldShow(level: config.level.number, autoplay: config.autoplay, enabled: Experiments.isOn(.dragHint)) {
+            dragHint.active = true
+            let model = dragHint
+            scene.onFirstDrag = { model.dragged = true }
+        }
     }
 
     static func config(level: Int, store: ProgressStore, autoplay: Bool) -> RunConfig {
