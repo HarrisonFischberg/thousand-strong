@@ -30,18 +30,20 @@ final class GameSession: ObservableObject, GameSceneDelegate {
     }
 
     static func config(level: Int, store: ProgressStore, autoplay: Bool) -> RunConfig {
-        RunConfig(
+        let bonus = Experiments.isOn(.reinforcements) ? LossStreak.bonus(forLevel: level) : 0
+        return RunConfig(
             level: LevelData.level(level),
             weapon: store.data.equippedWeapon,
             fireRate: UpgradeEffects.fireRate(store.level(of: .fireRate)),
             damage: UpgradeEffects.damage(store.level(of: .damage)),
-            startSquad: LaunchOptions.current.startSquad ?? UpgradeEffects.startSquad(store.level(of: .startSquad)),
+            startSquad: (LaunchOptions.current.startSquad ?? UpgradeEffects.startSquad(store.level(of: .startSquad))) + bonus,
             unitHP: UpgradeEffects.unitHP(store.level(of: .unitHP)),
             coinBonus: UpgradeEffects.coinBonus(store.level(of: .coinBonus)),
             powerDuration: UpgradeEffects.powerDuration(store.level(of: .powerDuration)),
             autoplay: autoplay,
             reduceMotion: UIAccessibility.isReduceMotionEnabled,
-            stress: LaunchOptions.current.stress)
+            stress: LaunchOptions.current.stress,
+            reinforcements: bonus)
     }
 
     func pause() {

@@ -12,6 +12,8 @@ struct RunConfig {
     let autoplay: Bool
     let reduceMotion: Bool
     var stress = false
+    /// Bonus soldiers already included in `startSquad` (retry reinforcements); shown as a banner.
+    var reinforcements = 0
 }
 
 struct HUDSnapshot: Equatable {
@@ -54,6 +56,7 @@ final class GameScene: SKScene {
     // Squad
     var squadCount: Int
     var peakSquad: Int
+    private var reinforcementsShown = false
     /// Squad changes within a short window share one floating "+N" instead of a stack of them.
     var squadTextDelta = 0
     var squadTextAt = -1.0
@@ -302,6 +305,10 @@ final class GameScene: SKScene {
         let dt = min(currentTime - lastTime, 1.0 / 30.0)
         let fdt = CGFloat(dt)
         elapsed += dt
+        if config.reinforcements > 0, !reinforcementsShown {
+            reinforcementsShown = true
+            showBanner(text: "REINFORCEMENTS", subtitle: "+\(config.reinforcements) SOLDIERS JOIN YOU", tone: .reward, arrows: false, duration: 2.0)
+        }
 
         environment.update(dt: fdt)
         updateSpawning(dt)
