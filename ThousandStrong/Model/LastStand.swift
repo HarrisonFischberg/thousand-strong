@@ -3,8 +3,8 @@ import Foundation
 /// Last Stand (experiment `exp_last_stand`): endless waves after the campaign. Pure numbers only;
 /// the scene plays each wave as a boss-less `LevelDef` built here. Nothing about it is saved.
 enum LastStandWave {
-    /// Waves are cut from level 20's horde, without its boss.
-    static let base = LevelData.level(LevelData.count)
+    /// Waves are cut from level 20's horde (the last hand-made level), without its boss.
+    static let base = LevelData.level(LevelData.handmadeCount)
     /// Wave w fields `countBase + countStep * w` of level 20's horde...
     static let countBase = 0.35
     static let countStep = 0.1
@@ -30,7 +30,7 @@ enum LastStandWave {
 
     /// Coins for clearing wave w: the clear bonus of level min(20, 10 + w).
     static func clearBonus(_ wave: Int) -> Int {
-        LevelData.level(min(LevelData.count, 10 + max(wave, 1))).clearBonus
+        LevelData.level(min(LevelData.handmadeCount, 10 + max(wave, 1))).clearBonus
     }
 
     /// Wave w as a level the scene can play. `startingAt` (scene seconds) shifts the lane-swap

@@ -28,7 +28,7 @@ struct LevelMapView: View {
             }
         }
         .safeAreaInset(edge: .bottom) {
-            if LastStandWave.isAvailable(flagOn: Experiments.isOn(.lastStand), levelTwentyStars: store.stars(for: LevelData.count),
+            if LastStandWave.isAvailable(flagOn: Experiments.isOn(.lastStand), levelTwentyStars: store.stars(for: LevelData.handmadeCount),
                                          unlockAll: LaunchOptions.current.unlockAll) {
                 lastStandButton
             }

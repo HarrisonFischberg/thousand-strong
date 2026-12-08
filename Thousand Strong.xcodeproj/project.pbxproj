@@ -67,6 +67,7 @@
 		B436FFEF06B537AE07ABB3A6 /* CrowdSoundsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E98C362AA2B7A1B953075C6 /* CrowdSoundsTests.swift */; };
 		B4CC6F586B7BD6877DE8F7DB /* GameContainerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68F3A6C70070AE18F8A606E7 /* GameContainerView.swift */; };
 		B71FCD6EE35116C2EF0C8E0E /* Game3DView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F64E5578EA33F1D02A922323 /* Game3DView.swift */; };
+		B73E4FBB36BD54768E74A989 /* LevelGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A80CDB808E08CEF30302E611 /* LevelGenerator.swift */; };
 		B7E315EDB3D232981E03E5A7 /* ExperimentsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E819917AB600402210986AE /* ExperimentsTests.swift */; };
 		B8F49DDEC0241915630BB063 /* BalanceTraceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EAF72DF9E90DB73A2BFD74D /* BalanceTraceTests.swift */; };
 		BA6FB18B7143CDEF1A7ABD64 /* ProgressStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D489467C1AEE522B578DE4D /* ProgressStore.swift */; };
@@ -158,6 +159,7 @@
 		A495D1A3D6425B3BAF7B0FB5 /* Overlay3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Overlay3D.swift; sourceTree = "<group>"; };
 		A517F6409496572A98D1A530 /* GameScene+Autoplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Autoplay.swift"; sourceTree = "<group>"; };
 		A708396D73FCBF54AD85A942 /* Upgrades.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Upgrades.swift; sourceTree = "<group>"; };
+		A80CDB808E08CEF30302E611 /* LevelGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelGenerator.swift; sourceTree = "<group>"; };
 		AA1B7C0321EA2D2F853BD2E7 /* LaunchOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchOptions.swift; sourceTree = "<group>"; };
 		AC8F58B01B34B438F02C5AF8 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		AD56C98F6CB97C75F1255C2D /* GameScene+Walls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Walls.swift"; sourceTree = "<group>"; };
@@ -237,6 +239,7 @@
 				F46A9035F0244AE9C2AD3E5F /* LastStand.swift */,
 				AA1B7C0321EA2D2F853BD2E7 /* LaunchOptions.swift */,
 				700E018B98C491F0AE446B56 /* LevelData.swift */,
+				A80CDB808E08CEF30302E611 /* LevelGenerator.swift */,
 				C01CFE32322CB4EB22FA3AFE /* LossStreak.swift */,
 				2D489467C1AEE522B578DE4D /* ProgressStore.swift */,
 				729C2301A3E4E5B20B3F5377 /* UpgradeGoal.swift */,
@@ -520,6 +523,7 @@
 				80CF69E85FD27C3CAE61B2EA /* LastStand.swift in Sources */,
 				8AE97D6049E8711AD60C3BE2 /* LaunchOptions.swift in Sources */,
 				FCEA54EE822525D19F837BF3 /* LevelData.swift in Sources */,
+				B73E4FBB36BD54768E74A989 /* LevelGenerator.swift in Sources */,
 				1DAF65B134D59EBAF5A3A1DF /* LevelMapView.swift in Sources */,
 				9FD1962409783E5F414964D7 /* LossStreak.swift in Sources */,
 				7E5FBD99A8ED73919FFADBA8 /* NeonArt.swift in Sources */,

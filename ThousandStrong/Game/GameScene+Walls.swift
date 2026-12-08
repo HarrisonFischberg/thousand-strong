@@ -49,12 +49,15 @@ extension GameScene {
     /// Lane-space gap between a panel and the first tile (or horde rank) queued behind it.
     static let wallGap: CGFloat = 22
     static let wallRebuildDelay = 9.0
+    static let maxUnitPanelHP = 84.0
 
     /// The unit lane's panel is flimsy (the reference's "1"); the power lane's holds the +99s
     /// and big pickups, so it carries the level's full gate HP. The middle gate has its own HP.
     func wallHP(side: CGFloat, builds: Int) -> Double {
         if side == 0 { return config.level.hordeWallHP }
-        let base = Double(config.level.gateHP) * (side == unitSide ? 0.08 : 1)
+        // The unit panel never gets sturdier than level 20's (84): past it the generated gates keep
+        // growing for the middle gate's sake, and a thick unit panel would starve the squad of tiles.
+        let base = side == unitSide ? min(Double(config.level.gateHP) * 0.08, Self.maxUnitPanelHP) : Double(config.level.gateHP)
         return max(1, (base * pow(1.35, Double(builds))).rounded())
     }
 

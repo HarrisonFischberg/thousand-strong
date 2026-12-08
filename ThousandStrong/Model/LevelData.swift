@@ -111,13 +111,14 @@ struct LevelDef {
 }
 
 enum LevelData {
-    static let count = 20
+    /// Levels 1-20 are the hand-tuned table below; 21-100 come from `generated(_:)` (LevelGenerator.swift).
+    static let count = 100
 
     // swiftlint:disable line_length
     // n, horde figures, hp per figure, lane speed, duration, tankEvery, boss, bossHP, swaps, unit lane,
     // power lane ("#N" sets the gate HP). Lanes start packed and are topped up with +1 / $9 tiles
     // once the listed items run out, so these strings only script the interesting stretch.
-    static let levels: [LevelDef] = [
+    static let handmade: [LevelDef] = [
         L(1, 5040, 0.25, 52, 30, 0, nil, 0, [11], "+1*14 +3 +1*10 +5 +1*8", "#45 $9*4 rapid $9*3 $99 overcharge"),
         L(2, 6000, 0.26, 54, 32, 14, nil, 0, [13], "+1*14 +5 +1*12 +3 +1*10", "#68 $9*4 spread $9*3 pulse $99"),
         L(3, 6960, 0.27, 56, 34, 12, nil, 0, [10, 24], "+1*12 x2 +1*12 +5 +1*10", "#90 $9*3 rapid $9*3 shield $99 rocket"),
@@ -141,11 +142,13 @@ enum LevelData {
     ]
     // swiftlint:enable line_length
 
+    static let levels: [LevelDef] = handmade + ((handmadeCount + 1)...count).map(generated)
+
     static func level(_ number: Int) -> LevelDef {
         levels[min(max(number, 1), count) - 1]
     }
 
-    private static func L(_ n: Int, _ enemies: Int, _ hp: Double, _ speed: Double, _ duration: Double,
+    static func L(_ n: Int, _ enemies: Int, _ hp: Double, _ speed: Double, _ duration: Double,
                           _ tankEvery: Int, _ boss: BossKind?, _ bossHP: Double, _ swaps: [Double],
                           _ unit: String, _ power: String) -> LevelDef {
         let gate = power.split(separator: " ").first { $0.hasPrefix("#") }.flatMap { Int($0.dropFirst()) } ?? 0
