@@ -112,6 +112,12 @@ protocol GateVisual: AnyObject {
     /// Rise back up (also used for the first build).
     func rebuild()
     func setHidden(_ hidden: Bool)
+    /// Late pass, after the camera has moved for the frame: put overlay labels on their plates.
+    func placeLabels()
+}
+
+extension GateVisual {
+    func placeLabels() {}
 }
 
 extension GameEnvironment {

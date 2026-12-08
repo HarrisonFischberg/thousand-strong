@@ -16,6 +16,8 @@ final class Gate {
     var alive = false
     var builds = 0
     var rebuildAt: Double?
+    /// `GameScene.elapsed` when a bullet last hit this segment.
+    var lastHitAt = -Double.infinity
 
     init(visual: GateVisual, side: CGFloat) {
         self.visual = visual
@@ -79,6 +81,10 @@ extension GameScene {
         g.builds += 1
         g.alive = true
         g.rebuildAt = nil
+        if g.isMiddle, let b = boss {
+            b.heldTime = 0
+            b.warnedOverGate = false
+        }
         g.visual.rebuild()
     }
 
@@ -111,6 +117,7 @@ extension GameScene {
         let side: CGFloat = abs(wx) > Perspective.laneEdge - 0.02 ? (wx < 0 ? -1 : 1) : 0
         guard let g = standingWall(side: side) else { return false }
         g.hp -= b.damage * (b.splash > 0 ? 2 : 1)
+        g.lastHitAt = elapsed
         if Int.random(in: 0..<2) == 0 {
             emitSparks(at: CGPoint(x: b.x, y: y), count: 3, tone: .reward, speed: 130)
         }

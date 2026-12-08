@@ -222,6 +222,33 @@ final class WallAndCameraTests: XCTestCase {
         XCTAssertLessThan(s.squadX, edge)
     }
 
+    /// A squad that grows a new ring at the bridge edge slides inward over a fraction of a
+    /// second instead of snapping in one frame.
+    func testSquadEasesInwardWhenItGrowsAtTheEdge() {
+        let s = scene(level: 1, squad: 6)
+        var t = 1.0
+        s.update(t)
+        run(s, seconds: 0.5, from: &t)
+        s.drag(by: 5000)
+        run(s, seconds: 0.2, from: &t)
+        s.dragScreenX = nil
+        let edge = s.squadX
+        XCTAssertEqual(edge, s.squadLimit, accuracy: 1e-6)
+        s.squadCount = 61
+        let target = s.squadLimit
+        XCTAssertLessThan(target, edge - 0.05, "growing a ring didn't pull the limit in")
+        var biggestStep = 0.0 as CGFloat
+        var last = s.squadX
+        for _ in 0..<Int((edge - target) / GameScene.squadLimitEase * 60) + 3 {
+            t += 1.0 / 60
+            s.update(t)
+            biggestStep = max(biggestStep, abs(s.squadX - last))
+            last = s.squadX
+        }
+        XCTAssertLessThan(biggestStep, (edge - target) / 3, "the squad snapped in")
+        XCTAssertEqual(s.squadX, target, accuracy: 1e-6)
+    }
+
     /// Screen shake must not move the squad: the drag solves against the steady camera, so the
     /// same drags with and without a shake leave the squad in the same place, frame for frame,
     /// during a drag, while the finger holds still, and after it lifts.
@@ -273,9 +300,9 @@ final class WallAndCameraTests: XCTestCase {
     // MARK: Gate shields what is behind it
 
     /// The boss waits behind the standing gate: its HP can't move until the squad has shot the
-    /// gate down (bullets and volleys go to the gate), it holds its attacks for the grace period
-    /// and attacks over the gate after it, minions spawn behind it and stay there, and once the
-    /// gate is down the volleys reach the boss.
+    /// gate down (bullets and volleys go to the gate), minions spawn behind it and stay there,
+    /// and once the gate is down the volleys reach the boss. (That a stalling squad is attacked
+    /// after the grace is `testSquadParkedInASideLaneTakesBossDamageAfterTheGrace`.)
     func testBossBehindTheGateIsOutOfReachUntilItFalls() {
         for (n, damage) in [(5, 0.27), (10, 0.6)] {
             let level = LevelData.level(n)
@@ -291,8 +318,6 @@ final class WallAndCameraTests: XCTestCase {
             var bossSeenBehindGate = false
             var minionsSeen = false
             var aimedWithBossUp = false
-            var heldPastGrace = 0.0
-            var attackedOverGate = false
             while t < 160, s.standingWall(side: 0) != nil {
                 t += 1.0 / 30
                 s.update(t)
@@ -300,13 +325,6 @@ final class WallAndCameraTests: XCTestCase {
                 if let b = s.boss {
                     bossSeenBehindGate = bossSeenBehindGate || b.entered
                     XCTAssertEqual(b.hp, b.maxHP, "level \(n): the boss lost HP behind a standing gate")
-                    let attacking = b.beams.contains { $0.state != .off } || s.shots.active.contains { $0.isAlive }
-                    if b.heldTime < GameScene.bossGateGrace {
-                        XCTAssertFalse(attacking, "level \(n): the boss attacked over the gate \(b.heldTime) s in, before the grace ran out")
-                    } else {
-                        heldPastGrace = b.heldTime - GameScene.bossGateGrace
-                        attackedOverGate = attackedOverGate || attacking
-                    }
                     aimedWithBossUp = aimedWithBossUp || (b.entered && !s.aimBuffer.isEmpty)
                 }
                 for e in s.enemies.active where e.isAlive {
@@ -319,7 +337,6 @@ final class WallAndCameraTests: XCTestCase {
             }
             XCTAssertTrue(bossSeenBehindGate, "level \(n): the boss never reached the gate before it fell")
             XCTAssertTrue(aimedWithBossUp, "level \(n): the squad never fired while the boss stood behind the gate")
-            if heldPastGrace > 4 { XCTAssertTrue(attackedOverGate, "level \(n): the boss never attacked over the gate after the grace") }
             if n == 10 { XCTAssertTrue(minionsSeen, "level 10: the queen's minions never spawned") }
             XCTAssertNil(s.standingWall(side: 0), "level \(n): the squad never shot the gate down")
             guard let b = s.boss else {
@@ -332,6 +349,36 @@ final class WallAndCameraTests: XCTestCase {
         }
     }
 
+    /// A squad that keeps shooting the middle gate is not stalling: however long the gate takes
+    /// to fall (far longer than the grace here), the boss never attacks over it.
+    func testSquadShootingTheGateIsNeverAttackedOverIt() {
+        for n in [5, 10] {
+            let level = LevelData.level(n)
+            // Weak enough that the gate outlasts the grace by a wide margin, strong enough to
+            // hit it every volley.
+            var config = RunConfig(level: level, weapon: .blaster, fireRate: 1, damage: 0.02, startSquad: 40, unitHP: 1,
+                                   coinBonus: 1, powerDuration: 8, autoplay: false, reduceMotion: true)
+            config.stress = true
+            let s = GameScene(config: config, art: Art3D(level: level))
+            s.startHeadless(size: CGSize(width: 402, height: 874))
+            var t = 1.0
+            s.update(t)
+            run(s, seconds: 0.5, from: &t)
+            var enteredAt: Double?
+            while t < 120, s.standingWall(side: 0) != nil {
+                t += 1.0 / 30
+                s.update(t)
+                guard let b = s.boss, b.entered else { continue }
+                enteredAt = enteredAt ?? s.elapsed
+                let attacking = b.beams.contains { $0.state != .off } || s.shots.active.contains { $0.isAlive }
+                XCTAssertFalse(attacking, "level \(n): the boss attacked over the gate while the squad shot it")
+                XCTAssertEqual(s.lastBossHitFX, 0, "level \(n): the boss hurt a squad that was shooting the gate")
+            }
+            guard let at = enteredAt else { XCTFail("level \(n): the boss never reached the gate"); continue }
+            XCTAssertGreaterThan(s.elapsed - at, GameScene.bossGateGrace + 2, "level \(n): the gate fell too soon to prove anything")
+        }
+    }
+
     /// A boss level can't be stalled: a squad parked in a side lane (farming tiles, never
     /// touching the middle gate) is safe from the boss only for the grace period; after it the
     /// boss attacks over the gate and hurts the squad, while still out of reach itself.
@@ -339,7 +386,7 @@ final class WallAndCameraTests: XCTestCase {
         for n in [5, 10] {
             let level = LevelData.level(n)
             // Next to no damage: no wall segment ever falls, so the stall lasts.
-            let config = RunConfig(level: level, weapon: .blaster, fireRate: 1, damage: 1e-6, startSquad: 300, unitHP: 1,
+            let config = RunConfig(level: level, weapon: .blaster, fireRate: 1, damage: 1e-6, startSquad: 6, unitHP: 1,
                                    coinBonus: 1, powerDuration: 8, autoplay: false, reduceMotion: true)
             let s = GameScene(config: config, art: Art3D(level: level))
             s.startHeadless(size: CGSize(width: 402, height: 874))
@@ -519,6 +566,7 @@ final class WallAndCameraTests: XCTestCase {
         XCTAssertEqual(art.textLayout.obstacles.count, before + 1)
         s.damageBoss(.infinity, at: .zero)
         XCTAssertNil(s.boss)
+        XCTAssertEqual(art.textLayout.obstacles.count, before, "the dead boss's plate stayed in the layout")
         // Later obstacles (a second boss here) don't keep the dead one's plate around either.
         s.spawnBoss(.prismWarden)
         XCTAssertEqual(art.textLayout.obstacles.count, before + 1)

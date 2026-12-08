@@ -1259,12 +1259,11 @@ final class Gate3D: GateVisual {
             let w = min(CGFloat(plateHeight) * 1.05 * textSize.width / textSize.height, CGFloat(plateWidth) * 0.88)
             numberSize = CGSize(width: w, height: w * textSize.height / textSize.width)
         }
-        placeNumber()
     }
 
     /// Fits the overlay numerals over the plate's projection (it follows the camera, the shake
     /// and the plate's rise when the wall is rebuilt).
-    private func placeNumber() {
+    func placeLabels() {
         guard let art, !root.isHidden else { numberLabel.isHidden = true; return }
         let t = number.presentation.simdWorldTransform
         func screen(_ x: CGFloat, _ y: CGFloat) -> CGPoint? {

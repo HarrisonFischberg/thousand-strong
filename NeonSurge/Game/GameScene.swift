@@ -68,6 +68,8 @@ final class GameScene: SKScene {
     /// The side lane the live coin label is collecting from (labels never merge across lanes).
     var coinLabelSide: CGFloat = 0
     var squadX: CGFloat = 0
+    /// `squadLimit` as the clamp uses it: it eases inward when the formation grows a ring.
+    var easedSquadLimit = GameScene.maxSquadX
     var squadY: CGFloat = 130
     var squadDamage = 0.0
     var unitNodes: [SKNode] = []
@@ -211,7 +213,7 @@ final class GameScene: SKScene {
     func applyDrag() {
         guard let sx = dragScreenX else { return }
         var wx = squadX
-        let limit = squadLimit
+        let limit = easedSquadLimit
         for _ in 0..<4 {
             wx = p.wx(screenX: art.laneX(screenX: sx, atLaneY: squadY), y: squadY)
             squadX = min(max(wx, -limit), limit)
@@ -318,6 +320,8 @@ final class GameScene: SKScene {
         updateEffects(fdt)
         // Keep the squad pinned under a held finger.
         applyDrag()
+        // The gate numerals follow the camera, so they go on once it has moved for the frame.
+        for g in gates { g.visual.placeLabels() }
         updateTimers(dt)
         syncWeaponVisual()
         checkEnd(dt)

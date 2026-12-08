@@ -13,9 +13,15 @@ extension GameScene {
 
     // MARK: Squad
 
+    /// How fast (lane units per second) the squad's edge limit may move inward: a new ring of
+    /// soldiers (about 0.07 of the lane) is absorbed over a quarter of a second.
+    static let squadLimitEase: CGFloat = 0.3
+
     func updateSquad(_ dt: CGFloat) {
-        // A squad that grew at the bridge edge steps in so its outer soldiers stay on the deck.
-        let limit = squadLimit
+        // A squad that grew at the bridge edge slides in so its outer soldiers stay on the deck.
+        let target = squadLimit
+        easedSquadLimit = target >= easedSquadLimit ? target : max(target, easedSquadLimit - Self.squadLimitEase * dt)
+        let limit = easedSquadLimit
         squadX = min(max(squadX, -limit), limit)
         let cx = p.x(squadX, squadY)
         let shown = renderedUnits

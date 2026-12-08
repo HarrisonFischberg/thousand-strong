@@ -33,8 +33,8 @@ final class BossState {
     /// Reached its standing spot (behind the gate, or out on the bridge) and started fighting.
     var entered = false
     var attacks = 0
-    /// Seconds it has stood behind the standing middle gate; past `GameScene.bossGateGrace` it
-    /// attacks over the gate.
+    /// Seconds it has stood behind the standing middle gate while the squad wasn't shooting it;
+    /// past `GameScene.bossGateGrace` it attacks over the gate.
     var heldTime = 0.0
     var warnedOverGate = false
 
@@ -53,6 +53,9 @@ extension GameScene {
     /// Seconds the boss waits behind a standing middle gate before it attacks over it, so a squad
     /// parked in a side lane can't farm the tiles forever.
     static let bossGateGrace = 8.0
+    /// The gate counts as under fire for this long after a bullet hits it: the grace clock
+    /// pauses, and a boss already attacking over the gate stops until it has stalled again.
+    static let bossGateFireWindow = 1.5
     /// How long before that the "break the gate" warning goes up.
     static let bossGateWarning = 2.5
     /// Most boss minions waiting behind the standing gate; summoning pauses at the cap.
@@ -115,8 +118,17 @@ extension GameScene {
 
         updateBeams(b, dt)
         guard b.entered, finishAt == nil else { return }
-        if standingWall(side: 0) != nil {
-            b.heldTime += dt
+        if let gate = standingWall(side: 0) {
+            if elapsed - gate.lastHitAt < Self.bossGateFireWindow {
+                // Under fire the boss isn't stalling: attacks it had started over the gate stop,
+                // and the warning can show again if the squad lets up.
+                if b.heldTime >= Self.bossGateGrace {
+                    b.heldTime = 0
+                    b.warnedOverGate = false
+                }
+            } else {
+                b.heldTime += dt
+            }
             if !b.warnedOverGate, b.heldTime >= Self.bossGateGrace - Self.bossGateWarning {
                 // Telegraph: the boss roars and the banner tells the player what to do.
                 b.warnedOverGate = true
@@ -249,8 +261,9 @@ extension GameScene {
         let span = Perspective.laneEdge - 0.06
         // Only so many wait there: summoning pauses at the cap (they'd fill the enemy pool).
         let room = hold == nil ? count : min(count, Self.maxHeldMinions - heldMinions)
-        for i in 0..<max(room, 0) {
-            var wx = b.wx + (CGFloat(i) / CGFloat(max(count - 1, 1)) - 0.5) * 0.6
+        let n = max(room, 0)
+        for i in 0..<n {
+            var wx = b.wx + (n > 1 ? CGFloat(i) / CGFloat(n - 1) - 0.5 : 0) * 0.6
             var y = b.y - b.hitRadius * 0.5
             if let hold {
                 y = max(y, hold)
