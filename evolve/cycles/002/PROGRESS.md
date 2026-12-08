@@ -8,3 +8,4 @@ kill-ticker done 2026-12-08T05:41:22Z
 hazard-telegraph done 2026-12-08T05:44:40Z
 last-stand done 2026-12-08T06:10:42Z (tuning caveat: squad cap 999 decides depth)
 integrate merges done 2026-12-08T06:18:39Z
+report written 2026-12-08T06:28:19Z; phase5 done
