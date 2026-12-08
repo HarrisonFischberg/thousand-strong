@@ -3,6 +3,13 @@ import QuartzCore
 
 enum SFX: String, CaseIterable {
     case shot, hit, gateBreak, bossHit, win, lose, uiTap, warning
+    /// Crowd feedback (exp_crowd_sounds): a rising chime for a bigger gain, a low thud for a loss.
+    case gainSmall, gainMid, gainBig, squadLoss
+
+    /// Which chime a pickup of `gain` soldiers plays: bigger gain, higher and longer.
+    static func squadGain(_ gain: Int) -> SFX {
+        gain >= 20 ? .gainBig : gain >= 5 ? .gainMid : .gainSmall
+    }
 
     /// Minimum seconds between two plays, so a 60-unit squad doesn't machine-gun the mixer.
     var minInterval: CFTimeInterval {
@@ -117,7 +124,7 @@ final class AudioManager {
 }
 
 /// Tiny offline synthesizer for the placeholder sound set.
-private enum Synth {
+enum Synth {
     static let rate = 44_100.0
 
     static func make(_ seconds: Double, format: AVAudioFormat, _ sample: (Double) -> Double) -> AVAudioPCMBuffer? {
@@ -134,6 +141,7 @@ private enum Synth {
     static func square(_ phase: Double) -> Double { phase.truncatingRemainder(dividingBy: 1) < 0.5 ? 1 : -1 }
     static func saw(_ phase: Double) -> Double { 2 * phase.truncatingRemainder(dividingBy: 1) - 1 }
     static func tri(_ phase: Double) -> Double { 1 - 4 * abs(phase.truncatingRemainder(dividingBy: 1) - 0.5) }
+    static func sin2pi(_ phase: Double) -> Double { sin(2 * .pi * phase) }
     static func noise() -> Double { Double.random(in: -1...1) }
 
     /// Sequence of notes, each `step` long, rendered with `wave` and a decaying envelope.
@@ -179,6 +187,19 @@ private enum Synth {
             return arpeggio([392, 330, 262, 196], step: 0.18, wave: saw, amp: 0.25, format: format)
         case .uiTap:
             return make(0.04, format: format) { t in sin(2 * .pi * 1400 * t) * 0.3 * exp(-t * 90) }
+        case .gainSmall:
+            return arpeggio([1047, 1319], step: 0.05, wave: sin2pi, amp: 0.3, format: format)
+        case .gainMid:
+            return arpeggio([1175, 1568, 2093], step: 0.05, wave: sin2pi, amp: 0.32, format: format)
+        case .gainBig:
+            return arpeggio([1319, 1760, 2349, 3136], step: 0.05, wave: sin2pi, amp: 0.34, format: format)
+        case .squadLoss:
+            var lp = 0.0
+            return make(0.3, format: format) { t in
+                lp += (noise() - lp) * 0.12
+                let f = 150 - 280 * t
+                return sin(2 * .pi * max(f, 45) * t) * 0.7 * exp(-t * 12) + lp * 0.3 * exp(-t * 20)
+            }
         case .warning:
             return make(0.9, format: format) { t in
                 let f = Int(t / 0.15) % 2 == 0 ? 660.0 : 880.0

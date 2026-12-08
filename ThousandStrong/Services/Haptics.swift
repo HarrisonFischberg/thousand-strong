@@ -1,7 +1,7 @@
 import UIKit
 
 enum HapticEvent {
-    case gateBreak, bossHit, win, lose
+    case gateBreak, bossHit, win, lose, squadLoss
 }
 
 /// Haptics fire only for meaningful moments, and only when the setting is on.
@@ -22,6 +22,7 @@ final class Haptics {
         case .bossHit: heavy.impactOccurred()
         case .win: notify.notificationOccurred(.success)
         case .lose: notify.notificationOccurred(.error)
+        case .squadLoss: heavy.impactOccurred(intensity: 0.6)
         }
     }
 }

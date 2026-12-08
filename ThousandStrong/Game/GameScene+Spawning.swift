@@ -215,14 +215,30 @@ extension GameScene {
         if s.hp <= 0 { collect(s, byShooting: true) }
     }
 
+    /// Today every pickup plays the same chime. With exp_crowd_sounds, gains rise in pitch with their
+    /// size and running into a minus tile thuds; everything else keeps the old chime.
+    private func playPickupFeedback(_ item: SideItem, byShooting: Bool) {
+        var sound = SFX.gateBreak
+        var haptic = HapticEvent.gateBreak
+        if Experiments.isOn(.crowdSounds) {
+            switch item {
+            case .add(let n): sound = .squadGain(n)
+            case .multiply(let k): sound = .squadGain(squadCount * (k - 1))
+            case .subtract where !byShooting: sound = .squadLoss; haptic = .squadLoss
+            default: break
+            }
+        }
+        AudioManager.shared.play(sound)
+        Haptics.shared.play(haptic)
+    }
+
     func collect(_ s: SideEntity, byShooting: Bool) {
         guard s.isAlive else { return }
         let pos = CGPoint(x: s.sx, y: s.y)
         let squadPos = squadLabelSpot
         let burst: Tone = s.item.isHarmful ? .danger : (s.item.isUnitItem ? .squad : .reward)
         emitSparks(at: pos, count: 18, tone: burst, speed: 220)
-        AudioManager.shared.play(.gateBreak)
-        Haptics.shared.play(.gateBreak)
+        playPickupFeedback(s.item, byShooting: byShooting)
         switch s.item {
         case .add(let n):
             changeSquad(by: n, at: squadPos)
