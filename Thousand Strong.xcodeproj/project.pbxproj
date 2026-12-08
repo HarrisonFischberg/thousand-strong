@@ -22,6 +22,7 @@
 		33B2A68EFC089FB4D57324EC /* Art3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33AE7A945EC70ACDA1FC7541 /* Art3D.swift */; };
 		37402347D6E32267360486E9 /* asphalt.png in Resources */ = {isa = PBXBuildFile; fileRef = 0AA353DC863173840BCE448B /* asphalt.png */; };
 		3EE2C26920804A95C9BDD6D2 /* Textures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E045958A4A74AA4B99B5D42 /* Textures.swift */; };
+		3EEE20E428C5147B7E1191ED /* ReinforcementsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7BB162202C67B79596522A8 /* ReinforcementsTests.swift */; };
 		3F4EAF1E18C2DD82FF98484E /* GameSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C3C6BE7C4AE5CD3E69B09D4 /* GameSession.swift */; };
 		4B5909AB65D59305A7AB4022 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A87B750CFD9C69AE2063B17 /* RootView.swift */; };
 		4B7239426F13690931730500 /* Experiments.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0A258E15F02A31B8FF0EFBD /* Experiments.swift */; };
@@ -43,6 +44,7 @@
 		8AE97D6049E8711AD60C3BE2 /* LaunchOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1B7C0321EA2D2F853BD2E7 /* LaunchOptions.swift */; };
 		99299D038BB11D045946888F /* Perspective.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5CB9BAD5B040C1687A3DCF9 /* Perspective.swift */; };
 		9AFA057A9FE27A2D42B6DA16 /* GameScene+Boss.swift in Sources */ = {isa = PBXBuildFile; fileRef = 483C37A876F698519EF96D7E /* GameScene+Boss.swift */; };
+		9FD1962409783E5F414964D7 /* LossStreak.swift in Sources */ = {isa = PBXBuildFile; fileRef = C01CFE32322CB4EB22FA3AFE /* LossStreak.swift */; };
 		A0B0CC6D1C32EAF32082033B /* crate_wood.png in Resources */ = {isa = PBXBuildFile; fileRef = 86A6024600A98F385E6BC1C1 /* crate_wood.png */; };
 		A41946C232C48242C6C6F5F5 /* Upgrades.swift in Sources */ = {isa = PBXBuildFile; fileRef = A708396D73FCBF54AD85A942 /* Upgrades.swift */; };
 		A4DA1FCB62A40D8371954BF8 /* skin_soldier.png in Resources */ = {isa = PBXBuildFile; fileRef = 4D9A30FB919CE01166A428FC /* skin_soldier.png */; };
@@ -138,6 +140,7 @@
 		B3D3211E283B42818A7585F7 /* SideLaneTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SideLaneTests.swift; sourceTree = "<group>"; };
 		B96150810F0D3DB1AD18944C /* Audio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Audio.swift; sourceTree = "<group>"; };
 		BB25A0C18A59E1AB3D80410A /* CreditsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreditsView.swift; sourceTree = "<group>"; };
+		C01CFE32322CB4EB22FA3AFE /* LossStreak.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LossStreak.swift; sourceTree = "<group>"; };
 		C4700F5EE2929ABC4AEDC7EC /* Entities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Entities.swift; sourceTree = "<group>"; };
 		CF1939FD4A691B30F185A62F /* GameScene+Horde.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Horde.swift"; sourceTree = "<group>"; };
 		CF629B549714B3A473AA690A /* skin_brute.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = skin_brute.png; sourceTree = "<group>"; };
@@ -154,6 +157,7 @@
 		F63391BBD3C17DAD9F70EDA0 /* stone.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = stone.png; sourceTree = "<group>"; };
 		F64056CA0ADB23E978D8E0B3 /* NeonEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeonEnvironment.swift; sourceTree = "<group>"; };
 		F64E5578EA33F1D02A922323 /* Game3DView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Game3DView.swift; sourceTree = "<group>"; };
+		F7BB162202C67B79596522A8 /* ReinforcementsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReinforcementsTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -200,6 +204,7 @@
 				B0A258E15F02A31B8FF0EFBD /* Experiments.swift */,
 				AA1B7C0321EA2D2F853BD2E7 /* LaunchOptions.swift */,
 				700E018B98C491F0AE446B56 /* LevelData.swift */,
+				C01CFE32322CB4EB22FA3AFE /* LossStreak.swift */,
 				2D489467C1AEE522B578DE4D /* ProgressStore.swift */,
 				A708396D73FCBF54AD85A942 /* Upgrades.swift */,
 			);
@@ -321,6 +326,7 @@
 				6E819917AB600402210986AE /* ExperimentsTests.swift */,
 				4E0E97E4A395385D76011404 /* LevelDataTests.swift */,
 				DC14AFB5DF54315EAF8F7950 /* ProgressTests.swift */,
+				F7BB162202C67B79596522A8 /* ReinforcementsTests.swift */,
 				B3D3211E283B42818A7585F7 /* SideLaneTests.swift */,
 				6DF1B150A366A190583575C0 /* WallAndCameraTests.swift */,
 			);
@@ -462,6 +468,7 @@
 				8AE97D6049E8711AD60C3BE2 /* LaunchOptions.swift in Sources */,
 				FCEA54EE822525D19F837BF3 /* LevelData.swift in Sources */,
 				1DAF65B134D59EBAF5A3A1DF /* LevelMapView.swift in Sources */,
+				9FD1962409783E5F414964D7 /* LossStreak.swift in Sources */,
 				7E5FBD99A8ED73919FFADBA8 /* NeonArt.swift in Sources */,
 				DFA7811DD45E6AD618D88881 /* NeonEnvironment.swift in Sources */,
 				783EC4C0B7573C4830B027F9 /* Overlay3D.swift in Sources */,
@@ -490,6 +497,7 @@
 				B7E315EDB3D232981E03E5A7 /* ExperimentsTests.swift in Sources */,
 				E31A7E489A431D74F1C430B4 /* LevelDataTests.swift in Sources */,
 				F6C3D1146809C8E46DF88E94 /* ProgressTests.swift in Sources */,
+				3EEE20E428C5147B7E1191ED /* ReinforcementsTests.swift in Sources */,
 				E0E69BDD732B1E59D5429E81 /* SideLaneTests.swift in Sources */,
 				20777ADFCE37A39BBCA6215E /* WallAndCameraTests.swift in Sources */,
 			);

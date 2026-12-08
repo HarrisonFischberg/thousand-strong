@@ -53,6 +53,7 @@ private struct GameRunView: View {
         .onAppear {
             store.setCurrentLevel(level)
             session.onFinish = { result in
+                if Experiments.isOn(.reinforcements) { LossStreak.record(level: result.level, won: result.won) }
                 store.recordRun(level: result.level, won: result.won, stars: result.stars, coins: result.coins)
                 router.go(.results(result))
             }
