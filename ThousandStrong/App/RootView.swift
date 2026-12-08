@@ -17,6 +17,10 @@ struct RootView: View {
                 GameContainerView(level: level, autoplay: router.autoplay)
                     .id(router.runID)
                     .transition(.opacity)
+            case .lastStand:
+                GameContainerView(level: LastStandWave.base.number, autoplay: router.autoplay, lastStand: true)
+                    .id(router.runID)
+                    .transition(.opacity)
             case .results(let result):
                 ResultsView(result: result).transition(.opacity)
             case .shop(let next):
@@ -73,6 +77,7 @@ struct RootView: View {
         case "map": router.screen = .map
         case "shop": router.screen = .shop(next: store.data.currentLevel)
         case "settings": router.showSettings = true
+        case "laststand" where Experiments.isOn(.lastStand): router.playLastStand()
         case "results":
             router.screen = .results(RunResult(level: 3, won: true, stars: 2, coins: 184, squadLeft: 27, kills: 70))
         default: router.screen = .title

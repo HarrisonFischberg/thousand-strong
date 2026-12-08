@@ -1,7 +1,8 @@
 import SpriteKit
 
 struct RunConfig {
-    let level: LevelDef
+    /// The level being played (in Last Stand, the current wave: the scene swaps it between waves).
+    var level: LevelDef
     let weapon: Weapon
     let fireRate: Double
     let damage: Double
@@ -14,6 +15,8 @@ struct RunConfig {
     var stress = false
     /// Bonus soldiers already included in `startSquad` (retry reinforcements); shown as a banner.
     var reinforcements = 0
+    /// Last Stand (experiment): waves keep coming until the squad falls.
+    var lastStand = false
 }
 
 struct HUDSnapshot: Equatable {
@@ -26,6 +29,8 @@ struct HUDSnapshot: Equatable {
     var weapon = ""
     /// Enemies defeated so far; nil unless the kill-ticker experiment is on.
     var kills: Int?
+    /// Last Stand wave in play (nil in the campaign).
+    var wave: Int?
 }
 
 @MainActor
@@ -38,7 +43,7 @@ final class GameScene: SKScene {
     static let renderCap = 40
     static let squadCap = 999
 
-    let config: RunConfig
+    var config: RunConfig
     let art: GameArt
     weak var gameDelegate: GameSceneDelegate?
 
@@ -128,7 +133,7 @@ final class GameScene: SKScene {
     var gates: [Gate] = []
     /// Horde figures and brutes gone for any reason (shot, or spent on the squad): drives the progress bar.
     var cleared = 0
-    let plannedTanks: Int
+    var plannedTanks: Int
     /// Brutes actually put on the bridge with the horde this run.
     var tanksFielded = 0
     /// Columns of brutes still to field (the enemy pool was full when their block came on).
@@ -140,6 +145,9 @@ final class GameScene: SKScene {
     var powerLaneNextY: CGFloat?
     /// Reused by firing so aiming at the front ranks doesn't allocate every frame.
     var aimBuffer: [CGPoint] = []
+    /// Last Stand: the wave in play, and when the breather after a cleared wave ends.
+    var wave = 1
+    var waveBreakUntil: Double?
     private var didSetup = false
 
     /// Pass a different `GameArt` to reskin the game; nil uses the placeholder neon set.
@@ -399,7 +407,8 @@ final class GameScene: SKScene {
             bossHealth: boss.map { max(0, $0.hp / $0.maxHP) } ?? 0,
             powers: powers,
             weapon: currentWeapon.title,
-            kills: Experiments.isOn(.killTicker) ? kills : nil)
+            kills: Experiments.isOn(.killTicker) ? kills : nil,
+            wave: config.lastStand ? wave : nil)
     }
 
     private func updateTimers(_ dt: Double) {
@@ -433,6 +442,7 @@ final class GameScene: SKScene {
         }
         let hordeDone = hordeSpawned >= config.level.enemyCount && pendingTanks.isEmpty && horde.isEmpty && enemies.active.isEmpty
         let bossDone = !config.level.isBossLevel || (bossSpawned && boss == nil)
+        if config.lastStand, updateLastStand(hordeDone: hordeDone) { return }
         if hordeDone && bossDone {
             won = true
             finishAt = elapsed + 1.2
@@ -449,7 +459,8 @@ final class GameScene: SKScene {
         let snap = hudSnapshot()
         let result = RunResult(level: config.level.number, won: won, stars: stars,
                                coins: Int(coinsRaw * config.coinBonus), squadLeft: won ? squadCount : 0, kills: kills,
-                               progress: snap.progress, bossName: snap.bossName, bossHealth: snap.bossHealth)
+                               progress: snap.progress, bossName: snap.bossName, bossHealth: snap.bossHealth,
+                               wave: snap.wave)
         gameDelegate?.scene(self, finished: result)
     }
 

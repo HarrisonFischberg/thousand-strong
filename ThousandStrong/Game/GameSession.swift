@@ -54,6 +54,23 @@ final class GameSession: ObservableObject, GameSceneDelegate {
             reinforcements: bonus)
     }
 
+    /// Last Stand (experiment): wave 1 with the player's upgrades. No loss-streak bookkeeping.
+    static func lastStandConfig(store: ProgressStore, autoplay: Bool) -> RunConfig {
+        RunConfig(
+            level: LastStandWave.level(1),
+            weapon: store.data.equippedWeapon,
+            fireRate: UpgradeEffects.fireRate(store.level(of: .fireRate)),
+            damage: UpgradeEffects.damage(store.level(of: .damage)),
+            startSquad: LaunchOptions.current.startSquad ?? UpgradeEffects.startSquad(store.level(of: .startSquad)),
+            unitHP: UpgradeEffects.unitHP(store.level(of: .unitHP)),
+            coinBonus: UpgradeEffects.coinBonus(store.level(of: .coinBonus)),
+            powerDuration: UpgradeEffects.powerDuration(store.level(of: .powerDuration)),
+            autoplay: autoplay,
+            reduceMotion: UIAccessibility.isReduceMotionEnabled,
+            stress: LaunchOptions.current.stress,
+            lastStand: true)
+    }
+
     func pause() {
         guard !isPaused else { return }
         isPaused = true

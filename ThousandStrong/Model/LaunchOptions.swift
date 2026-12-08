@@ -58,10 +58,12 @@ struct RunResult: Equatable {
     var progress = 0.0
     var bossName: String? = nil
     var bossHealth = 0.0
+    /// Last Stand: the wave the squad fell on (nil for campaign levels). Never saved.
+    var wave: Int? = nil
 
     /// "You reached 82% of the level" for a loss; nil for a win. Never claims 100% on a loss.
     var nearMissLine: String? {
-        guard !won else { return nil }
+        guard !won, wave == nil else { return nil }
         let pct = min(99, max(0, Int((progress * 100).rounded())))
         return "You reached \(pct)% of the level"
     }

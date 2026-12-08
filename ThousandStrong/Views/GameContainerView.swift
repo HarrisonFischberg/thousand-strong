@@ -5,9 +5,11 @@ struct GameContainerView: View {
     @EnvironmentObject private var store: ProgressStore
     let level: Int
     let autoplay: Bool
+    var lastStand = false
 
     var body: some View {
-        GameRunView(config: GameSession.config(level: level, store: store, autoplay: autoplay))
+        GameRunView(config: lastStand ? GameSession.lastStandConfig(store: store, autoplay: autoplay)
+                                       : GameSession.config(level: level, store: store, autoplay: autoplay))
     }
 }
 
@@ -17,9 +19,11 @@ private struct GameRunView: View {
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var session: GameSession
     private let level: Int
+    private let lastStand: Bool
 
     init(config: RunConfig) {
         level = config.level.number
+        lastStand = config.lastStand
         _session = StateObject(wrappedValue: GameSession(config: config))
     }
 
@@ -40,7 +44,7 @@ private struct GameRunView: View {
             if session.isPaused {
                 PauseOverlay(
                     resume: { session.resume() },
-                    restart: { router.play(level) },
+                    restart: { lastStand ? router.playLastStand() : router.play(level) },
                     quit: { router.go(.map) })
                 .transition(.opacity)
             }
@@ -52,6 +56,14 @@ private struct GameRunView: View {
                 .opacity(session.isPaused ? 0 : 1)
         }
         .onAppear {
+            if lastStand {
+                // Last Stand only pays coins: the campaign's level, stars and unlocks stay as they are.
+                session.onFinish = { result in
+                    store.recordRun(level: store.data.currentLevel, won: false, stars: 0, coins: result.coins)
+                    router.go(.results(result))
+                }
+                return
+            }
             store.setCurrentLevel(level)
             session.onFinish = { result in
                 if Experiments.isOn(.reinforcements) { LossStreak.record(level: result.level, won: result.won) }
@@ -116,14 +128,14 @@ private struct HUDView: View {
                 // Level and progress sit on their own dark plate so the bar never reads as
                 // cutting through the horde behind it.
                 VStack(spacing: 5) {
-                    Text("LEVEL \(level.number)")
+                    Text(s.wave.map { "WAVE \($0)" } ?? "LEVEL \(level.number)")
                         .font(.neon(.caption, weight: .heavy))
                         .tracking(2)
                         .foregroundStyle(.white)
                     ProgressView(value: s.progress)
                         .tint(.neonCyan)
                         .frame(width: 120)
-                        .accessibilityLabel("Level progress")
+                        .accessibilityLabel(s.wave == nil ? "Level progress" : "Wave progress")
                 }
                 .padding(.horizontal, 14)
                 .padding(.vertical, 7)

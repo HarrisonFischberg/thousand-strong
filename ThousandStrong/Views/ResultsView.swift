@@ -20,7 +20,7 @@ struct ResultsView: View {
             NeonBackdrop().opacity(UITheme.neon ? 0.5 : 1)
             VStack(spacing: 18) {
                 Spacer()
-                Text("LEVEL \(result.level)")
+                Text(result.wave == nil ? "LEVEL \(result.level)" : "LAST STAND")
                     .font(.neon(.headline, weight: .bold))
                     .tracking(3)
                     .foregroundStyle(.white.opacity(0.7))
@@ -40,6 +40,10 @@ struct ResultsView: View {
                     }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(result.stars) of 3 stars")
+                }
+
+                if let wave = result.wave {
+                    waveCard(wave)
                 }
 
                 if let line = result.nearMissLine {
@@ -73,12 +77,12 @@ struct ResultsView: View {
                     } else {
                         Button {
                             AudioManager.shared.play(.uiTap)
-                            router.play(result.level)
+                            if result.wave != nil { router.playLastStand() } else { router.play(result.level) }
                         } label: { Label("Retry", systemImage: "arrow.counterclockwise") }
                         .buttonStyle(NeonButtonStyle(color: .neonCyan, filled: true))
                         Button {
                             AudioManager.shared.play(.uiTap)
-                            router.go(.shop(next: result.level))
+                            router.go(.shop(next: result.wave == nil ? result.level : nil))
                         } label: { Label("Upgrade Squad", systemImage: "cart.fill") }
                         .buttonStyle(NeonButtonStyle(color: .neonGold, filled: goal?.affordable == true))
                     }
@@ -101,6 +105,19 @@ struct ResultsView: View {
                 AudioManager.shared.play(.gateBreak)
             }
         }
+    }
+
+    /// Last Stand: the wave reached stands where the stars would be.
+    private func waveCard(_ wave: Int) -> some View {
+        VStack(spacing: 4) {
+            Text("REACHED")
+                .font(.neon(.caption, weight: .bold))
+                .tracking(2)
+                .foregroundStyle(.white.opacity(0.7))
+            GlowTitle(text: "WAVE \(wave)", color: .neonMagenta, size: 38)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Reached wave \(wave)")
     }
 
     private func nearMissCard(_ line: String) -> some View {
