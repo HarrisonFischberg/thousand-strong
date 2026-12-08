@@ -1,7 +1,7 @@
 import SceneKit
 import SpriteKit
 import XCTest
-@testable import NeonSurge
+@testable import ThousandStrong
 
 /// The full-width wall (middle gate holds the horde), the HP display scale, and the 3D camera's
 /// projection between lane space and the screen.

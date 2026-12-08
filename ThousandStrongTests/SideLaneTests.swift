@@ -1,5 +1,5 @@
 import XCTest
-@testable import NeonSurge
+@testable import ThousandStrong
 
 /// The side lanes are packed bottom to horizon with tiles; the item pool must hold both full
 /// columns so no scripted tile, barrel or +99 is ever lost.

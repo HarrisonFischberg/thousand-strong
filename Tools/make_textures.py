@@ -2,7 +2,7 @@
 """Procedural environment textures (asphalt, sand, crate wood, rail metal). No external art."""
 import random, math
 from PIL import Image, ImageFilter, ImageDraw
-OUT = 'NeonSurge/Resources/Models/'
+OUT = 'ThousandStrong/Resources/Models/'
 random.seed(7)
 
 def noise(size, base, amp, blur=0.0, speck=0.0, speck_col=None):

@@ -3,7 +3,7 @@
 import colorsys, sys
 from PIL import Image
 SRC = '_downloads/kenney_animated-characters-protagonists/Skins/'
-OUT = 'NeonSurge/Resources/Models/'
+OUT = 'ThousandStrong/Resources/Models/'
 
 def is_skin(r, g, b):
     h, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)

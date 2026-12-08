@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct NeonSurgeApp: App {
+struct ThousandStrongApp: App {
     @StateObject private var store = ProgressStore()
     @StateObject private var router = AppRouter()
 

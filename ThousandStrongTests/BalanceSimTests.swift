@@ -1,5 +1,5 @@
 import XCTest
-@testable import NeonSurge
+@testable import ThousandStrong
 
 /// Headless balance checks with the autoplay pilot and the 3D art set.
 ///
@@ -7,7 +7,7 @@ import XCTest
 ///   a normal campaign reaches by then; each gets three tries, so one unlucky run isn't a failure.
 /// - `testCampaignIsWinnableWithNormalProgression` (slow, on request): plays the whole campaign,
 ///   buying upgrades between levels the way a sensible player would, and prints a report:
-///   TEST_RUNNER_NEON_BALANCE=1 xcodebuild test -only-testing:NeonSurgeTests/BalanceSimTests ...
+///   TEST_RUNNER_THOUSAND_BALANCE=1 xcodebuild test -only-testing:ThousandStrongTests/BalanceSimTests ...
 @MainActor
 final class BalanceSimTests: XCTestCase, GameSceneDelegate {
     private var result: RunResult?
@@ -70,8 +70,8 @@ final class BalanceSimTests: XCTestCase, GameSceneDelegate {
     }
 
     func testCampaignIsWinnableWithNormalProgression() throws {
-        try XCTSkipUnless(ProcessInfo.processInfo.environment["NEON_BALANCE"] != nil, "set NEON_BALANCE=1 to run")
-        let suite = "neonsurge.balance"
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["THOUSAND_BALANCE"] != nil, "set THOUSAND_BALANCE=1 to run")
+        let suite = "thousandstrong.balance"
         let defaults = UserDefaults(suiteName: suite)!
         defaults.removePersistentDomain(forName: suite)
         defer { defaults.removePersistentDomain(forName: suite) }

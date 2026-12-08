@@ -1,10 +1,10 @@
 #!/bin/zsh
-# Rebuilds NeonSurge/Resources/Models from the CC0 packs in _downloads (not shipped).
+# Rebuilds ThousandStrong/Resources/Models from the CC0 packs in _downloads (not shipped).
 set -e
 cd "$(dirname $0)/.."
 K="_downloads/kenney_animated-characters-protagonists"
 Q="_downloads/Animated Monster Pack by @Quaternius"
-OUT=NeonSurge/Resources/Models
+OUT=ThousandStrong/Resources/Models
 W=_work/bake
 mkdir -p $OUT $W
 A="$K/Animations/GLB format"; M="$K/Models/GLB format"

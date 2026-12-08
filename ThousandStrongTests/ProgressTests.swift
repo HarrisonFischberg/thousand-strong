@@ -1,10 +1,10 @@
 import XCTest
-@testable import NeonSurge
+@testable import ThousandStrong
 
 @MainActor
 final class ProgressTests: XCTestCase {
     private var defaults: UserDefaults!
-    private let suite = "neonsurge.tests"
+    private let suite = "thousandstrong.tests"
 
     override func setUp() async throws {
         defaults = UserDefaults(suiteName: suite)

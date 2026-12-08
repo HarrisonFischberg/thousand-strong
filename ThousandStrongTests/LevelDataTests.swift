@@ -1,5 +1,5 @@
 import XCTest
-@testable import NeonSurge
+@testable import ThousandStrong
 
 final class LevelDataTests: XCTestCase {
     func testTwentyLevelsNumberedInOrder() {

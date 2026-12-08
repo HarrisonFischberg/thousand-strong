@@ -1,4 +1,4 @@
-name: Neon Surge
+name: Thousand Strong
 options:
   bundleIdPrefix: com.rarecreatures
   deploymentTarget:
@@ -11,19 +11,19 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
     DEVELOPMENT_TEAM: ""
 targets:
-  NeonSurge:
+  ThousandStrong:
     type: application
     platform: iOS
     sources:
-      - path: NeonSurge
+      - path: ThousandStrong
         excludes:
           - "Resources/Audio/README.md"
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.rarecreatures.neonsurge
-        PRODUCT_NAME: NeonSurge
+        PRODUCT_BUNDLE_IDENTIFIER: com.rarecreatures.thousandstrong
+        PRODUCT_NAME: ThousandStrong
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Bridge Brigade
+        INFOPLIST_KEY_CFBundleDisplayName: Thousand Strong
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_UIRequiresFullScreen: YES
@@ -32,27 +32,27 @@ targets:
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.action-games
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
-  NeonSurgeTests:
+  ThousandStrongTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - path: NeonSurgeTests
+      - path: ThousandStrongTests
     dependencies:
-      - target: NeonSurge
+      - target: ThousandStrong
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.rarecreatures.neonsurge.tests
+        PRODUCT_BUNDLE_IDENTIFIER: com.rarecreatures.thousandstrong.tests
         GENERATE_INFOPLIST_FILE: YES
 schemes:
-  NeonSurge:
+  ThousandStrong:
     build:
       targets:
-        NeonSurge: all
-        NeonSurgeTests: [test]
+        ThousandStrong: all
+        ThousandStrongTests: [test]
     run:
       config: Debug
     test:
       config: Debug
       gatherCoverageData: false
       targets:
-        - NeonSurgeTests
+        - ThousandStrongTests

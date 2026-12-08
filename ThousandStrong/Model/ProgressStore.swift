@@ -28,7 +28,7 @@ final class ProgressStore: ObservableObject {
     private let defaults: UserDefaults
     private let key: String
 
-    init(defaults: UserDefaults = .standard, key: String = "neonsurge.save.v1") {
+    init(defaults: UserDefaults = .standard, key: String = "thousandstrong.save.v1") {
         self.defaults = defaults
         self.key = key
         if let raw = defaults.data(forKey: key), var loaded = try? JSONDecoder().decode(SaveData.self, from: raw) {

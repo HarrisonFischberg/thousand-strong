@@ -16,10 +16,10 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "429C1701B9C82AA2D647D27A"
-               BuildableName = "NeonSurge.app"
-               BlueprintName = "NeonSurge"
-               ReferencedContainer = "container:Neon Surge.xcodeproj">
+               BlueprintIdentifier = "602E4608E828D578A805B303"
+               BuildableName = "ThousandStrong.app"
+               BlueprintName = "ThousandStrong"
+               ReferencedContainer = "container:Thousand Strong.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -30,10 +30,10 @@
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "970D23DD20A40C419E52F73F"
-               BuildableName = "NeonSurgeTests.xctest"
-               BlueprintName = "NeonSurgeTests"
-               ReferencedContainer = "container:Neon Surge.xcodeproj">
+               BlueprintIdentifier = "858203B9B414B87BBF780AFC"
+               BuildableName = "ThousandStrongTests.xctest"
+               BlueprintName = "ThousandStrongTests"
+               ReferencedContainer = "container:Thousand Strong.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -47,10 +47,10 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "429C1701B9C82AA2D647D27A"
-            BuildableName = "NeonSurge.app"
-            BlueprintName = "NeonSurge"
-            ReferencedContainer = "container:Neon Surge.xcodeproj">
+            BlueprintIdentifier = "602E4608E828D578A805B303"
+            BuildableName = "ThousandStrong.app"
+            BlueprintName = "ThousandStrong"
+            ReferencedContainer = "container:Thousand Strong.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
       <Testables>
@@ -59,10 +59,10 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "970D23DD20A40C419E52F73F"
-               BuildableName = "NeonSurgeTests.xctest"
-               BlueprintName = "NeonSurgeTests"
-               ReferencedContainer = "container:Neon Surge.xcodeproj">
+               BlueprintIdentifier = "858203B9B414B87BBF780AFC"
+               BuildableName = "ThousandStrongTests.xctest"
+               BlueprintName = "ThousandStrongTests"
+               ReferencedContainer = "container:Thousand Strong.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -83,10 +83,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "429C1701B9C82AA2D647D27A"
-            BuildableName = "NeonSurge.app"
-            BlueprintName = "NeonSurge"
-            ReferencedContainer = "container:Neon Surge.xcodeproj">
+            BlueprintIdentifier = "602E4608E828D578A805B303"
+            BuildableName = "ThousandStrong.app"
+            BlueprintName = "ThousandStrong"
+            ReferencedContainer = "container:Thousand Strong.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
       <CommandLineArguments>
@@ -102,10 +102,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "429C1701B9C82AA2D647D27A"
-            BuildableName = "NeonSurge.app"
-            BlueprintName = "NeonSurge"
-            ReferencedContainer = "container:Neon Surge.xcodeproj">
+            BlueprintIdentifier = "602E4608E828D578A805B303"
+            BuildableName = "ThousandStrong.app"
+            BlueprintName = "ThousandStrong"
+            ReferencedContainer = "container:Thousand Strong.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

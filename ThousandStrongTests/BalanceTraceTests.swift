@@ -1,9 +1,9 @@
 import XCTest
-@testable import NeonSurge
+@testable import ThousandStrong
 
 /// Balance tuning aid: plays the checkpoint levels and prints a timeline (squad, horde left,
 /// how close the horde front is, boss HP) every two seconds. Only runs on request:
-///   TEST_RUNNER_NEON_TRACE=1 xcodebuild test -only-testing:NeonSurgeTests/BalanceTraceTests ...
+///   TEST_RUNNER_THOUSAND_TRACE=1 xcodebuild test -only-testing:ThousandStrongTests/BalanceTraceTests ...
 @MainActor
 final class BalanceTraceTests: XCTestCase, GameSceneDelegate {
     private var result: RunResult?
@@ -11,11 +11,11 @@ final class BalanceTraceTests: XCTestCase, GameSceneDelegate {
     func scene(_ scene: GameScene, finished result: RunResult) { self.result = result }
 
     func testTraceCheckpoints() throws {
-        let env = ProcessInfo.processInfo.environment["NEON_TRACE"]
-        try XCTSkipUnless(env != nil, "set NEON_TRACE=1 (or a comma list of levels) to run")
+        let env = ProcessInfo.processInfo.environment["THOUSAND_TRACE"]
+        try XCTSkipUnless(env != nil, "set THOUSAND_TRACE=1 (or a comma list of levels) to run")
         let wanted = Set((env ?? "").split(separator: ",").compactMap { Int($0) })
         let levels = wanted.isEmpty ? BalanceSimTests.checkpoints.map(\.level) : wanted.sorted()
-        let hpScale = Double(ProcessInfo.processInfo.environment["NEON_TRACE_HP"] ?? "") ?? 1
+        let hpScale = Double(ProcessInfo.processInfo.environment["THOUSAND_TRACE_HP"] ?? "") ?? 1
         for n in levels {
             result = nil
             let (u, w) = BalanceCalibrationTests.progression(n)
@@ -51,7 +51,7 @@ final class BalanceTraceTests: XCTestCase, GameSceneDelegate {
 /// Balance tuning aid: for every level, finds the largest horde HP (and boss HP) multiplier the
 /// autoplay pilot still beats with the upgrades a normal campaign has by then, and prints the
 /// HP values that leave the requested margin. Slow; only runs on request:
-///   TEST_RUNNER_NEON_CALIBRATE=1 xcodebuild test -only-testing:NeonSurgeTests/BalanceCalibrationTests ...
+///   TEST_RUNNER_THOUSAND_CALIBRATE=1 xcodebuild test -only-testing:ThousandStrongTests/BalanceCalibrationTests ...
 @MainActor
 final class BalanceCalibrationTests: XCTestCase, GameSceneDelegate {
     private var result: RunResult?
@@ -101,8 +101,8 @@ final class BalanceCalibrationTests: XCTestCase, GameSceneDelegate {
     }
 
     func testCalibrate() throws {
-        let env = ProcessInfo.processInfo.environment["NEON_CALIBRATE"]
-        try XCTSkipUnless(env != nil, "set NEON_CALIBRATE=1 (or a comma list of levels) to run")
+        let env = ProcessInfo.processInfo.environment["THOUSAND_CALIBRATE"]
+        try XCTSkipUnless(env != nil, "set THOUSAND_CALIBRATE=1 (or a comma list of levels) to run")
         let wanted = Set((env ?? "").split(separator: ",").compactMap { Int($0) })
         var lines: [String] = []
         for n in 1...LevelData.count where wanted.isEmpty || wanted.contains(n) {
