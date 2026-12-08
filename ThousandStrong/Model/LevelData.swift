@@ -22,6 +22,9 @@ enum SideItem: Equatable {
     case power(PowerUp)
     case weapon(Weapon)
     case coins(Int)
+    /// Calls in an air strike when shot open. Never in the level strings: the `exp_air_strike`
+    /// flag inserts one into each power lane at spawn time (`GameScene.powerLane(for:airStrike:)`).
+    case airStrike
 
     /// Tokens: "+5", "x2", "-6", "rapid", "pulse", "$40".
     init?(token: String) {
@@ -53,7 +56,7 @@ enum SideItem: Equatable {
         case .multiply(let n): return "x\(n)"
         case .subtract(let n): return "-\(n)"
         case .coins(let n): return "+\(n)"
-        case .power, .weapon: return ""
+        case .power, .weapon, .airStrike: return ""
         }
     }
 }

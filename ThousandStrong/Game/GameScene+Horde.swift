@@ -254,8 +254,8 @@ extension GameScene {
     static let maxSplashKills = 12
     static let splashBudget = 1.2
 
-    func explodeHorde(at pt: CGPoint, radius full: CGFloat, damage: Double) {
-        guard standingWall(side: 0) == nil else { return }
+    func explodeHorde(at pt: CGPoint, radius full: CGFloat, damage: Double, fromAir: Bool = false) {
+        guard fromAir || standingWall(side: 0) == nil else { return }
         let radius = full * 0.7
         let r2 = radius * radius
         var caught = 0

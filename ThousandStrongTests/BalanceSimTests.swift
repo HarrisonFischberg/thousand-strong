@@ -71,6 +71,19 @@ final class BalanceSimTests: XCTestCase, GameSceneDelegate {
 
     func testCampaignIsWinnableWithNormalProgression() throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["THOUSAND_BALANCE"] != nil, "set THOUSAND_BALANCE=1 to run")
+        campaign(title: "BALANCE REPORT")
+    }
+
+    /// `exp_air_strike` on: the campaign must still be winnable at the checkpoints (the report
+    /// sits next to the flag-off one for the win-rate comparison).
+    func testCampaignIsWinnableWithAirStrike() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["THOUSAND_BALANCE"] != nil, "set THOUSAND_BALANCE=1 to run")
+        Experiments.set(.airStrike, true)
+        defer { Experiments.set(.airStrike, false) }
+        campaign(title: "BALANCE REPORT (air strike on)")
+    }
+
+    private func campaign(title: String) {
         let suite = "thousandstrong.balance"
         let defaults = UserDefaults(suiteName: suite)!
         defaults.removePersistentDomain(forName: suite)
@@ -93,6 +106,6 @@ final class BalanceSimTests: XCTestCase, GameSceneDelegate {
                 XCTAssertTrue(won, "level \(level) not winnable with normal progression")
             }
         }
-        print("BALANCE REPORT\n" + report.joined(separator: "\n"))
+        print(title + "\n" + report.joined(separator: "\n"))
     }
 }

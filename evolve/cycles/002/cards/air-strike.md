@@ -1,4 +1,4 @@
-# Air strike crate            Flag: exp_air_strike   Status: PLANNED   Builder: senior-builder (Opus)
+# Air strike crate            Flag: exp_air_strike   Status: READY   Builder: senior-builder (Opus)
 
 **What changes for the user:** with the flag on, each level's power lane gets one AIR STRIKE crate (inserted after its first power-up). Shooting it open calls a strike: three jet shadows sweep up the road over ~1.2 s and a line of blasts tears through the horde, killing figures in a band ahead of the squad (about 10% of what is on screen; never hits the boss for more than 5% of its HP). One heavy haptic and a boom on call-in.
 **Why (evidence):**
@@ -12,3 +12,7 @@
 **Accessibility:** "Air strike" accessibility announcement; camera shake skipped under Reduce Motion; haptic follows the Haptics setting.
 **Tests:** insertion (flag on: exactly one crate per level, flag off: none); strike kills > 0 and respects the boss cap; campaign sim with flag on.
 **Rollback:** delete branch evolve/002/air-strike.
+**Screenshots:** `shots/air-strike-off.png` (flag off, L3: rapid crate, no air strike crate), `shots/air-strike-crate.png` (flag on: olive crate with hazard bands and a red AIR STRIKE badge right after the rapid crate), `shots/air-strike-blast.png` (three jets mid-sweep over the horde with blasts under them; demo simulator, autoplay).
+**Tests:** new `AirStrikeTests` (8): one crate per level on, none off (lane identical to the level's), crate enters the lane, a strike kills ~10% of figures on screen (221 of 2190 at L3), it hits behind the standing middle gate, boss damage capped at 5% of max HP, no camera shake under Reduce Motion, announcement text "Air strike". `BalanceSimTests.testCampaignIsWinnableWithAirStrike` (opt-in). Full suite: 90 tests, 5 skipped (opt-in), 0 failures; `AllExperimentsOnTests` checkpoints pass with the flag on.
+**Balance:** opt-in campaign sim, flag off vs on: both 20/20 levels won on the first try with 3 stars (no change in win rate or clearance). Squad left mostly within noise (L05 90 -> 71, L19 92 -> 26, L03 72 -> 81); coins 0-10% lower on some levels (the crate takes a power-lane slot); level times within a few seconds. The sim does not log whether autoplay actually shot each crate open.
+**Risk:** not verified: the boom (reuses the boss-hit sound) and the haptic on a device, VoiceOver actually speaking the announcement, feel/timing on device, the neon (`-neon`) set shows the crate but no jets. Strike blasts reach the horde behind a standing middle gate (air bypasses the gate, the gate itself is untouched). The `air` level token is not parsed; the crate is only ever inserted in code by the flag.

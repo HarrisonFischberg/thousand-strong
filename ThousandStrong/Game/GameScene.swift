@@ -14,6 +14,8 @@ struct RunConfig {
     var stress = false
     /// Bonus soldiers already included in `startSquad` (retry reinforcements); shown as a banner.
     var reinforcements = 0
+    /// `exp_air_strike`: one AIR STRIKE crate in the power lane (see GameScene+AirStrike.swift).
+    var airStrike = Experiments.isOn(.airStrike)
 }
 
 struct HUDSnapshot: Equatable {
@@ -138,6 +140,9 @@ final class GameScene: SKScene {
     var powerLaneNextY: CGFloat?
     /// Reused by firing so aiming at the front ranks doesn't allocate every frame.
     var aimBuffer: [CGPoint] = []
+    /// The power lane as this run plays it (the level's list, plus the air strike crate when on).
+    lazy var powerLane: [SideItem] = Self.powerLane(for: config.level, airStrike: config.airStrike)
+    var airStrike = AirStrikeState()
     private var didSetup = false
 
     /// Pass a different `GameArt` to reskin the game; nil uses the placeholder neon set.
@@ -329,6 +334,7 @@ final class GameScene: SKScene {
         updateFiring(dt)
         rebuildBins()
         updateBullets(fdt)
+        updateAirStrike()
         updateEnemies(fdt)
         updateHorde(fdt)
         updateWalls(dt)

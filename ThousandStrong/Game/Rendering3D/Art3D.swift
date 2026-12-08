@@ -851,7 +851,7 @@ final class SideItem3D: SideItemVisual {
 
     private var hasPlate: Bool {
         switch item {
-        case .power, .weapon: return true
+        case .power, .weapon, .airStrike: return true
         default: return false
         }
     }
@@ -910,6 +910,12 @@ final class SideItem3D: SideItemVisual {
             label.isHidden = true
             hpHeight = 1.2
             hpPlate.position = SCNVector3(0, 0.6, 1.8)
+        case .airStrike:
+            content.scale = SCNVector3(2, 2, 2)
+            content.addChildNode(AirStrikeProps.crate())
+            label.isHidden = true
+            hpHeight = 1.2
+            hpPlate.position = SCNVector3(0, 0.6, 1.6)
         }
     }
 }

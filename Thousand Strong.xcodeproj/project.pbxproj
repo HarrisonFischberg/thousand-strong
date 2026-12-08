@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0DC526E174DEBF9D467705D1 /* AirStrike3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0BA80EEEF69DB224361858D /* AirStrike3D.swift */; };
 		10681725B4D1A830CE931DA6 /* DragHintTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E73C0E51D20024F2954C513E /* DragHintTests.swift */; };
 		128DD7598AEC8A41DB02E85F /* DragHintView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EB6EB7D98237F69BC0E533C /* DragHintView.swift */; };
 		13EF86D4E4728C3656C3778D /* skin_brute.png in Resources */ = {isa = PBXBuildFile; fileRef = CF629B549714B3A473AA690A /* skin_brute.png */; };
@@ -22,6 +23,7 @@
 		33035E84B9274F926ACB5014 /* skin_zombie.png in Resources */ = {isa = PBXBuildFile; fileRef = 4ED770231862386846773E98 /* skin_zombie.png */; };
 		33A794BE4CAB0208870F6266 /* Entities.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4700F5EE2929ABC4AEDC7EC /* Entities.swift */; };
 		33B2A68EFC089FB4D57324EC /* Art3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33AE7A945EC70ACDA1FC7541 /* Art3D.swift */; };
+		3529C52AE180B65777ED223D /* GameScene+AirStrike.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1158C539663614DAA81B1BC /* GameScene+AirStrike.swift */; };
 		37402347D6E32267360486E9 /* asphalt.png in Resources */ = {isa = PBXBuildFile; fileRef = 0AA353DC863173840BCE448B /* asphalt.png */; };
 		3EE2C26920804A95C9BDD6D2 /* Textures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E045958A4A74AA4B99B5D42 /* Textures.swift */; };
 		3EEE20E428C5147B7E1191ED /* ReinforcementsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7BB162202C67B79596522A8 /* ReinforcementsTests.swift */; };
@@ -31,6 +33,7 @@
 		4EFA2943E5476F3A04215026 /* soldier_shoot.pose in Resources */ = {isa = PBXBuildFile; fileRef = 6D29CD050BF5A4A001C6235C /* soldier_shoot.pose */; };
 		51AF39108B01571963C83758 /* ThousandStrongApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B0EE17B936501198D717E71 /* ThousandStrongApp.swift */; };
 		56F4F1C310192E52DD385A19 /* Horde3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2CE1E1F235E75460AA5BA51 /* Horde3D.swift */; };
+		579526A1B0F1B47DA7C0C48C /* AirStrikeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2B7A552507F604F0EFC89C3 /* AirStrikeTests.swift */; };
 		5A675C2B4B9C3C06311A2FF8 /* soldier_run.pose in Resources */ = {isa = PBXBuildFile; fileRef = 28116A7E66B272CE89E0E9E9 /* soldier_run.pose */; };
 		5A7EFF0C64A310752C589483 /* zombie_death.pose in Resources */ = {isa = PBXBuildFile; fileRef = D1F1C6F932D34E6D85450291 /* zombie_death.pose */; };
 		5DA3DBEC4E9EF8EB94535922 /* AllExperimentsOnTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E94A6874ECF5C3600B203000 /* AllExperimentsOnTests.swift */; };
@@ -139,6 +142,7 @@
 		9B730B93B6D134E3F9319BE8 /* BalanceSimTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BalanceSimTests.swift; sourceTree = "<group>"; };
 		9B7B70F2D0912CF6FB5B2B15 /* metal.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = metal.png; sourceTree = "<group>"; };
 		A02BF865F88EA1DE0486089C /* GameArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameArt.swift; sourceTree = "<group>"; };
+		A1158C539663614DAA81B1BC /* GameScene+AirStrike.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+AirStrike.swift"; sourceTree = "<group>"; };
 		A495D1A3D6425B3BAF7B0FB5 /* Overlay3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Overlay3D.swift; sourceTree = "<group>"; };
 		A517F6409496572A98D1A530 /* GameScene+Autoplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Autoplay.swift"; sourceTree = "<group>"; };
 		A708396D73FCBF54AD85A942 /* Upgrades.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Upgrades.swift; sourceTree = "<group>"; };
@@ -164,6 +168,8 @@
 		E94A6874ECF5C3600B203000 /* AllExperimentsOnTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AllExperimentsOnTests.swift; sourceTree = "<group>"; };
 		EC4ABC0DB1C4E3A2087EB18E /* GameScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameScene.swift; sourceTree = "<group>"; };
 		EE74723758B15F6A659F481B /* GameScene+Combat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Combat.swift"; sourceTree = "<group>"; };
+		F0BA80EEEF69DB224361858D /* AirStrike3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirStrike3D.swift; sourceTree = "<group>"; };
+		F2B7A552507F604F0EFC89C3 /* AirStrikeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirStrikeTests.swift; sourceTree = "<group>"; };
 		F2CE1E1F235E75460AA5BA51 /* Horde3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Horde3D.swift; sourceTree = "<group>"; };
 		F63391BBD3C17DAD9F70EDA0 /* stone.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = stone.png; sourceTree = "<group>"; };
 		F64056CA0ADB23E978D8E0B3 /* NeonEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeonEnvironment.swift; sourceTree = "<group>"; };
@@ -291,6 +297,7 @@
 			children = (
 				C4700F5EE2929ABC4AEDC7EC /* Entities.swift */,
 				EC4ABC0DB1C4E3A2087EB18E /* GameScene.swift */,
+				A1158C539663614DAA81B1BC /* GameScene+AirStrike.swift */,
 				A517F6409496572A98D1A530 /* GameScene+Autoplay.swift */,
 				483C37A876F698519EF96D7E /* GameScene+Boss.swift */,
 				EE74723758B15F6A659F481B /* GameScene+Combat.swift */,
@@ -322,6 +329,7 @@
 		EBBD5A3818D66D9B155B63E8 /* Rendering3D */ = {
 			isa = PBXGroup;
 			children = (
+				F0BA80EEEF69DB224361858D /* AirStrike3D.swift */,
 				33AE7A945EC70ACDA1FC7541 /* Art3D.swift */,
 				F2CE1E1F235E75460AA5BA51 /* Horde3D.swift */,
 				A495D1A3D6425B3BAF7B0FB5 /* Overlay3D.swift */,
@@ -334,6 +342,7 @@
 		FE891949D49B5B6BF875FF2A /* ThousandStrongTests */ = {
 			isa = PBXGroup;
 			children = (
+				F2B7A552507F604F0EFC89C3 /* AirStrikeTests.swift */,
 				E94A6874ECF5C3600B203000 /* AllExperimentsOnTests.swift */,
 				9B730B93B6D134E3F9319BE8 /* BalanceSimTests.swift */,
 				4EAF72DF9E90DB73A2BFD74D /* BalanceTraceTests.swift */,
@@ -464,6 +473,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0DC526E174DEBF9D467705D1 /* AirStrike3D.swift in Sources */,
 				33B2A68EFC089FB4D57324EC /* Art3D.swift in Sources */,
 				C887C55C79E27AF38E3FCE4F /* Audio.swift in Sources */,
 				1EBFA933454653EE877BD4DD /* CreditsView.swift in Sources */,
@@ -473,6 +483,7 @@
 				B71FCD6EE35116C2EF0C8E0E /* Game3DView.swift in Sources */,
 				D8063574616E8AEF89CF0C85 /* GameArt.swift in Sources */,
 				B4CC6F586B7BD6877DE8F7DB /* GameContainerView.swift in Sources */,
+				3529C52AE180B65777ED223D /* GameScene+AirStrike.swift in Sources */,
 				677E57660DDAD73E413BCC6A /* GameScene+Autoplay.swift in Sources */,
 				9AFA057A9FE27A2D42B6DA16 /* GameScene+Boss.swift in Sources */,
 				FACE785BC767E952BCA09C6F /* GameScene+Combat.swift in Sources */,
@@ -511,6 +522,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				579526A1B0F1B47DA7C0C48C /* AirStrikeTests.swift in Sources */,
 				5DA3DBEC4E9EF8EB94535922 /* AllExperimentsOnTests.swift in Sources */,
 				E7D198F8468E08BEE8F6AFE0 /* BalanceSimTests.swift in Sources */,
 				B8F49DDEC0241915630BB063 /* BalanceTraceTests.swift in Sources */,
