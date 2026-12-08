@@ -1,0 +1,63 @@
+import Foundation
+import SwiftUI
+
+/// One case per App Evolve iteration. Each flag is OFF for App Store users no matter what;
+/// test builds (Debug or TestFlight) can turn flags on from Settings (long-press the version row)
+/// or with the launch argument `-evolve_all YES`.
+enum Experiment: String, CaseIterable, Identifiable {
+    case placeholder = "exp_placeholder"
+
+    var id: String { rawValue }
+    var title: String { rawValue }
+}
+
+enum Experiments {
+    /// A separate suite so clearing overrides can never touch the player's save.
+    private static let store = UserDefaults(suiteName: "evolve.experiments")!
+
+    static var canOverride: Bool {
+        #if DEBUG
+        true
+        #else
+        Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
+        #endif
+    }
+
+    private static let allFromLaunch = ProcessInfo.processInfo.arguments.contains("-evolve_all")
+
+    static func isOn(_ e: Experiment) -> Bool {
+        guard canOverride else { return false }
+        if allFromLaunch { return true }
+        return store.bool(forKey: e.rawValue)
+    }
+
+    static func set(_ e: Experiment, _ on: Bool) { store.set(on, forKey: e.rawValue) }
+    static func setAll(_ on: Bool) { Experiment.allCases.forEach { set($0, on) } }
+}
+
+/// Hidden screen for test builds only.
+struct ExperimentsView: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var refresh = 0
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    ForEach(Experiment.allCases) { e in
+                        Toggle(e.title, isOn: Binding(get: { _ = refresh; return Experiments.isOn(e) },
+                                                      set: { Experiments.set(e, $0); refresh += 1 }))
+                    }
+                } footer: {
+                    Text("Changes apply to the next level you start.")
+                }
+                Section {
+                    Button("Turn all ON") { Experiments.setAll(true); refresh += 1 }
+                    Button("Reset", role: .destructive) { Experiments.setAll(false); refresh += 1 }
+                }
+            }
+            .navigationTitle("Experiments")
+            .toolbar { Button("Done") { dismiss() } }
+        }
+    }
+}

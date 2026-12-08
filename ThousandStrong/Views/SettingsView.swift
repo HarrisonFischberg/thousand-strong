@@ -5,6 +5,7 @@ struct SettingsView: View {
     @EnvironmentObject private var router: AppRouter
     @Environment(\.dismiss) private var dismiss
     @State private var showCredits = false
+    @State private var showExperiments = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -46,12 +47,26 @@ struct SettingsView: View {
                     .buttonStyle(NeonButtonStyle(color: .neonRed))
                     .padding(.top, 20)
                     .accessibilityHint("Clears levels, stars, coins and upgrades. You can undo for a few seconds.")
+
+                    if Experiments.canOverride {
+                        Text("Version \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?")")
+                            .font(.neon(.footnote, weight: .medium))
+                            .foregroundStyle(.white.opacity(0.5))
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .contentShape(Rectangle())
+                            .onLongPressGesture { showExperiments = true }
+                            .accessibilityAddTraits(.isButton)
+                            .accessibilityHint("Test builds: opens Experiments")
+                            .accessibilityAction { showExperiments = true }
+                            .padding(.top, 12)
+                    }
                 }
                 .padding(.horizontal, 20)
             }
         }
         .background(NeonBackdrop())
         .sheet(isPresented: $showCredits) { CreditsView() }
+        .sheet(isPresented: $showExperiments) { ExperimentsView() }
         .presentationDetents([.medium, .large])
         .presentationBackground(Color.night)
     }
