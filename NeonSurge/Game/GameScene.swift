@@ -180,6 +180,7 @@ final class GameScene: SKScene {
         didSetup = true
         buildNodes()
         relayout()
+        easedSquadLimit = squadLimit      // a big starting squad is never past the edge on frame one
     }
 
     /// Horizontal drag in screen points (used when touches come from SwiftUI, not SpriteKit).

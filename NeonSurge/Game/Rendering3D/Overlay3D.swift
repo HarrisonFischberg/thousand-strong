@@ -337,6 +337,7 @@ final class Banner3D: BannerVisual {
     /// Invisible box over the ribbon and its crest: what floating text keeps clear of (a
     /// text-free stand-in, so measuring it never rebuilds the banner's labels).
     let zone = SKSpriteNode(color: .clear, size: .zero)
+    static let overlayZ: CGFloat = 90
     private let ribbon = SKShapeNode()
     private let tails = [SKShapeNode(), SKShapeNode()]
     private let title = SKLabelNode()
@@ -350,7 +351,7 @@ final class Banner3D: BannerVisual {
 
     init(overlay: SKScene) {
         root.isHidden = true
-        root.zPosition = 90
+        root.zPosition = Self.overlayZ
         overlay.addChild(root)
         for crest in [defeatCrest, victoryCrown] {
             crest.isHidden = true

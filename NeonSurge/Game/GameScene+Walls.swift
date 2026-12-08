@@ -16,8 +16,9 @@ final class Gate {
     var alive = false
     var builds = 0
     var rebuildAt: Double?
-    /// `GameScene.elapsed` when a bullet last hit this segment.
-    var lastHitAt = -Double.infinity
+    /// Recent damage in short buckets (`GameScene.elapsed`, HP), so the boss can tell a squad
+    /// really shooting the gate from a stray graze.
+    private var recentHits: [(at: Double, damage: Double)] = []
 
     init(visual: GateVisual, side: CGFloat) {
         self.visual = visual
@@ -25,6 +26,20 @@ final class Gate {
     }
 
     var isMiddle: Bool { side == 0 }
+
+    func recordHit(_ damage: Double, at now: Double) {
+        if let last = recentHits.last, now - last.at < 0.25 {
+            recentHits[recentHits.count - 1].damage += damage
+        } else {
+            recentHits.append((now, damage))
+        }
+        recentHits.removeAll { now - $0.at > 5 }
+    }
+
+    /// HP of damage taken in the last `window` seconds.
+    func damage(inLast window: Double, now: Double) -> Double {
+        recentHits.reduce(0) { now - $1.at < window ? $0 + $1.damage : $0 }
+    }
 }
 
 extension GameScene {
@@ -116,8 +131,9 @@ extension GameScene {
         let wx = p.wx(screenX: b.x, y: b.y)
         let side: CGFloat = abs(wx) > Perspective.laneEdge - 0.02 ? (wx < 0 ? -1 : 1) : 0
         guard let g = standingWall(side: side) else { return false }
-        g.hp -= b.damage * (b.splash > 0 ? 2 : 1)
-        g.lastHitAt = elapsed
+        let dealt = b.damage * (b.splash > 0 ? 2 : 1)
+        g.hp -= dealt
+        g.recordHit(dealt, at: elapsed)
         if Int.random(in: 0..<2) == 0 {
             emitSparks(at: CGPoint(x: b.x, y: y), count: 3, tone: .reward, speed: 130)
         }

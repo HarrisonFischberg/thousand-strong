@@ -1193,6 +1193,9 @@ final class Gate3D: GateVisual {
     /// spot's projection each frame, so hit sparks flying up in front of the wall can't cover them.
     private let number = SCNNode()
     private let numberLabel = SKLabelNode()
+    /// Overlay depth of the numerals: over the 3D scene (and its hit particles), under floating
+    /// text, the boss bar, banners and the hit flash.
+    static let numeralZ: CGFloat = 20
     private var numberSize = CGSize(width: 1, height: 1)
     private var textSize = CGSize(width: 1, height: 1)
     private weak var art: Art3D?
@@ -1210,7 +1213,7 @@ final class Gate3D: GateVisual {
         art.scene.rootNode.addChildNode(root)
         numberLabel.isHidden = true
         numberLabel.verticalAlignmentMode = .center
-        numberLabel.zPosition = 20      // under floating text and the boss bar
+        numberLabel.zPosition = Self.numeralZ
         art.overlay.addChild(numberLabel)
     }
 
@@ -1265,7 +1268,7 @@ final class Gate3D: GateVisual {
     /// and the plate's rise when the wall is rebuilt).
     func placeLabels() {
         guard let art, !root.isHidden else { numberLabel.isHidden = true; return }
-        let t = number.presentation.simdWorldTransform
+        let t = number.simdWorldTransform
         func screen(_ x: CGFloat, _ y: CGFloat) -> CGPoint? {
             let p = t * SIMD4<Float>(Float(x), Float(y), 0, 1)
             return art.projector.overlayPoint(SCNVector3(p.x, p.y, p.z))

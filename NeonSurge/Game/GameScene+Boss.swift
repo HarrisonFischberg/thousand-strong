@@ -37,6 +37,8 @@ final class BossState {
     /// past `GameScene.bossGateGrace` it attacks over the gate.
     var heldTime = 0.0
     var warnedOverGate = false
+    /// `GameScene.elapsed` when the "break the gate" warning last went up.
+    var warnedAt = -Double.infinity
 
     init(kind: BossKind, hp: Double, visual: BossVisual, y: CGFloat, targetY: CGFloat, minY: CGFloat) {
         self.kind = kind
@@ -53,9 +55,17 @@ extension GameScene {
     /// Seconds the boss waits behind a standing middle gate before it attacks over it, so a squad
     /// parked in a side lane can't farm the tiles forever.
     static let bossGateGrace = 8.0
-    /// The gate counts as under fire for this long after a bullet hits it: the grace clock
-    /// pauses, and a boss already attacking over the gate stops until it has stalled again.
+    /// The gate counts as under fire when it took at least `bossGateFireShare` of its max HP in
+    /// the last `bossGateFireWindow` seconds: the grace clock pauses (it never rewinds), and a
+    /// boss already attacking over the gate stops until it has stalled again.
     static let bossGateFireWindow = 1.5
+    /// 1% of the gate's max HP per window means it would fall within 150 s at that rate. Measured
+    /// in the headless sim: squads that really attack the middle gate take 2% (a 6-soldier squad
+    /// at L5) to 40% (a 300-soldier squad at normal damage) of it per window; a lone edge soldier
+    /// grazing it at about 1 damage a hit takes about 0.1% (the 21-minute stall on L10).
+    static let bossGateFireShare = 0.01
+    /// Attacks over the gate start (or resume) only this long after the warning goes up.
+    static let bossGateWarnLead = 1.5
     /// How long before that the "break the gate" warning goes up.
     static let bossGateWarning = 2.5
     /// Most boss minions waiting behind the standing gate; summoning pauses at the cap.
@@ -119,25 +129,24 @@ extension GameScene {
         updateBeams(b, dt)
         guard b.entered, finishAt == nil else { return }
         if let gate = standingWall(side: 0) {
-            if elapsed - gate.lastHitAt < Self.bossGateFireWindow {
-                // Under fire the boss isn't stalling: attacks it had started over the gate stop,
-                // and the warning can show again if the squad lets up.
-                if b.heldTime >= Self.bossGateGrace {
-                    b.heldTime = 0
-                    b.warnedOverGate = false
-                }
+            let underFire = gate.damage(inLast: Self.bossGateFireWindow, now: elapsed) >= Self.bossGateFireShare * gate.maxHP
+            if underFire {
+                // Real fire pauses the clock where it is (no rewind to cheat with); attacks it had
+                // started stop, and the warning goes up again before they can resume.
+                if b.heldTime >= Self.bossGateGrace - Self.bossGateWarning { b.warnedOverGate = false }
             } else {
                 b.heldTime += dt
+                if !b.warnedOverGate, b.heldTime >= Self.bossGateGrace - Self.bossGateWarning {
+                    // Telegraph: the boss roars and the banner tells the player what to do.
+                    b.warnedOverGate = true
+                    b.warnedAt = elapsed
+                    showBanner(text: "BREAK THE GATE!", subtitle: "\(b.kind.displayName.uppercased()) ATTACKS OVER IT",
+                               tone: .danger, arrows: false, duration: Self.bossGateWarning)
+                    slam(b)
+                    AudioManager.shared.play(.warning)
+                }
             }
-            if !b.warnedOverGate, b.heldTime >= Self.bossGateGrace - Self.bossGateWarning {
-                // Telegraph: the boss roars and the banner tells the player what to do.
-                b.warnedOverGate = true
-                showBanner(text: "BREAK THE GATE!", subtitle: "\(b.kind.displayName.uppercased()) ATTACKS OVER IT",
-                           tone: .danger, arrows: false, duration: Self.bossGateWarning)
-                slam(b)
-                AudioManager.shared.play(.warning)
-            }
-            if b.heldTime < Self.bossGateGrace {
+            if b.heldTime < Self.bossGateGrace || !b.warnedOverGate || elapsed - b.warnedAt < Self.bossGateWarnLead {
                 // Behind a standing gate the boss can't be hurt, and for a while it doesn't attack
                 // over it either; summoners still rally minions, which wait behind the gate.
                 b.attackTimer -= dt
