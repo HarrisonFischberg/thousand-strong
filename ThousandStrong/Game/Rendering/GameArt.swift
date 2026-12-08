@@ -137,6 +137,12 @@ protocol SideItemVisual: AnyObject {
     func configure(item: SideItem)
     /// Called every frame; laneWidth is the lane's screen width at the item's depth.
     func update(hp: Double, maxHP: Double, laneWidth: CGFloat, depthScale: CGFloat)
+    /// A harmful tile the squad is about to run into (hazard-telegraph experiment). `time` drives the pulse.
+    func setWarning(_ on: Bool, time: Double, steady: Bool)
+}
+
+extension SideItemVisual {
+    func setWarning(_ on: Bool, time: Double, steady: Bool) {}
 }
 
 @MainActor

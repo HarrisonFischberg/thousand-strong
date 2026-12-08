@@ -39,6 +39,7 @@
 		6B33B5FBD77C7DEE2248D529 /* stone_wall.png in Resources */ = {isa = PBXBuildFile; fileRef = 189C74ED958FB646A7E4D5DE /* stone_wall.png */; };
 		6BA826368A2122CC97EA4C1B /* dragon_fly.pose in Resources */ = {isa = PBXBuildFile; fileRef = 119FE83D38A04F299AA4FE27 /* dragon_fly.pose */; };
 		7239B1CB624F7FA759774F7C /* World3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAB3002F812767806EA6AD46 /* World3D.swift */; };
+		73468F11723972E0B35FC6C2 /* HazardTelegraphTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EDF676A82F03CC149532B50 /* HazardTelegraphTests.swift */; };
 		783EC4C0B7573C4830B027F9 /* Overlay3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A495D1A3D6425B3BAF7B0FB5 /* Overlay3D.swift */; };
 		7D562CAC7E6119409B062BD1 /* skin_rocketeer.png in Resources */ = {isa = PBXBuildFile; fileRef = 36CA36B252BBDDA4D01C074E /* skin_rocketeer.png */; };
 		7E5FBD99A8ED73919FFADBA8 /* NeonArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E0250DB76C1AEE6C404EF53 /* NeonArt.swift */; };
@@ -98,6 +99,7 @@
 		077ED826612E4E75D2D67882 /* skin_knight.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = skin_knight.png; sourceTree = "<group>"; };
 		0AA353DC863173840BCE448B /* asphalt.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = asphalt.png; sourceTree = "<group>"; };
 		0E98C362AA2B7A1B953075C6 /* CrowdSoundsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrowdSoundsTests.swift; sourceTree = "<group>"; };
+		0EDF676A82F03CC149532B50 /* HazardTelegraphTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HazardTelegraphTests.swift; sourceTree = "<group>"; };
 		119FE83D38A04F299AA4FE27 /* dragon_fly.pose */ = {isa = PBXFileReference; path = dragon_fly.pose; sourceTree = "<group>"; };
 		189C74ED958FB646A7E4D5DE /* stone_wall.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = stone_wall.png; sourceTree = "<group>"; };
 		28116A7E66B272CE89E0E9E9 /* soldier_run.pose */ = {isa = PBXFileReference; path = soldier_run.pose; sourceTree = "<group>"; };
@@ -340,6 +342,7 @@
 				0E98C362AA2B7A1B953075C6 /* CrowdSoundsTests.swift */,
 				E73C0E51D20024F2954C513E /* DragHintTests.swift */,
 				6E819917AB600402210986AE /* ExperimentsTests.swift */,
+				0EDF676A82F03CC149532B50 /* HazardTelegraphTests.swift */,
 				4E0E97E4A395385D76011404 /* LevelDataTests.swift */,
 				FC85A8AD40803F015F64BFB4 /* NearMissTests.swift */,
 				DC14AFB5DF54315EAF8F7950 /* ProgressTests.swift */,
@@ -517,6 +520,7 @@
 				B436FFEF06B537AE07ABB3A6 /* CrowdSoundsTests.swift in Sources */,
 				10681725B4D1A830CE931DA6 /* DragHintTests.swift in Sources */,
 				B7E315EDB3D232981E03E5A7 /* ExperimentsTests.swift in Sources */,
+				73468F11723972E0B35FC6C2 /* HazardTelegraphTests.swift in Sources */,
 				E31A7E489A431D74F1C430B4 /* LevelDataTests.swift in Sources */,
 				83E1F14516FD71DE678BC949 /* NearMissTests.swift in Sources */,
 				F6C3D1146809C8E46DF88E94 /* ProgressTests.swift in Sources */,
