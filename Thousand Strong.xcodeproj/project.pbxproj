@@ -33,6 +33,7 @@
 		56F4F1C310192E52DD385A19 /* Horde3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2CE1E1F235E75460AA5BA51 /* Horde3D.swift */; };
 		5A675C2B4B9C3C06311A2FF8 /* soldier_run.pose in Resources */ = {isa = PBXBuildFile; fileRef = 28116A7E66B272CE89E0E9E9 /* soldier_run.pose */; };
 		5A7EFF0C64A310752C589483 /* zombie_death.pose in Resources */ = {isa = PBXBuildFile; fileRef = D1F1C6F932D34E6D85450291 /* zombie_death.pose */; };
+		5DA3DBEC4E9EF8EB94535922 /* AllExperimentsOnTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E94A6874ECF5C3600B203000 /* AllExperimentsOnTests.swift */; };
 		645F42855FFEEAB9671CD84A /* GameScene+Spawning.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77AF431B7F9261618ED3C409 /* GameScene+Spawning.swift */; };
 		677E57660DDAD73E413BCC6A /* GameScene+Autoplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = A517F6409496572A98D1A530 /* GameScene+Autoplay.swift */; };
 		6B33B5FBD77C7DEE2248D529 /* stone_wall.png in Resources */ = {isa = PBXBuildFile; fileRef = 189C74ED958FB646A7E4D5DE /* stone_wall.png */; };
@@ -160,6 +161,7 @@
 		E5CB9BAD5B040C1687A3DCF9 /* Perspective.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Perspective.swift; sourceTree = "<group>"; };
 		E73C0E51D20024F2954C513E /* DragHintTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DragHintTests.swift; sourceTree = "<group>"; };
 		E83D7475D62EB507E1D63755 /* colossus_punch.pose */ = {isa = PBXFileReference; path = colossus_punch.pose; sourceTree = "<group>"; };
+		E94A6874ECF5C3600B203000 /* AllExperimentsOnTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AllExperimentsOnTests.swift; sourceTree = "<group>"; };
 		EC4ABC0DB1C4E3A2087EB18E /* GameScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameScene.swift; sourceTree = "<group>"; };
 		EE74723758B15F6A659F481B /* GameScene+Combat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Combat.swift"; sourceTree = "<group>"; };
 		F2CE1E1F235E75460AA5BA51 /* Horde3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Horde3D.swift; sourceTree = "<group>"; };
@@ -332,6 +334,7 @@
 		FE891949D49B5B6BF875FF2A /* ThousandStrongTests */ = {
 			isa = PBXGroup;
 			children = (
+				E94A6874ECF5C3600B203000 /* AllExperimentsOnTests.swift */,
 				9B730B93B6D134E3F9319BE8 /* BalanceSimTests.swift */,
 				4EAF72DF9E90DB73A2BFD74D /* BalanceTraceTests.swift */,
 				0E98C362AA2B7A1B953075C6 /* CrowdSoundsTests.swift */,
@@ -508,6 +511,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5DA3DBEC4E9EF8EB94535922 /* AllExperimentsOnTests.swift in Sources */,
 				E7D198F8468E08BEE8F6AFE0 /* BalanceSimTests.swift in Sources */,
 				B8F49DDEC0241915630BB063 /* BalanceTraceTests.swift in Sources */,
 				B436FFEF06B537AE07ABB3A6 /* CrowdSoundsTests.swift in Sources */,

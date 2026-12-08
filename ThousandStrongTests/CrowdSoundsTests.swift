@@ -47,7 +47,9 @@ final class CrowdSoundsTests: XCTestCase {
 
     /// Opt-in: SOUND_DUMP_DIR=/some/dir writes each synthesized sound as a .wav so it can be listened to or plotted.
     func testDumpSoundsWhenAsked() throws {
-        let dir = try XCTUnwrap(ProcessInfo.processInfo.environment["SOUND_DUMP_DIR"], "set SOUND_DUMP_DIR to run")
+        let env = ProcessInfo.processInfo.environment["SOUND_DUMP_DIR"]
+        try XCTSkipUnless(env != nil, "set SOUND_DUMP_DIR to run")
+        let dir = try XCTUnwrap(env)
         let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)!
         for sfx in SFX.allCases {
             let buf = try XCTUnwrap(Synth.buffer(for: sfx, format: format))
