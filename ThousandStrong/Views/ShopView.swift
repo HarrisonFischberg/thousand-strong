@@ -70,9 +70,18 @@ struct ShopView: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text(kind.title).font(.neon(.headline)).foregroundStyle(.white)
-                Text(kind.effectDescription(level: level))
-                    .font(.neon(.caption, weight: .medium))
-                    .foregroundStyle(.white.opacity(0.7))
+                if Experiments.isOn(.upgradePreview), level < UpgradeKind.maxLevel {
+                    (Text(kind.previewValue(level: level)).foregroundStyle(.white.opacity(0.7))
+                     + Text(" → ").foregroundStyle(.white.opacity(0.5))
+                     + Text(kind.previewValue(level: level + 1)).foregroundStyle(Color.neonGold).fontWeight(.heavy)
+                     + Text(" \(kind.previewNoun)").foregroundStyle(.white.opacity(0.7)))
+                        .font(.neon(.caption, weight: .medium))
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Text(kind.effectDescription(level: level))
+                        .font(.neon(.caption, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.7))
+                }
                 HStack(spacing: 3) {
                     ForEach(0..<UpgradeKind.maxLevel, id: \.self) { i in
                         Capsule().fill(i < level ? Color.neonCyan : Color.white.opacity(0.15))
@@ -93,7 +102,12 @@ struct ShopView: View {
                     .background(Capsule().fill(affordable ? Color.neonGold : Color.white.opacity(0.08)))
             }
             .disabled(!affordable)
-            .accessibilityLabel(cost.map { "Upgrade \(kind.title) for \($0) coins" } ?? "\(kind.title) maxed")
+            .accessibilityLabel(cost.map { c in
+                if Experiments.isOn(.upgradePreview) {
+                    return "Upgrade \(kind.title) for \(c) coins, from \(kind.previewValue(level: level)) to \(kind.previewValue(level: level + 1)) \(kind.previewNoun)"
+                }
+                return "Upgrade \(kind.title) for \(c) coins"
+            } ?? "\(kind.title) maxed")
         }
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 14).fill(Color.panel))

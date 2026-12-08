@@ -58,6 +58,7 @@
 		C858DD505424336D150A153A /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC8F58B01B34B438F02C5AF8 /* Theme.swift */; };
 		C887C55C79E27AF38E3FCE4F /* Audio.swift in Sources */ = {isa = PBXBuildFile; fileRef = B96150810F0D3DB1AD18944C /* Audio.swift */; };
 		CA78F4F74BF6F802316D8DCB /* colossus_punch.pose in Resources */ = {isa = PBXBuildFile; fileRef = E83D7475D62EB507E1D63755 /* colossus_punch.pose */; };
+		D31A56C83A65B8F279363DDC /* UpgradePreviewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86BDB937CFC7582F09CD0060 /* UpgradePreviewTests.swift */; };
 		D6856DBEFD8E93A4EB2F5481 /* ResultsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 787DB7CFBC7AF29AFB2EDCE4 /* ResultsView.swift */; };
 		D8063574616E8AEF89CF0C85 /* GameArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = A02BF865F88EA1DE0486089C /* GameArt.swift */; };
 		DB3A46D2713A75930495525B /* PoseLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9411F6A3EEE607F906B9D16F /* PoseLibrary.swift */; };
@@ -122,6 +123,7 @@
 		7F443A50FF033298709E374E /* Haptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Haptics.swift; sourceTree = "<group>"; };
 		851257D867EE26DF4B7F2466 /* ThousandStrong.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ThousandStrong.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		86A6024600A98F385E6BC1C1 /* crate_wood.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = crate_wood.png; sourceTree = "<group>"; };
+		86BDB937CFC7582F09CD0060 /* UpgradePreviewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpgradePreviewTests.swift; sourceTree = "<group>"; };
 		870F2600235EC6DF1D302D8A /* TitleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TitleView.swift; sourceTree = "<group>"; };
 		8D917612338A32841F76CFD2 /* skin_ogre.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = skin_ogre.png; sourceTree = "<group>"; };
 		9411F6A3EEE607F906B9D16F /* PoseLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseLibrary.swift; sourceTree = "<group>"; };
@@ -322,6 +324,7 @@
 				4E0E97E4A395385D76011404 /* LevelDataTests.swift */,
 				DC14AFB5DF54315EAF8F7950 /* ProgressTests.swift */,
 				B3D3211E283B42818A7585F7 /* SideLaneTests.swift */,
+				86BDB937CFC7582F09CD0060 /* UpgradePreviewTests.swift */,
 				6DF1B150A366A190583575C0 /* WallAndCameraTests.swift */,
 			);
 			path = ThousandStrongTests;
@@ -491,6 +494,7 @@
 				E31A7E489A431D74F1C430B4 /* LevelDataTests.swift in Sources */,
 				F6C3D1146809C8E46DF88E94 /* ProgressTests.swift in Sources */,
 				E0E69BDD732B1E59D5429E81 /* SideLaneTests.swift in Sources */,
+				D31A56C83A65B8F279363DDC /* UpgradePreviewTests.swift in Sources */,
 				20777ADFCE37A39BBCA6215E /* WallAndCameraTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

@@ -59,6 +59,32 @@ enum UpgradeKind: String, CaseIterable, Codable, Identifiable {
     }
 }
 
+extension UpgradeKind {
+    /// Short value at `level` and what it measures, for the shop's "now -> next" preview.
+    func previewValue(level: Int) -> String {
+        func pct(_ factor: Double) -> String { "+\(Int(((factor - 1) * 100).rounded()))%" }
+        switch self {
+        case .fireRate: return pct(UpgradeEffects.fireRate(level))
+        case .damage: return pct(UpgradeEffects.damage(level))
+        case .startSquad: return "\(UpgradeEffects.startSquad(level))"
+        case .unitHP: return String(format: "%.3g", UpgradeEffects.unitHP(level))
+        case .coinBonus: return pct(UpgradeEffects.coinBonus(level))
+        case .powerDuration: return String(format: "%.3g", UpgradeEffects.powerDuration(level)) + "s"
+        }
+    }
+
+    var previewNoun: String {
+        switch self {
+        case .fireRate: return "fire rate"
+        case .damage: return "damage"
+        case .startSquad: return "starting units"
+        case .unitHP: return "hits per unit"
+        case .coinBonus: return "coins"
+        case .powerDuration: return "power-ups"
+        }
+    }
+}
+
 enum UpgradeEffects {
     static func fireRate(_ level: Int) -> Double { 1 + 0.12 * Double(level) }
     static func damage(_ level: Int) -> Double { 1 + 0.2 * Double(level) }
