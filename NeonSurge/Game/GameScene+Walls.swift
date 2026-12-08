@@ -98,7 +98,10 @@ extension GameScene {
         g.rebuildAt = nil
         if g.isMiddle, let b = boss {
             b.heldTime = 0
+            b.gateTime = 0
+            b.lastFireAt = -.infinity
             b.warnedOverGate = false
+            b.warnSlammed = false
         }
         g.visual.rebuild()
     }

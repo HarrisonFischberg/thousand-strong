@@ -39,6 +39,16 @@ final class BossState {
     var warnedOverGate = false
     /// `GameScene.elapsed` when the "break the gate" warning last went up.
     var warnedAt = -Double.infinity
+    /// Game seconds it has stood behind the standing middle gate, fire or not; at
+    /// `GameScene.bossGateHardCap` it attacks over the gate regardless.
+    var gateTime = 0.0
+    /// `GameScene.elapsed` of the last frame the gate counted as taking real fire.
+    var lastFireAt = -Double.infinity
+    /// The warning's slam and shake play once per stretch; later warnings are banner and sound only.
+    var warnSlammed = false
+    /// Times the "break the gate" banner went up / the warning slammed (what the tests count).
+    var gateBanners = 0
+    var gateSlams = 0
 
     init(kind: BossKind, hp: Double, visual: BossVisual, y: CGFloat, targetY: CGFloat, minY: CGFloat) {
         self.kind = kind
@@ -66,6 +76,11 @@ extension GameScene {
     static let bossGateFireShare = 0.01
     /// Attacks over the gate start (or resume) only this long after the warning goes up.
     static let bossGateWarnLead = 1.5
+    /// Fire has to stay below `bossGateFireShare` this long before the gate counts as quiet again,
+    /// so a squad hovering around the threshold doesn't flip the warning on and off.
+    static let bossGateFireRelease = 1.0
+    /// Total game seconds the boss waits behind a standing gate; fire can't stall it past this.
+    static let bossGateHardCap = 30.0
     /// How long before that the "break the gate" warning goes up.
     static let bossGateWarning = 2.5
     /// Most boss minions waiting behind the standing gate; summoning pauses at the cap.
@@ -88,6 +103,17 @@ extension GameScene {
         boss = b
         showBanner(text: kind.displayName.uppercased(), tone: .danger, arrows: false, duration: 2.0)
         AudioManager.shared.play(.warning)
+    }
+
+    /// A menu pause freezes game time but not the overlay, so the banner may have faded while the
+    /// warning was still due. On resume it goes up again and the attacks wait out a full lead.
+    func reshowGateWarning() {
+        guard let b = boss, b.warnedOverGate, standingWall(side: 0) != nil,
+              elapsed - b.warnedAt < Self.bossGateWarning else { return }
+        b.warnedAt = elapsed
+        showBanner(text: "BREAK THE GATE!", subtitle: "\(b.kind.displayName.uppercased()) ATTACKS OVER IT",
+                   tone: .danger, arrows: false, duration: Self.bossGateWarning)
+        b.gateBanners += 1
     }
 
     func updateBoss(_ dt: Double) {
@@ -129,24 +155,36 @@ extension GameScene {
         updateBeams(b, dt)
         guard b.entered, finishAt == nil else { return }
         if let gate = standingWall(side: 0) {
-            let underFire = gate.damage(inLast: Self.bossGateFireWindow, now: elapsed) >= Self.bossGateFireShare * gate.maxHP
+            b.gateTime += dt
+            if gate.damage(inLast: Self.bossGateFireWindow, now: elapsed) >= Self.bossGateFireShare * gate.maxHP {
+                b.lastFireAt = elapsed
+            }
+            let underFire = elapsed - b.lastFireAt < Self.bossGateFireRelease
+            let warnAt = Self.bossGateHardCap - Self.bossGateWarning
             if underFire {
                 // Real fire pauses the clock where it is (no rewind to cheat with); attacks it had
-                // started stop, and the warning goes up again before they can resume.
-                if b.heldTime >= Self.bossGateGrace - Self.bossGateWarning { b.warnedOverGate = false }
+                // started stop, and the warning goes up again before they can resume. Once the
+                // hard cap's warning is due, fire no longer takes it down.
+                if b.heldTime >= Self.bossGateGrace - Self.bossGateWarning, b.gateTime < warnAt { b.warnedOverGate = false }
             } else {
                 b.heldTime += dt
-                if !b.warnedOverGate, b.heldTime >= Self.bossGateGrace - Self.bossGateWarning {
-                    // Telegraph: the boss roars and the banner tells the player what to do.
-                    b.warnedOverGate = true
-                    b.warnedAt = elapsed
-                    showBanner(text: "BREAK THE GATE!", subtitle: "\(b.kind.displayName.uppercased()) ATTACKS OVER IT",
-                               tone: .danger, arrows: false, duration: Self.bossGateWarning)
-                    slam(b)
-                    AudioManager.shared.play(.warning)
-                }
             }
-            if b.heldTime < Self.bossGateGrace || !b.warnedOverGate || elapsed - b.warnedAt < Self.bossGateWarnLead {
+            if !b.warnedOverGate, !underFire && b.heldTime >= Self.bossGateGrace - Self.bossGateWarning || b.gateTime >= warnAt {
+                // Telegraph: the banner tells the player what to do, and the first one in a
+                // stretch has the boss roar and shake the screen too.
+                b.warnedOverGate = true
+                b.warnedAt = elapsed
+                showBanner(text: "BREAK THE GATE!", subtitle: "\(b.kind.displayName.uppercased()) ATTACKS OVER IT",
+                           tone: .danger, arrows: false, duration: Self.bossGateWarning)
+                b.gateBanners += 1
+                if !b.warnSlammed {
+                    b.warnSlammed = true
+                    b.gateSlams += 1
+                    slam(b)
+                }
+                AudioManager.shared.play(.warning)
+            }
+            if (b.heldTime < Self.bossGateGrace && b.gateTime < Self.bossGateHardCap) || !b.warnedOverGate || elapsed - b.warnedAt < Self.bossGateWarnLead {
                 // Behind a standing gate the boss can't be hurt, and for a while it doesn't attack
                 // over it either; summoners still rally minions, which wait behind the gate.
                 b.attackTimer -= dt
@@ -159,7 +197,7 @@ extension GameScene {
                 }
                 return
             }
-            // The grace is over: it attacks over the gate (it still can't be hurt until it falls).
+            // The grace (or the hard cap) is over: it attacks over the gate (it still can't be hurt until it falls).
         }
         b.attackTimer -= dt
         b.secondaryTimer -= dt

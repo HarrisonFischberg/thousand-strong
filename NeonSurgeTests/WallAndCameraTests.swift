@@ -350,14 +350,15 @@ final class WallAndCameraTests: XCTestCase {
         }
     }
 
-    /// A squad that keeps shooting the middle gate is not stalling: however long the gate takes
-    /// to fall (far longer than the grace here), the boss never attacks over it. The squad is
-    /// mortal (no stress), so a boss that did attack would show up as shots, beams or lost soldiers.
+    /// A squad that keeps shooting the middle gate is not stalling: until the hard cap
+    /// (`bossGateHardCap` s behind the gate) the boss never attacks over it, however long the gate
+    /// takes to fall. The squad is mortal (no stress), so a boss that did attack would show up as
+    /// shots, beams or lost soldiers.
     func testSquadShootingTheGateIsNeverAttackedOverIt() {
         for n in [5, 10] {
             let level = LevelData.level(n)
-            // Weak enough that the gate outlasts the grace by a wide margin, strong enough to
-            // put a real share of it under fire every window.
+            // Strong enough to keep at least three times the fire threshold on it every window
+            // (the gate is topped up so it outlasts the cap).
             let config = RunConfig(level: level, weapon: .blaster, fireRate: 1, damage: Self.slowGateDamage[n] ?? 1, startSquad: 40, unitHP: 1,
                                    coinBonus: 1, powerDuration: 8, autoplay: false, reduceMotion: true)
             let s = GameScene(config: config, art: Art3D(level: level))
@@ -365,29 +366,34 @@ final class WallAndCameraTests: XCTestCase {
             var t = 1.0
             s.update(t)
             run(s, seconds: 0.5, from: &t)
-            var enteredAt: Double?
-            while t < 120, s.standingWall(side: 0) != nil {
+            var minShare = Double.infinity
+            var checked = 0.0
+            while t < 120, let gate = s.standingWall(side: 0) {
+                gate.hp = gate.maxHP    // topped up so the gate outlasts the cap, however hard it is shot
                 t += 1.0 / 30
                 s.update(t)
-                guard let b = s.boss, b.entered else { continue }
-                enteredAt = enteredAt ?? s.elapsed
+                guard let b = s.boss, b.entered, b.gateTime < GameScene.bossGateHardCap - 0.2 else { continue }
                 let attacking = b.beams.contains { $0.state != .off } || s.shots.active.contains { $0.isAlive }
                 XCTAssertFalse(attacking, "level \(n): the boss attacked over the gate while the squad shot it")
                 XCTAssertEqual(s.lastBossHitFX, 0, "level \(n): the boss hurt a squad that was shooting the gate")
                 XCTAssertEqual(s.squadCount, 40, "level \(n): the squad lost soldiers while it shot the gate")
+                if b.gateTime > 3 {
+                    minShare = min(minShare, gate.damage(inLast: GameScene.bossGateFireWindow, now: s.elapsed) / gate.maxHP)
+                    checked = b.gateTime
+                }
             }
-            guard let at = enteredAt else { XCTFail("level \(n): the boss never reached the gate"); continue }
-            XCTAssertGreaterThan(s.elapsed - at, GameScene.bossGateGrace + 2, "level \(n): the gate fell too soon to prove anything")
+            XCTAssertGreaterThan(checked, GameScene.bossGateHardCap - 2, "level \(n): never saw the boss stand behind the gate up to the cap")
+            XCTAssertGreaterThanOrEqual(minShare, 3 * GameScene.bossGateFireShare, "level \(n): the squad wasn't well above the fire threshold")
         }
     }
 
-    /// Damage that keeps a 40-soldier squad on the gate for well over the grace (about a minute to
-    /// break it) while putting 2-3% of it under fire each window.
-    private static let slowGateDamage: [Int: Double] = [5: 0.2, 10: 0.5]
+    /// Damage that keeps a 40-soldier squad on the gate for a good while while putting at least
+    /// 3% of it under fire each window.
+    private static let slowGateDamage: [Int: Double] = [5: 0.4, 10: 1.0]
 
     /// A big squad parked in a side lane only grazes the middle gate. Within a bounded time that
     /// either counts as really attacking it (the gate falls) or as stalling (the boss attacks
-    /// over it); it can't keep the boss passive indefinitely. (At full damage a 300-soldier squad
+    /// over it); it can't keep the boss passive past the hard cap (plus a little slack). (At full damage a 300-soldier squad
     /// breaks the gate in about 6 s on every build, so this runs at a fiftieth of that: weak
     /// enough to be a graze, strong enough to land a hit every window, which is what held the
     /// boss on 408d795.)
@@ -400,7 +406,7 @@ final class WallAndCameraTests: XCTestCase {
         var t = 1.0
         s.update(t)
         var resolved = false
-        while t < 90, !resolved {
+        while t < 150, (s.boss?.gateTime ?? 0) < GameScene.bossGateHardCap + 5, !resolved {
             s.squadX = s.unitSide * 0.75
             t += 1.0 / 30
             s.update(t)
@@ -408,7 +414,7 @@ final class WallAndCameraTests: XCTestCase {
                 || (s.boss?.beams.contains { $0.state != .off } ?? false)
             resolved = attacked || s.standingWall(side: 0) == nil
         }
-        XCTAssertTrue(resolved, "a 300-strong squad in a side lane kept the boss passive for 90 s without breaking the gate")
+        XCTAssertTrue(resolved, "a 300-strong squad in a side lane kept the boss passive for \(GameScene.bossGateHardCap + 5) s behind the gate without breaking it")
     }
 
     /// The gate numerals sit in the overlay under every banner, floating text and the boss bar.
@@ -448,7 +454,7 @@ final class WallAndCameraTests: XCTestCase {
         guard let b = s.boss, let gate = s.standingWall(side: 0) else { return XCTFail("no boss behind a gate") }
         // Pretend the squad hit the gate with a real volley each time it dips into the middle.
         var lastClock = 0.0
-        for cycle in 0..<3 {
+        for cycle in 0..<2 {
             let stop = t + 30
             // Run until the boss has made a few attacks over the gate (each must follow a warning).
             let attacksBefore = b.attacks
@@ -476,6 +482,89 @@ final class WallAndCameraTests: XCTestCase {
             lastClock = b.heldTime
             run(s, seconds: GameScene.bossGateFireWindow + 0.1, from: &t)
         }
+    }
+
+    /// Walks a weak squad in a side lane to a boss standing behind the gate (it never really
+    /// damages the gate; tests feed fire in by hand).
+    private func bossBehindGate(level n: Int = 10) -> (s: GameScene, b: BossState, gate: Gate, t: Double)? {
+        let level = LevelData.level(n)
+        var config = RunConfig(level: level, weapon: .blaster, fireRate: 1, damage: 1e-6, startSquad: 6, unitHP: 1,
+                               coinBonus: 1, powerDuration: 8, autoplay: false, reduceMotion: true)
+        config.stress = true
+        let s = GameScene(config: config, art: Art3D(level: level))
+        s.startHeadless(size: CGSize(width: 402, height: 874))
+        var t = 1.0
+        s.update(t)
+        s.squadX = s.unitSide * 0.75
+        while t < 60, !(s.boss?.entered ?? false) { t += 1.0 / 30; s.update(t) }
+        guard let b = s.boss, b.entered, let gate = s.standingWall(side: 0) else { return nil }
+        return (s, b, gate, t)
+    }
+
+    /// Fire that stays above the threshold (but never breaks the gate) can't stall the boss past
+    /// `bossGateHardCap` seconds behind the gate; it attacks then, after a warning that has been
+    /// up at least `bossGateWarnLead`.
+    func testHardCapMakesTheBossAttackThroughSteadyFire() {
+        guard let (s, b, gate, t0) = bossBehindGate(level: 5) else { return XCTFail("no boss behind a gate") }
+        var t = t0
+        var frame = 0
+        var attackedAt: Double?
+        while t < 120, attackedAt == nil {
+            frame += 1
+            // Half the threshold every ~0.27 s: 2.5-3x the threshold in each window.
+            if frame % 8 == 0 { gate.recordHit(gate.maxHP * GameScene.bossGateFireShare * 0.5, at: s.elapsed) }
+            t += 1.0 / 30
+            s.update(t)
+            if b.attacks > 0 || b.beams.contains(where: { $0.state != .off }) || s.shots.active.contains(where: { $0.isAlive }) {
+                attackedAt = b.gateTime
+            }
+        }
+        guard let at = attackedAt else { return XCTFail("the boss never attacked through steady fire") }
+        XCTAssertGreaterThanOrEqual(at, GameScene.bossGateHardCap - 0.05)
+        XCTAssertLessThan(at, GameScene.bossGateHardCap + 1)
+        XCTAssertTrue(b.warnedOverGate, "it attacked with no warning up")
+        XCTAssertGreaterThanOrEqual(s.elapsed - b.warnedAt, GameScene.bossGateWarnLead - 0.05, "the warning hadn't been up long enough")
+        XCTAssertNotNil(s.standingWall(side: 0), "the gate fell, so this proved nothing")
+    }
+
+    /// Fire that hovers around the threshold (a burst, a short lull, another burst) doesn't
+    /// replay the telegraph: one slam and one banner for the stretch.
+    func testHoveringFireDoesNotReplayTheWarning() {
+        guard let (s, b, gate, t0) = bossBehindGate() else { return XCTFail("no boss behind a gate") }
+        var t = t0
+        b.heldTime = GameScene.bossGateGrace - GameScene.bossGateWarning   // the warning is due at once
+        let start = b.gateTime
+        var nextBurst = s.elapsed + 1.0
+        while b.gateTime - start < 24 {
+            if s.elapsed >= nextBurst {
+                // Lulls shorter than the fire window plus the release, so it never goes quiet.
+                gate.recordHit(gate.maxHP * GameScene.bossGateFireShare * 2, at: s.elapsed)
+                nextBurst = s.elapsed + 2.3
+            }
+            t += 1.0 / 30
+            s.update(t)
+        }
+        XCTAssertEqual(b.gateSlams, 1, "the slam replayed")
+        XCTAssertEqual(b.gateBanners, 1, "the banner replayed")
+    }
+
+    /// A menu pause freezes game time but not the banner's fade, so resuming during the warning
+    /// puts the banner back, and the attacks wait a full lead of game time after the resume.
+    func testResumingDuringTheWarningReshowsItAndDelaysAttacks() {
+        guard let (s, b, _, t0) = bossBehindGate() else { return XCTFail("no boss behind a gate") }
+        var t = t0
+        b.heldTime = GameScene.bossGateGrace - GameScene.bossGateWarning
+        while !b.warnedOverGate, t < 120 { t += 1.0 / 30; s.update(t) }
+        run(s, seconds: 1.0, from: &t)
+        XCTAssertEqual(b.attacks, 0)
+        let banners = b.gateBanners
+        s.setPaused(true)
+        for _ in 0..<60 { t += 1.0 / 30; s.update(t) }   // time doesn't move while paused
+        s.setPaused(false)
+        XCTAssertEqual(b.gateBanners, banners + 1, "the banner didn't come back on resume")
+        let resumedAt = s.elapsed
+        while b.attacks == 0, t < 120 { t += 1.0 / 30; s.update(t) }
+        XCTAssertGreaterThanOrEqual(s.elapsed - resumedAt, GameScene.bossGateWarnLead - 0.05, "it attacked before the banner had shown again")
     }
 
     /// A boss level can't be stalled: a squad parked in a side lane (farming tiles, never

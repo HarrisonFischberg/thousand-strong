@@ -343,7 +343,9 @@ final class GameScene: SKScene {
     }
 
     func setPaused(_ paused: Bool) {
+        let resuming = isGamePaused && !paused
         isGamePaused = paused
+        if resuming { reshowGateWarning() }
         self.isPaused = paused
     }
 
