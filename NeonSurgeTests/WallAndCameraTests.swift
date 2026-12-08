@@ -528,14 +528,15 @@ final class WallAndCameraTests: XCTestCase {
     }
 
     /// Fire that hovers around the threshold (a burst, a short lull, another burst) doesn't
-    /// replay the telegraph: one slam and one banner for the stretch.
+    /// replay the telegraph: one slam and one banner for the stretch. When the fire really stops,
+    /// the warning goes up again as banner and sound only, with no second slam.
     func testHoveringFireDoesNotReplayTheWarning() {
         guard let (s, b, gate, t0) = bossBehindGate() else { return XCTFail("no boss behind a gate") }
         var t = t0
         b.heldTime = GameScene.bossGateGrace - GameScene.bossGateWarning   // the warning is due at once
         let start = b.gateTime
         var nextBurst = s.elapsed + 1.0
-        while b.gateTime - start < 24 {
+        while b.gateTime - start < 12, t < t0 + 60 {
             if s.elapsed >= nextBurst {
                 // Lulls shorter than the fire window plus the release, so it never goes quiet.
                 gate.recordHit(gate.maxHP * GameScene.bossGateFireShare * 2, at: s.elapsed)
@@ -544,8 +545,16 @@ final class WallAndCameraTests: XCTestCase {
             t += 1.0 / 30
             s.update(t)
         }
+        XCTAssertGreaterThanOrEqual(b.gateTime - start, 12, "the gate fell or time stalled, so this proved nothing")
         XCTAssertEqual(b.gateSlams, 1, "the slam replayed")
         XCTAssertEqual(b.gateBanners, 1, "the banner replayed")
+        XCTAssertFalse(b.warnedOverGate, "fire during the warning should have taken it down")
+        // The fire really stops: the warning comes back, banner only.
+        run(s, seconds: 4, from: &t)
+        XCTAssertLessThan(b.gateTime, GameScene.bossGateHardCap - GameScene.bossGateWarning, "ran into the hard cap's warning")
+        XCTAssertTrue(b.warnedOverGate, "the warning didn't come back once the fire stopped")
+        XCTAssertEqual(b.gateBanners, 2, "the banner didn't go up again after a real clear")
+        XCTAssertEqual(b.gateSlams, 1, "a re-warning slammed again")
     }
 
     /// A menu pause freezes game time but not the banner's fade, so resuming during the warning
@@ -553,9 +562,12 @@ final class WallAndCameraTests: XCTestCase {
     func testResumingDuringTheWarningReshowsItAndDelaysAttacks() {
         guard let (s, b, _, t0) = bossBehindGate() else { return XCTFail("no boss behind a gate") }
         var t = t0
-        b.heldTime = GameScene.bossGateGrace - GameScene.bossGateWarning
-        while !b.warnedOverGate, t < 120 { t += 1.0 / 30; s.update(t) }
-        run(s, seconds: 1.0, from: &t)
+        // Just short of the grace: the warning goes up at once and the grace is over a few frames
+        // later, so only the warning's lead still holds the attacks back when the player pauses.
+        b.heldTime = GameScene.bossGateGrace - 0.1
+        while !b.warnedOverGate, t < t0 + 60 { t += 1.0 / 30; s.update(t) }
+        run(s, seconds: 1.3, from: &t)
+        XCTAssertGreaterThanOrEqual(b.heldTime, GameScene.bossGateGrace, "the grace still holds the attacks, so this proves nothing")
         XCTAssertEqual(b.attacks, 0)
         let banners = b.gateBanners
         s.setPaused(true)
@@ -563,8 +575,41 @@ final class WallAndCameraTests: XCTestCase {
         s.setPaused(false)
         XCTAssertEqual(b.gateBanners, banners + 1, "the banner didn't come back on resume")
         let resumedAt = s.elapsed
-        while b.attacks == 0, t < 120 { t += 1.0 / 30; s.update(t) }
+        while b.attacks == 0, t < t0 + 60 { t += 1.0 / 30; s.update(t) }
+        XCTAssertGreaterThan(b.attacks, 0, "the boss never attacked")
         XCTAssertGreaterThanOrEqual(s.elapsed - resumedAt, GameScene.bossGateWarnLead - 0.05, "it attacked before the banner had shown again")
+    }
+
+    /// Pausing and resuming over and over during the warning restarts its lead only once, so it
+    /// can't hold the boss off.
+    func testRepeatedPausesDoNotHoldTheBossOff() {
+        guard let (s, b, _, t0) = bossBehindGate() else { return XCTFail("no boss behind a gate") }
+        var t = t0
+        b.heldTime = GameScene.bossGateGrace - 0.1
+        while !b.warnedOverGate, t < t0 + 60 { t += 1.0 / 30; s.update(t) }
+        let firstResume = s.elapsed
+        // Pause and resume every ~1 s of game time, each time before the lead runs out.
+        while b.attacks == 0, s.elapsed - firstResume < 6, t < t0 + 120 {
+            s.setPaused(true)
+            for _ in 0..<10 { t += 1.0 / 30; s.update(t) }
+            s.setPaused(false)
+            run(s, seconds: 1.0, from: &t)
+        }
+        XCTAssertGreaterThan(b.attacks, 0, "pausing over and over held the boss off")
+        XCTAssertLessThan(s.elapsed - firstResume, GameScene.bossGateWarnLead + 2.5, "the attacks came far too late")
+    }
+
+    /// No "break the gate" banner comes back over a finished run.
+    func testResumeAfterTheRunEndsDoesNotReshowTheWarning() {
+        guard let (s, b, _, t0) = bossBehindGate() else { return XCTFail("no boss behind a gate") }
+        var t = t0
+        b.heldTime = GameScene.bossGateGrace - GameScene.bossGateWarning
+        while !b.warnedOverGate, t < t0 + 60 { t += 1.0 / 30; s.update(t) }
+        s.finishAt = s.elapsed + 1.2   // the run has just ended
+        let banners = b.gateBanners
+        s.setPaused(true)
+        s.setPaused(false)
+        XCTAssertEqual(b.gateBanners, banners, "the warning came back over a finished run")
     }
 
     /// A boss level can't be stalled: a squad parked in a side lane (farming tiles, never

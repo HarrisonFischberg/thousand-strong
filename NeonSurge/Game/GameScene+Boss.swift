@@ -46,6 +46,8 @@ final class BossState {
     var lastFireAt = -Double.infinity
     /// The warning's slam and shake play once per stretch; later warnings are banner and sound only.
     var warnSlammed = false
+    /// A resume has already restarted this warning's lead (see `GameScene.reshowGateWarning`).
+    var warnResumed = false
     /// Times the "break the gate" banner went up / the warning slammed (what the tests count).
     var gateBanners = 0
     var gateSlams = 0
@@ -107,10 +109,15 @@ extension GameScene {
 
     /// A menu pause freezes game time but not the overlay, so the banner may have faded while the
     /// warning was still due. On resume it goes up again and the attacks wait out a full lead.
+    /// Only the first resume in a warning restarts the lead, so pausing over and over can't hold
+    /// the attacks off.
     func reshowGateWarning() {
-        guard let b = boss, b.warnedOverGate, standingWall(side: 0) != nil,
+        guard let b = boss, finishAt == nil, b.warnedOverGate, standingWall(side: 0) != nil,
               elapsed - b.warnedAt < Self.bossGateWarning else { return }
-        b.warnedAt = elapsed
+        if !b.warnResumed {
+            b.warnResumed = true
+            b.warnedAt = elapsed
+        }
         showBanner(text: "BREAK THE GATE!", subtitle: "\(b.kind.displayName.uppercased()) ATTACKS OVER IT",
                    tone: .danger, arrows: false, duration: Self.bossGateWarning)
         b.gateBanners += 1
@@ -174,6 +181,7 @@ extension GameScene {
                 // stretch has the boss roar and shake the screen too.
                 b.warnedOverGate = true
                 b.warnedAt = elapsed
+                b.warnResumed = false
                 showBanner(text: "BREAK THE GATE!", subtitle: "\(b.kind.displayName.uppercased()) ATTACKS OVER IT",
                            tone: .danger, arrows: false, duration: Self.bossGateWarning)
                 b.gateBanners += 1
