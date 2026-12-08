@@ -27,7 +27,40 @@ struct LevelMapView: View {
                 }
             }
         }
+        .safeAreaInset(edge: .bottom) {
+            if LastStandWave.isAvailable(flagOn: Experiments.isOn(.lastStand), levelTwentyStars: store.stars(for: LevelData.count),
+                                         unlockAll: LaunchOptions.current.unlockAll) {
+                lastStandButton
+            }
+        }
         .background(NeonBackdrop().opacity(UITheme.neon ? 0.35 : 1))
+    }
+
+    /// Last Stand (experiment): endless waves once the campaign is done. Pinned under the level
+    /// list so it is in reach wherever the map is scrolled.
+    private var lastStandButton: some View {
+        VStack(spacing: 6) {
+            Button {
+                AudioManager.shared.play(.uiTap)
+                router.playLastStand()
+            } label: { Label("LAST STAND", systemImage: "flame.fill") }
+            .buttonStyle(NeonButtonStyle(color: .neonMagenta, filled: true))
+            .accessibilityLabel("Last Stand")
+            .accessibilityHint("Endless waves. How long can you hold?")
+            Text("Endless waves. How long can you hold?")
+                .font(.neon(.caption, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.85))
+                .shadow(color: UITheme.neon ? .clear : Color.ink, radius: 0, y: 1)
+                .accessibilityHidden(true)
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 10)
+        .padding(.bottom, 6)
+        .background(
+            LinearGradient(colors: [.clear, Color.night.opacity(0.85)], startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea(edges: .bottom)
+                .allowsHitTesting(false)
+        )
     }
 
     private var header: some View {

@@ -20,6 +20,8 @@ enum Screen: Equatable {
     case title
     case map
     case game(level: Int)
+    /// Last Stand endless mode (experiment `exp_last_stand`).
+    case lastStand
     case results(RunResult)
     case shop(next: Int?)
 }
@@ -40,6 +42,11 @@ final class AppRouter: ObservableObject {
     func play(_ level: Int) {
         runID = UUID()
         go(.game(level: level))
+    }
+
+    func playLastStand() {
+        runID = UUID()
+        go(.lastStand)
     }
 
     func showToast(_ message: String, actionTitle: String? = nil, action: (() -> Void)? = nil) {

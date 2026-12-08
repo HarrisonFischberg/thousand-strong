@@ -90,7 +90,7 @@ extension GameScene {
         }
     }
 
-    private func buildWall(_ g: Gate) {
+    func buildWall(_ g: Gate) {
         g.maxHP = wallHP(side: g.side, builds: g.builds)
         g.hp = g.maxHP
         g.builds += 1

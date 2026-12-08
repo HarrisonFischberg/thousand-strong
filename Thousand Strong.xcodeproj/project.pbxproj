@@ -35,13 +35,16 @@
 		5A7EFF0C64A310752C589483 /* zombie_death.pose in Resources */ = {isa = PBXBuildFile; fileRef = D1F1C6F932D34E6D85450291 /* zombie_death.pose */; };
 		5DA3DBEC4E9EF8EB94535922 /* AllExperimentsOnTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E94A6874ECF5C3600B203000 /* AllExperimentsOnTests.swift */; };
 		645F42855FFEEAB9671CD84A /* GameScene+Spawning.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77AF431B7F9261618ED3C409 /* GameScene+Spawning.swift */; };
+		66C43E17A3C490B0DFC5EFDA /* GameScene+LastStand.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E043FB3DABFA6EC160F26 /* GameScene+LastStand.swift */; };
 		677E57660DDAD73E413BCC6A /* GameScene+Autoplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = A517F6409496572A98D1A530 /* GameScene+Autoplay.swift */; };
 		6B33B5FBD77C7DEE2248D529 /* stone_wall.png in Resources */ = {isa = PBXBuildFile; fileRef = 189C74ED958FB646A7E4D5DE /* stone_wall.png */; };
 		6BA826368A2122CC97EA4C1B /* dragon_fly.pose in Resources */ = {isa = PBXBuildFile; fileRef = 119FE83D38A04F299AA4FE27 /* dragon_fly.pose */; };
 		7239B1CB624F7FA759774F7C /* World3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAB3002F812767806EA6AD46 /* World3D.swift */; };
 		783EC4C0B7573C4830B027F9 /* Overlay3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = A495D1A3D6425B3BAF7B0FB5 /* Overlay3D.swift */; };
+		7A1888DC9315620D5B9A8EBA /* LastStandTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C516EA14598D0C2132EE12EE /* LastStandTests.swift */; };
 		7D562CAC7E6119409B062BD1 /* skin_rocketeer.png in Resources */ = {isa = PBXBuildFile; fileRef = 36CA36B252BBDDA4D01C074E /* skin_rocketeer.png */; };
 		7E5FBD99A8ED73919FFADBA8 /* NeonArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E0250DB76C1AEE6C404EF53 /* NeonArt.swift */; };
+		80CF69E85FD27C3CAE61B2EA /* LastStand.swift in Sources */ = {isa = PBXBuildFile; fileRef = F46A9035F0244AE9C2AD3E5F /* LastStand.swift */; };
 		83E1F14516FD71DE678BC949 /* NearMissTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC85A8AD40803F015F64BFB4 /* NearMissTests.swift */; };
 		892220C0B015C28CEE29526A /* skin_colossus.png in Resources */ = {isa = PBXBuildFile; fileRef = 657612FCA825AE3FF4134F24 /* skin_colossus.png */; };
 		892BD9DF282FD49CD2A479A0 /* stone.png in Resources */ = {isa = PBXBuildFile; fileRef = F63391BBD3C17DAD9F70EDA0 /* stone.png */; };
@@ -139,6 +142,7 @@
 		9B730B93B6D134E3F9319BE8 /* BalanceSimTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BalanceSimTests.swift; sourceTree = "<group>"; };
 		9B7B70F2D0912CF6FB5B2B15 /* metal.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = metal.png; sourceTree = "<group>"; };
 		A02BF865F88EA1DE0486089C /* GameArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameArt.swift; sourceTree = "<group>"; };
+		A17E043FB3DABFA6EC160F26 /* GameScene+LastStand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+LastStand.swift"; sourceTree = "<group>"; };
 		A495D1A3D6425B3BAF7B0FB5 /* Overlay3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Overlay3D.swift; sourceTree = "<group>"; };
 		A517F6409496572A98D1A530 /* GameScene+Autoplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Autoplay.swift"; sourceTree = "<group>"; };
 		A708396D73FCBF54AD85A942 /* Upgrades.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Upgrades.swift; sourceTree = "<group>"; };
@@ -151,6 +155,7 @@
 		BB25A0C18A59E1AB3D80410A /* CreditsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreditsView.swift; sourceTree = "<group>"; };
 		C01CFE32322CB4EB22FA3AFE /* LossStreak.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LossStreak.swift; sourceTree = "<group>"; };
 		C4700F5EE2929ABC4AEDC7EC /* Entities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Entities.swift; sourceTree = "<group>"; };
+		C516EA14598D0C2132EE12EE /* LastStandTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LastStandTests.swift; sourceTree = "<group>"; };
 		CF1939FD4A691B30F185A62F /* GameScene+Horde.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Horde.swift"; sourceTree = "<group>"; };
 		CF629B549714B3A473AA690A /* skin_brute.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = skin_brute.png; sourceTree = "<group>"; };
 		D1F1C6F932D34E6D85450291 /* zombie_death.pose */ = {isa = PBXFileReference; path = zombie_death.pose; sourceTree = "<group>"; };
@@ -165,6 +170,7 @@
 		EC4ABC0DB1C4E3A2087EB18E /* GameScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameScene.swift; sourceTree = "<group>"; };
 		EE74723758B15F6A659F481B /* GameScene+Combat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameScene+Combat.swift"; sourceTree = "<group>"; };
 		F2CE1E1F235E75460AA5BA51 /* Horde3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Horde3D.swift; sourceTree = "<group>"; };
+		F46A9035F0244AE9C2AD3E5F /* LastStand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LastStand.swift; sourceTree = "<group>"; };
 		F63391BBD3C17DAD9F70EDA0 /* stone.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = stone.png; sourceTree = "<group>"; };
 		F64056CA0ADB23E978D8E0B3 /* NeonEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeonEnvironment.swift; sourceTree = "<group>"; };
 		F64E5578EA33F1D02A922323 /* Game3DView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Game3DView.swift; sourceTree = "<group>"; };
@@ -214,6 +220,7 @@
 			isa = PBXGroup;
 			children = (
 				B0A258E15F02A31B8FF0EFBD /* Experiments.swift */,
+				F46A9035F0244AE9C2AD3E5F /* LastStand.swift */,
 				AA1B7C0321EA2D2F853BD2E7 /* LaunchOptions.swift */,
 				700E018B98C491F0AE446B56 /* LevelData.swift */,
 				C01CFE32322CB4EB22FA3AFE /* LossStreak.swift */,
@@ -296,6 +303,7 @@
 				EE74723758B15F6A659F481B /* GameScene+Combat.swift */,
 				067BD18BF38EAB8F7C136B42 /* GameScene+Effects.swift */,
 				CF1939FD4A691B30F185A62F /* GameScene+Horde.swift */,
+				A17E043FB3DABFA6EC160F26 /* GameScene+LastStand.swift */,
 				77AF431B7F9261618ED3C409 /* GameScene+Spawning.swift */,
 				AD56C98F6CB97C75F1255C2D /* GameScene+Walls.swift */,
 				2C3C6BE7C4AE5CD3E69B09D4 /* GameSession.swift */,
@@ -340,6 +348,7 @@
 				0E98C362AA2B7A1B953075C6 /* CrowdSoundsTests.swift */,
 				E73C0E51D20024F2954C513E /* DragHintTests.swift */,
 				6E819917AB600402210986AE /* ExperimentsTests.swift */,
+				C516EA14598D0C2132EE12EE /* LastStandTests.swift */,
 				4E0E97E4A395385D76011404 /* LevelDataTests.swift */,
 				FC85A8AD40803F015F64BFB4 /* NearMissTests.swift */,
 				DC14AFB5DF54315EAF8F7950 /* ProgressTests.swift */,
@@ -478,12 +487,14 @@
 				FACE785BC767E952BCA09C6F /* GameScene+Combat.swift in Sources */,
 				B12CD5496FDEDF8BAB24FC06 /* GameScene+Effects.swift in Sources */,
 				2726572DA4B4D1D867F3601E /* GameScene+Horde.swift in Sources */,
+				66C43E17A3C490B0DFC5EFDA /* GameScene+LastStand.swift in Sources */,
 				645F42855FFEEAB9671CD84A /* GameScene+Spawning.swift in Sources */,
 				1BDE8F73437BF10FC9AD63B3 /* GameScene+Walls.swift in Sources */,
 				F8BDEEECE1203ACB374F57A7 /* GameScene.swift in Sources */,
 				3F4EAF1E18C2DD82FF98484E /* GameSession.swift in Sources */,
 				F2001CE4548EDAB634942786 /* Haptics.swift in Sources */,
 				56F4F1C310192E52DD385A19 /* Horde3D.swift in Sources */,
+				80CF69E85FD27C3CAE61B2EA /* LastStand.swift in Sources */,
 				8AE97D6049E8711AD60C3BE2 /* LaunchOptions.swift in Sources */,
 				FCEA54EE822525D19F837BF3 /* LevelData.swift in Sources */,
 				1DAF65B134D59EBAF5A3A1DF /* LevelMapView.swift in Sources */,
@@ -517,6 +528,7 @@
 				B436FFEF06B537AE07ABB3A6 /* CrowdSoundsTests.swift in Sources */,
 				10681725B4D1A830CE931DA6 /* DragHintTests.swift in Sources */,
 				B7E315EDB3D232981E03E5A7 /* ExperimentsTests.swift in Sources */,
+				7A1888DC9315620D5B9A8EBA /* LastStandTests.swift in Sources */,
 				E31A7E489A431D74F1C430B4 /* LevelDataTests.swift in Sources */,
 				83E1F14516FD71DE678BC949 /* NearMissTests.swift in Sources */,
 				F6C3D1146809C8E46DF88E94 /* ProgressTests.swift in Sources */,
