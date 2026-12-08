@@ -29,8 +29,8 @@ struct HUDSnapshot: Equatable {
     var bossHealth = 0.0
     var powers: [String] = []
     var weapon = ""
-    /// Enemies defeated so far; nil unless the kill-ticker experiment is on.
-    var kills: Int?
+    /// Enemies defeated so far.
+    var kills = 0
     /// Last Stand wave in play (nil in the campaign).
     var wave: Int?
 }
@@ -413,7 +413,7 @@ final class GameScene: SKScene {
             bossHealth: boss.map { max(0, $0.hp / $0.maxHP) } ?? 0,
             powers: powers,
             weapon: currentWeapon.title,
-            kills: Experiments.isOn(.killTicker) ? kills : nil,
+            kills: kills,
             wave: config.lastStand ? wave : nil)
     }
 

@@ -10,11 +10,6 @@ final class KillTickerTests: XCTestCase {
         XCTAssertTrue(KillTicker.text(99_999).hasPrefix("99"))
     }
 
-    func testSnapshotKillsHiddenWhenFlagOff() {
-        XCTAssertNil(HUDSnapshot().kills)
-        XCTAssertFalse(Experiments.isOn(.killTicker))
-    }
-
     private final class Catcher: GameSceneDelegate {
         var hud: HUDSnapshot?
         func scene(_ scene: GameScene, updated hud: HUDSnapshot) { self.hud = hud }
@@ -33,11 +28,8 @@ final class KillTickerTests: XCTestCase {
         return c.hud
     }
 
-    @MainActor func testSceneExposesKillsOnlyWithFlag() throws {
-        XCTAssertNil(try XCTUnwrap(lastHUD()).kills, "flag off")
-        Experiments.set(.killTicker, true)
-        defer { Experiments.set(.killTicker, false) }
-        let kills = try XCTUnwrap(try XCTUnwrap(lastHUD()).kills, "flag on")
+    @MainActor func testSceneReportsKills() throws {
+        let kills = try XCTUnwrap(lastHUD()).kills
         XCTAssertGreaterThan(kills, 0, "an autoplayed 20 s of level 1 defeats some of the horde")
     }
 }

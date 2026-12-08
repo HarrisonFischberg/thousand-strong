@@ -144,7 +144,7 @@ private struct HUDView: View {
                 .frame(maxWidth: .infinity)
                 CoinBadge(coins: s.coins)
             }
-            if let kills = s.kills { KillTicker(kills: kills) }
+            KillTicker(kills: s.kills)
             if showsBossBar, let name = s.bossName {
                 VStack(spacing: 3) {
                     Text(name.uppercased())
