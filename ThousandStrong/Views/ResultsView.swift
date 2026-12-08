@@ -9,6 +9,12 @@ struct ResultsView: View {
 
     private var isLastLevel: Bool { result.level >= LevelData.count }
 
+    /// Only with the next-goal experiment on; nil when every upgrade is maxed.
+    private var goal: UpgradeGoal? {
+        guard Experiments.isOn(.nextGoal) else { return nil }
+        return UpgradeGoal.next(coins: store.data.coins, level: { store.level(of: $0) })
+    }
+
     var body: some View {
         ZStack {
             NeonBackdrop().opacity(UITheme.neon ? 0.5 : 1)
@@ -49,6 +55,8 @@ struct ResultsView: View {
                 .background(RoundedRectangle(cornerRadius: 16).fill(Color.panel.opacity(0.92)))
                 .overlay(RoundedRectangle(cornerRadius: 16).stroke(UITheme.neon ? Color.neonPurple.opacity(0.5) : Color.panelEdge, lineWidth: UITheme.neon ? 1 : 2.5))
 
+                if let goal { goalCard(goal) }
+
                 Spacer()
                 VStack(spacing: 12) {
                     if result.won {
@@ -72,7 +80,7 @@ struct ResultsView: View {
                             AudioManager.shared.play(.uiTap)
                             router.go(.shop(next: result.level))
                         } label: { Label("Upgrade Squad", systemImage: "cart.fill") }
-                        .buttonStyle(NeonButtonStyle(color: .neonGold))
+                        .buttonStyle(NeonButtonStyle(color: .neonGold, filled: goal?.affordable == true))
                     }
                     Button {
                         AudioManager.shared.play(.uiTap)
@@ -116,6 +124,27 @@ struct ResultsView: View {
         .overlay(RoundedRectangle(cornerRadius: 16).stroke(UITheme.neon ? Color.neonPurple.opacity(0.5) : Color.panelEdge, lineWidth: UITheme.neon ? 1 : 2.5))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([line, result.bossLine].compactMap { $0 }.joined(separator: ". "))
+    }
+
+    private func goalCard(_ goal: UpgradeGoal) -> some View {
+        VStack(spacing: 8) {
+            Label(goal.line, systemImage: goal.kind.symbol)
+                .font(.neon(.subheadline, weight: .bold))
+                .foregroundStyle(goal.affordable ? Color.neonGold : .white)
+                .fixedSize(horizontal: false, vertical: true)
+            if !goal.affordable {
+                ProgressView(value: goal.fraction)
+                    .tint(Color.neonGold)
+                    .accessibilityHidden(true)
+            }
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 16).fill(Color.panel.opacity(0.92)))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(UITheme.neon ? Color.neonPurple.opacity(0.5) : Color.panelEdge, lineWidth: UITheme.neon ? 1 : 2.5))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(goal.line)
     }
 
     private func statRow(_ title: String, _ value: String, _ color: Color) -> some View {
