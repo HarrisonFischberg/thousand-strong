@@ -3,12 +3,11 @@ import XCTest
 
 @MainActor
 final class DragHintTests: XCTestCase {
-    func testOnlyEarlyLevelsAndOnlyWhenEnabledAndNotAutoplay() {
-        XCTAssertTrue(DragHintModel.shouldShow(level: 1, autoplay: false, enabled: true))
-        XCTAssertTrue(DragHintModel.shouldShow(level: 2, autoplay: false, enabled: true))
-        XCTAssertFalse(DragHintModel.shouldShow(level: 3, autoplay: false, enabled: true))
-        XCTAssertFalse(DragHintModel.shouldShow(level: 1, autoplay: false, enabled: false), "flag off: never")
-        XCTAssertFalse(DragHintModel.shouldShow(level: 1, autoplay: true, enabled: true), "autoplay steers itself")
+    func testOnlyEarlyLevelsAndNotOnAutoplay() {
+        XCTAssertTrue(DragHintModel.shouldShow(level: 1, autoplay: false))
+        XCTAssertTrue(DragHintModel.shouldShow(level: 2, autoplay: false))
+        XCTAssertFalse(DragHintModel.shouldShow(level: 3, autoplay: false))
+        XCTAssertFalse(DragHintModel.shouldShow(level: 1, autoplay: true), "autoplay steers itself")
     }
 
     func testTheHintGoesAwayOnlyAfterARealDragAndOnlyOnce() {
@@ -27,16 +26,12 @@ final class DragHintTests: XCTestCase {
         XCTAssertEqual(fired, 1, "fires once")
     }
 
-    func testFlagOffLeavesTheHintInactive() throws {
-        try XCTSkipIf(ProcessInfo.processInfo.arguments.contains("-evolve_all"))
-        Experiments.setAll(false)
+    func testASessionOnLevelOneStartsWithTheHintActiveAndLaterLevelsDoNot() {
         let store = ProgressStore(defaults: UserDefaults(suiteName: "draghint.test2")!, key: "draghint2")
-        let session = GameSession(config: GameSession.config(level: 1, store: store, autoplay: false))
-        XCTAssertFalse(session.dragHint.active)
-        Experiments.set(.dragHint, true)
-        defer { Experiments.setAll(false) }
-        let on = GameSession(config: GameSession.config(level: 1, store: store, autoplay: false))
-        XCTAssertTrue(on.dragHint.active)
-        XCTAssertFalse(on.dragHint.dragged)
+        let one = GameSession(config: GameSession.config(level: 1, store: store, autoplay: false))
+        XCTAssertTrue(one.dragHint.active)
+        XCTAssertFalse(one.dragHint.dragged)
+        let five = GameSession(config: GameSession.config(level: 5, store: store, autoplay: false))
+        XCTAssertFalse(five.dragHint.active)
     }
 }

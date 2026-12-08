@@ -1,14 +1,14 @@
 import SwiftUI
 
 /// Tells a new player how to steer: a hand sweeping left and right under the horde until the first drag.
-/// Levels 1 and 2 only, never saved, and only with exp_drag_hint on.
+/// Levels 1 and 2 only, never saved.
 @MainActor
 final class DragHintModel: ObservableObject {
     @Published var dragged = false
     var active = false
 
-    static func shouldShow(level: Int, autoplay: Bool, enabled: Bool) -> Bool {
-        enabled && !autoplay && level <= 2
+    static func shouldShow(level: Int, autoplay: Bool) -> Bool {
+        !autoplay && level <= 2
     }
 }
 

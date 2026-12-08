@@ -29,7 +29,7 @@ final class GameSession: ObservableObject, GameSceneDelegate {
             scene = GameScene(config: config, art: art)
         }
         scene.gameDelegate = self
-        if DragHintModel.shouldShow(level: config.level.number, autoplay: config.autoplay, enabled: Experiments.isOn(.dragHint)) {
+        if DragHintModel.shouldShow(level: config.level.number, autoplay: config.autoplay) {
             dragHint.active = true
             let model = dragHint
             scene.onFirstDrag = { model.dragged = true }
