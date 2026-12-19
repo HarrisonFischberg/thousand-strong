@@ -12,3 +12,6 @@ screenshots/compare_*
 # Only a few downscaled representative shots in screenshots/small/ are tracked.
 screenshots/*
 !screenshots/small/
+
+# Local simulator captures and review evidence
+/evolve/**/*.png
